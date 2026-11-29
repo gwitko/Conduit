@@ -8,8 +8,10 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_hosts_repository.dart';
+import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/presentation/host_form_page.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/connection_fab.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_search_field.dart';
@@ -49,6 +51,7 @@ class HostsPage extends StatefulWidget {
     required this.sftpRepository,
     required this.backupService,
     required this.fileExport,
+    required this.sshLinkController,
     super.key,
   });
 
@@ -63,6 +66,7 @@ class HostsPage extends StatefulWidget {
   final SftpRepository sftpRepository;
   final AppBackupService backupService;
   final FileExport fileExport;
+  final SshLinkController sshLinkController;
 
   @override
   State<HostsPage> createState() => _HostsPageState();
@@ -70,16 +74,19 @@ class HostsPage extends StatefulWidget {
 
 class _HostsPageState extends State<HostsPage> {
   final _searchController = TextEditingController();
+  final _hostsLoaded = Completer<void>();
   bool _terminalPageOpen = false;
   bool _showingHostKeyPrompt = false;
+  bool _handlingSshLink = false;
   String _query = '';
   String? _selectedTag;
 
   @override
   void initState() {
     super.initState();
+    widget.sshLinkController.addListener(_handleSshLinks);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(widget.hostsController.load());
+      unawaited(_loadHosts());
       unawaited(widget.localShellController.refresh());
       _handlePromptChanged();
     });
@@ -88,10 +95,72 @@ class _HostsPageState extends State<HostsPage> {
 
   @override
   void dispose() {
+    widget.sshLinkController.removeListener(_handleSshLinks);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadHosts() async {
+    await widget.hostsController.load();
+    if (!_hostsLoaded.isCompleted) {
+      _hostsLoaded.complete();
+    }
+    if (!mounted) return;
+    // A link may have arrived while Conduit was starting or locked.
+    await _handleSshLinks();
+  }
+
+  Future<void> _handleSshLinks() async {
+    if (_handlingSshLink || !mounted) return;
+    _handlingSshLink = true;
+    try {
+      // Match against saved machines only once they are known.
+      await _hostsLoaded.future;
+      while (mounted) {
+        final target = widget.sshLinkController.takePending();
+        if (target == null) break;
+        await _handleSshTarget(target);
+      }
+    } finally {
+      _handlingSshLink = false;
+    }
+  }
+
+  Future<void> _handleSshTarget(SshTarget target) async {
+    final existing = findSavedHostForTarget(
+      widget.hostsController.hosts,
+      target,
+    );
+    if (existing == null) {
+      await _pushHostForm(initialTarget: target);
+      return;
+    }
+    if (!mounted) return;
+    final connect = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Machine already saved'),
+        content: Text(
+          '${existing.name} is already saved as ${existing.endpoint}. '
+          'Connect to it instead of adding a copy?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Connect'),
+          ),
+        ],
+      ),
+    );
+    if (connect == true && mounted) {
+      await _connect(existing);
+    }
   }
 
   void _handlePromptChanged() {
@@ -561,11 +630,19 @@ class _HostsPageState extends State<HostsPage> {
     widget.lockController.lock();
   }
 
-  Future<void> _openForm([SavedHost? host]) async {
+  Future<void> _openForm([SavedHost? host]) => _pushHostForm(host: host);
+
+  Future<void> _pushHostForm({
+    SavedHost? host,
+    SshTarget? initialTarget,
+  }) async {
     final savedHost = await Navigator.of(context).push<SavedHost>(
       MaterialPageRoute(
-        builder: (_) =>
-            HostFormPage(host: host, themeController: widget.themeController),
+        builder: (_) => HostFormPage(
+          host: host,
+          initialTarget: initialTarget,
+          themeController: widget.themeController,
+        ),
       ),
     );
     if (savedHost != null) {
