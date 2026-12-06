@@ -18,6 +18,7 @@ import 'package:conduit/features/terminal/presentation/terminal_keyboard_bar.dar
 import 'package:conduit/features/terminal/presentation/terminal_keyboard_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:conduit/features/terminal/presentation/widgets/terminal_surface.dart';
+import 'package:conduit/l10n/app_localizations.dart';
 import 'package:conduit_vt/conduit_vt.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dartssh2/dartssh2.dart';
@@ -325,6 +326,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalKeyboardBar(
               controller: controller,
@@ -387,6 +390,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalKeyboardBar(
               controller: controller,
@@ -463,6 +468,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalKeyboardBar(
               controller: controller,
@@ -518,6 +525,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalKeyboardBar(
               controller: controller,
@@ -583,6 +592,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalKeyboardBar(
               controller: controller,
@@ -646,6 +657,8 @@ void main() {
       addTearDown(controller.dispose);
 
       Widget buildBar({required bool tmuxScrollMode}) => MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: TerminalKeyboardBar(
             controller: controller,
@@ -696,6 +709,8 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: TerminalSurface(
               session: controller,
@@ -1456,6 +1471,87 @@ void main() {
           PlatformException(code: '408', message: 'SessionTimeOut'),
         ),
         'The NFC prompt timed out before a security key was read.',
+      );
+    });
+  });
+
+  group('SshClientFactory bastion references', () {
+    const jump = SavedHost(
+      id: 'jump',
+      name: 'Jump',
+      host: 'jump.example.com',
+      port: 2222,
+      username: 'jumper',
+      authMethod: SshAuthMethod.password,
+      password: 'pw',
+      forwardAgent: true,
+    );
+
+    test('resolves a saved machine and clears its own bastion', () {
+      final factory = SshClientFactory(
+        NoopVerifier(),
+        resolveBastionHost: (id) => id == 'jump' ? jump : null,
+      );
+      final target = buildHost('target').copyWith(bastionHostId: 'jump');
+
+      final profile = factory.referencedBastionProfileForTesting(target);
+
+      expect(profile?.host, 'jump.example.com');
+      expect(profile?.port, 2222);
+      expect(profile?.username, 'jumper');
+      expect(profile?.bastionHostId, isEmpty);
+      expect(profile?.hasBastion, isFalse);
+      expect(profile?.forwardAgent, isFalse);
+    });
+
+    test('throws when the referenced machine is missing', () {
+      final factory = SshClientFactory(NoopVerifier());
+      final target = buildHost('target').copyWith(bastionHostId: 'missing');
+
+      expect(
+        () => factory.referencedBastionProfileForTesting(target),
+        throwsA(
+          isA<AppFailure>().having(
+            (failure) => failure.message,
+            'message',
+            contains('no longer available'),
+          ),
+        ),
+      );
+    });
+
+    test('rejects self references and local shells', () {
+      final selfFactory = SshClientFactory(
+        NoopVerifier(),
+        resolveBastionHost: (id) => id == 'target' ? buildHost('target') : null,
+      );
+      final localFactory = SshClientFactory(
+        NoopVerifier(),
+        resolveBastionHost: (id) => id == 'local'
+            ? SavedHost.localShell(id: 'local', name: 'Local')
+            : null,
+      );
+
+      expect(
+        () => selfFactory.referencedBastionProfileForTesting(
+          buildHost('target').copyWith(bastionHostId: 'target'),
+        ),
+        throwsA(isA<AppFailure>()),
+      );
+      expect(
+        () => localFactory.referencedBastionProfileForTesting(
+          buildHost('target').copyWith(bastionHostId: 'local'),
+        ),
+        throwsA(isA<AppFailure>()),
+      );
+    });
+
+    test('returns null when no bastion machine is referenced', () {
+      final factory = SshClientFactory(NoopVerifier());
+
+      expect(
+        factory.referencedBastionProfileForTesting(buildHost('target')),
+        isNull,
       );
     });
   });

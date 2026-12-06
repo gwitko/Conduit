@@ -1,6 +1,9 @@
 import 'dart:async';
 
+import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/l10n/locale_controller.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/language_sheet.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/presentation/theme_sheet.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
@@ -8,8 +11,10 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_hosts_repository.dart';
+import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/presentation/host_form_page.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/connection_fab.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_search_field.dart';
@@ -23,6 +28,7 @@ import 'package:conduit/features/local_shell/presentation/local_shell_setup_page
 import 'package:conduit/features/local_shell/presentation/widgets/local_shell_section.dart';
 import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
+import 'package:conduit/features/sftp/domain/upload_manifest.dart';
 import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
@@ -44,11 +50,14 @@ class HostsPage extends StatefulWidget {
     required this.workspaceController,
     required this.localShellController,
     required this.themeController,
+    required this.localeController,
     required this.hostKeyVerifier,
     required this.promptCoordinator,
     required this.sftpRepository,
+    required this.uploadManifestRepository,
     required this.backupService,
     required this.fileExport,
+    required this.sshLinkController,
     super.key,
   });
 
@@ -58,11 +67,14 @@ class HostsPage extends StatefulWidget {
   final TerminalWorkspaceController workspaceController;
   final LocalShellController localShellController;
   final ThemeController themeController;
+  final LocaleController localeController;
   final HostKeyVerifier hostKeyVerifier;
   final HostKeyPromptCoordinator promptCoordinator;
   final SftpRepository sftpRepository;
+  final UploadManifestRepository uploadManifestRepository;
   final AppBackupService backupService;
   final FileExport fileExport;
+  final SshLinkController sshLinkController;
 
   @override
   State<HostsPage> createState() => _HostsPageState();
@@ -70,16 +82,19 @@ class HostsPage extends StatefulWidget {
 
 class _HostsPageState extends State<HostsPage> {
   final _searchController = TextEditingController();
+  final _hostsLoaded = Completer<void>();
   bool _terminalPageOpen = false;
   bool _showingHostKeyPrompt = false;
+  bool _handlingSshLink = false;
   String _query = '';
   String? _selectedTag;
 
   @override
   void initState() {
     super.initState();
+    widget.sshLinkController.addListener(_handleSshLinks);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(widget.hostsController.load());
+      unawaited(_loadHosts());
       unawaited(widget.localShellController.refresh());
       _handlePromptChanged();
     });
@@ -88,10 +103,72 @@ class _HostsPageState extends State<HostsPage> {
 
   @override
   void dispose() {
+    widget.sshLinkController.removeListener(_handleSshLinks);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
     _searchController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadHosts() async {
+    await widget.hostsController.load();
+    if (!_hostsLoaded.isCompleted) {
+      _hostsLoaded.complete();
+    }
+    if (!mounted) return;
+    // A link may have arrived while Conduit was starting or locked.
+    await _handleSshLinks();
+  }
+
+  Future<void> _handleSshLinks() async {
+    if (_handlingSshLink || !mounted) return;
+    _handlingSshLink = true;
+    try {
+      // Match against saved machines only once they are known.
+      await _hostsLoaded.future;
+      while (mounted) {
+        final target = widget.sshLinkController.takePending();
+        if (target == null) break;
+        await _handleSshTarget(target);
+      }
+    } finally {
+      _handlingSshLink = false;
+    }
+  }
+
+  Future<void> _handleSshTarget(SshTarget target) async {
+    final existing = findSavedHostForTarget(
+      widget.hostsController.hosts,
+      target,
+    );
+    if (existing == null) {
+      await _pushHostForm(initialTarget: target);
+      return;
+    }
+    if (!mounted) return;
+    final connect = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Machine already saved'),
+        content: Text(
+          '${existing.name} is already saved as ${existing.endpoint}. '
+          'Connect to it instead of adding a copy?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Connect'),
+          ),
+        ],
+      ),
+    );
+    if (connect == true && mounted) {
+      await _connect(existing);
+    }
   }
 
   void _handlePromptChanged() {
@@ -156,6 +233,10 @@ class _HostsPageState extends State<HostsPage> {
                         hostCount: widget.hostsController.hosts.length,
                         activeSessionCount:
                             widget.workspaceController.sessions.length,
+                        onLanguage: () => showLanguageSheet(
+                          context: context,
+                          controller: widget.localeController,
+                        ),
                         onAppearance: () => showThemeSheet(
                           context: context,
                           controller: widget.themeController,
@@ -228,9 +309,9 @@ class _HostsPageState extends State<HostsPage> {
         hasScrollBody: false,
         child: MessageState(
           icon: Icons.error_outline,
-          title: 'Something went wrong',
+          title: context.l10n.hostsErrorTitle,
           message: controller.errorMessage!,
-          actionLabel: 'Retry',
+          actionLabel: context.l10n.actionRetry,
           onAction: controller.load,
         ),
       );
@@ -245,11 +326,9 @@ class _HostsPageState extends State<HostsPage> {
             const SizedBox(height: 24),
             MessageState(
               icon: Icons.dns_outlined,
-              title: 'No saved machines yet',
-              message:
-                  'Add an SSH or Mosh server and Conduit will keep its '
-                  'credentials in your device’s secure storage.',
-              actionLabel: 'Add machine',
+              title: context.l10n.hostsEmptyTitle,
+              message: context.l10n.hostsEmptyBody,
+              actionLabel: context.l10n.hostFormAdd,
               onAction: _openForm,
             ),
           ]),
@@ -311,9 +390,9 @@ class _HostsPageState extends State<HostsPage> {
             SliverToBoxAdapter(
               child: MessageState(
                 icon: Icons.search_off,
-                title: 'No matches',
-                message: 'Try a different search or clear filters.',
-                actionLabel: 'Clear',
+                title: context.l10n.commonNoMatches,
+                message: context.l10n.commonNoMatchesHint,
+                actionLabel: context.l10n.actionClear,
                 onAction: _clearFilters,
               ),
             )
@@ -440,6 +519,8 @@ class _HostsPageState extends State<HostsPage> {
         builder: (_) => TerminalPage(
           workspace: widget.workspaceController,
           themeController: widget.themeController,
+          sftpRepository: widget.sftpRepository,
+          uploadManifestRepository: widget.uploadManifestRepository,
         ),
       ),
     );
@@ -486,9 +567,7 @@ class _HostsPageState extends State<HostsPage> {
       if (!widget.localShellController.sharedStorageAccessGranted) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Grant file access, then open the shell again.'),
-          ),
+          SnackBar(content: Text(context.l10n.hostsGrantFileAccess)),
         );
         return;
       }
@@ -561,11 +640,23 @@ class _HostsPageState extends State<HostsPage> {
     widget.lockController.lock();
   }
 
-  Future<void> _openForm([SavedHost? host]) async {
+  Future<void> _openForm([SavedHost? host]) => _pushHostForm(host: host);
+
+  Future<void> _pushHostForm({
+    SavedHost? host,
+    SshTarget? initialTarget,
+  }) async {
+    final bastionCandidates = widget.hostsController.hosts
+        .where((candidate) => !candidate.isLocal && candidate.id != host?.id)
+        .toList(growable: false);
     final savedHost = await Navigator.of(context).push<SavedHost>(
       MaterialPageRoute(
-        builder: (_) =>
-            HostFormPage(host: host, themeController: widget.themeController),
+        builder: (_) => HostFormPage(
+          host: host,
+          initialTarget: initialTarget,
+          themeController: widget.themeController,
+          bastionCandidates: bastionCandidates,
+        ),
       ),
     );
     if (savedHost != null) {
@@ -584,9 +675,11 @@ class _HostsPageState extends State<HostsPage> {
       case HostAction.copyAddress:
         await Clipboard.setData(ClipboardData(text: host.endpoint));
         if (!mounted) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Copied ${host.endpoint}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(context.l10n.hostsCopiedEndpoint(host.endpoint)),
+          ),
+        );
       case HostAction.delete:
         await _confirmDelete(host);
     }
@@ -596,30 +689,26 @@ class _HostsPageState extends State<HostsPage> {
     final keepSecrets = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Duplicate machine'),
-        content: const Text(
-          'Copy the saved password and key material into the new machine?',
-        ),
+        title: Text(context.l10n.hostsDuplicateTitle),
+        content: Text(context.l10n.hostsDuplicateBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Without secrets'),
+            child: Text(context.l10n.hostsDuplicateWithoutSecrets),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Copy secrets'),
+            child: Text(context.l10n.hostsDuplicateWithSecrets),
           ),
         ],
       ),
     );
     if (keepSecrets == null) return;
-    final base = keepSecrets
-        ? host
-        : host.copyWith(password: '', privateKey: '', passphrase: '');
+    final base = keepSecrets ? host : host.copyWithoutSecrets();
     await widget.hostsController.upsert(
       base.copyWith(
         id: const Uuid().v4(),
@@ -633,19 +722,19 @@ class _HostsPageState extends State<HostsPage> {
     final shouldDelete = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete machine?'),
-        content: Text('Conduit will forget “${host.name}”.'),
+        title: Text(context.l10n.hostsDeleteTitle),
+        content: Text(context.l10n.hostsDeleteBody(host.name)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(context.l10n.actionDelete),
           ),
         ],
       ),
@@ -667,14 +756,14 @@ class _MachineSectionHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Saved machines',
+          context.l10n.hostsSavedMachines,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w800,
           ),
         ),
         const SizedBox(height: 3),
         Text(
-          'SSH and Mosh connections you have saved.',
+          context.l10n.hostsSavedMachinesHint,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurfaceVariant,
             height: 1.25,
@@ -694,7 +783,7 @@ class _HostSortMenu extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<HostListSortMode>(
-      tooltip: 'Sort machines',
+      tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
       icon: const Icon(Icons.sort_rounded),
@@ -706,7 +795,7 @@ class _HostSortMenu extends StatelessWidget {
               children: [
                 Icon(mode.icon, size: 18),
                 const SizedBox(width: 10),
-                Text(mode.label),
+                Text(mode.labelOf(context.l10n)),
               ],
             ),
           ),
@@ -716,11 +805,11 @@ class _HostSortMenu extends StatelessWidget {
 }
 
 extension on HostListSortMode {
-  String get label => switch (this) {
-    HostListSortMode.lastConnected => 'Last connected',
-    HostListSortMode.name => 'Name',
-    HostListSortMode.added => 'Added',
-    HostListSortMode.manual => 'Manual',
+  String labelOf(AppLocalizations l10n) => switch (this) {
+    HostListSortMode.lastConnected => l10n.hostsSortLastConnected,
+    HostListSortMode.name => l10n.labelName,
+    HostListSortMode.added => l10n.hostsSortAdded,
+    HostListSortMode.manual => l10n.hostsSortManual,
   };
 
   IconData get icon => switch (this) {

@@ -1,7 +1,7 @@
 name: conduit
 description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
 publish_to: 'none'
-version: 1.4.14+39
+version: 1.4.15+40
 
 environment:
   sdk: ^3.12.0
@@ -9,6 +9,8 @@ environment:
 
 dependencies:
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
 
   connectivity_plus: ^6.1.0
@@ -31,12 +33,16 @@ dependencies:
   path_provider: ^2.1.4
   flutter_secure_storage: ^10.3.1
   local_auth: ^3.0.1
+  # Used directly to localize the Android authentication prompt: the plugin
+  # ships its title, hint, and cancel label as hardcoded English constants.
+  local_auth_android: ^2.2.0
   pinenacl: ^0.6.0
   uuid: ^4.5.3
   wakelock_plus: ^1.2.10
   file_picker: ^11.0.2
   fido2: ^1.1.0
   flutter_nfc_kit: ^3.6.2
+  intl: any
 
 dev_dependencies:
   flutter_test:
@@ -44,6 +50,7 @@ dev_dependencies:
 
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  wakelock_plus_platform_interface: ^1.5.1
 
 flutter_launcher_icons:
   android: "ic_launcher"
@@ -57,6 +64,7 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - third_party/licenses/
     - third_party/notices/

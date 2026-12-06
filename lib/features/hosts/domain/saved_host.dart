@@ -122,6 +122,131 @@ extension TmuxPrefixKeyDetails on TmuxPrefixKey {
   };
 }
 
+/// An optional SSH jump host (bastion) for a saved machine.
+///
+/// This is the mobile equivalent of `ssh -J user@bastion:port`: Conduit opens
+/// an SSH connection to the bastion and forwards a `direct-tcpip` channel to
+/// the target host through it.
+class SshBastion {
+  const SshBastion({
+    this.host = '',
+    this.port = 22,
+    this.username = '',
+    this.authMethod = SshAuthMethod.password,
+    this.password = '',
+    this.privateKey = '',
+    this.passphrase = '',
+    this.externalAuthOfferKey = true,
+  });
+
+  final String host;
+  final int port;
+  final String username;
+  final SshAuthMethod authMethod;
+  final String password;
+  final String privateKey;
+  final String passphrase;
+  final bool externalAuthOfferKey;
+
+  bool get isConfigured => host.trim().isNotEmpty;
+
+  bool get isValid {
+    if (!isConfigured || port < 1 || port > 65535) {
+      return false;
+    }
+    return switch (authMethod) {
+      SshAuthMethod.password => password.isNotEmpty,
+      SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
+      SshAuthMethod.hardwareKey => privateKey.trim().isNotEmpty,
+      SshAuthMethod.external => true,
+    };
+  }
+
+  String get endpoint {
+    final trimmedUsername = username.trim();
+    final trimmedHost = host.trim();
+    if (trimmedUsername.isEmpty) {
+      return '$trimmedHost:$port';
+    }
+    return '$trimmedUsername@$trimmedHost:$port';
+  }
+
+  /// Builds the throwaway host profile used to authenticate to the bastion.
+  SavedHost toSavedHost({int connectionTimeoutSeconds = 12}) {
+    return SavedHost(
+      id: 'bastion',
+      name: 'Bastion',
+      host: host.trim(),
+      port: port,
+      username: username.trim(),
+      authMethod: authMethod,
+      password: password,
+      privateKey: privateKey,
+      passphrase: passphrase,
+      externalAuthOfferKey: externalAuthOfferKey,
+      connectionTimeoutSeconds: connectionTimeoutSeconds,
+    );
+  }
+
+  SshBastion copyWith({
+    String? host,
+    int? port,
+    String? username,
+    SshAuthMethod? authMethod,
+    String? password,
+    String? privateKey,
+    String? passphrase,
+    bool? externalAuthOfferKey,
+  }) {
+    return SshBastion(
+      host: host ?? this.host,
+      port: port ?? this.port,
+      username: username ?? this.username,
+      authMethod: authMethod ?? this.authMethod,
+      password: password ?? this.password,
+      privateKey: privateKey ?? this.privateKey,
+      passphrase: passphrase ?? this.passphrase,
+      externalAuthOfferKey: externalAuthOfferKey ?? this.externalAuthOfferKey,
+    );
+  }
+
+  Map<String, Object?> toJson() {
+    return {
+      'host': host,
+      'port': port,
+      'username': username,
+      'authMethod': authMethod.name,
+      'password': password,
+      'privateKey': privateKey,
+      'passphrase': passphrase,
+      'externalAuthOfferKey': externalAuthOfferKey,
+    };
+  }
+
+  static SshBastion? fromJson(Object? json) {
+    if (json is! Map) {
+      return null;
+    }
+    final host = json['host'];
+    if (host is! String || host.trim().isEmpty) {
+      return null;
+    }
+    return SshBastion(
+      host: host,
+      port: json['port'] as int? ?? 22,
+      username: json['username'] as String? ?? '',
+      authMethod: SshAuthMethod.values.firstWhere(
+        (method) => method.name == json['authMethod'],
+        orElse: () => SshAuthMethod.password,
+      ),
+      password: json['password'] as String? ?? '',
+      privateKey: json['privateKey'] as String? ?? '',
+      passphrase: json['passphrase'] as String? ?? '',
+      externalAuthOfferKey: json['externalAuthOfferKey'] as bool? ?? true,
+    );
+  }
+}
+
 class SavedHost {
   const SavedHost({
     required this.id,
@@ -148,8 +273,12 @@ class SavedHost {
     this.tmuxStartDirectory = '',
     this.snippets = const [],
     this.connectSnippetId = '',
+    this.uploadDirectory = '',
+    this.uploadCleanupDays,
     this.lastConnectedAt,
     this.isLocal = false,
+    this.bastion,
+    this.bastionHostId = '',
   });
 
   factory SavedHost.localShell({required String id, required String name}) {
@@ -188,8 +317,22 @@ class SavedHost {
   final String tmuxStartDirectory;
   final List<TerminalSnippet> snippets;
   final String connectSnippetId;
+
+  /// Remote directory for phone-file uploads. Empty means the default
+  /// `~/.conduit/uploads/<date>`; may be absolute or `~/`-relative.
+  final String uploadDirectory;
+
+  /// Age in days after which Conduit-uploaded files are deleted on the next
+  /// upload. Null disables automatic cleanup (the default).
+  final int? uploadCleanupDays;
+
   final DateTime? lastConnectedAt;
   final bool isLocal;
+  final SshBastion? bastion;
+  final String bastionHostId;
+
+  bool get hasBastion =>
+      bastionHostId.trim().isNotEmpty || (bastion?.isConfigured ?? false);
 
   bool get isValid =>
       id.isNotEmpty &&
@@ -199,7 +342,7 @@ class SavedHost {
       port <= 65535 &&
       connectionTimeoutSeconds >= 3 &&
       connectionTimeoutSeconds <= 120 &&
-      switch (authMethod) {
+      (switch (authMethod) {
         SshAuthMethod.password => password.isNotEmpty,
         SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
         SshAuthMethod.hardwareKey =>
@@ -207,7 +350,11 @@ class SavedHost {
               ? hardwareKeys.every((key) => key.isValid)
               : privateKey.trim().isNotEmpty,
         SshAuthMethod.external => true,
-      };
+      }) &&
+      (bastionHostId.trim().isNotEmpty ||
+          bastion == null ||
+          !bastion!.isConfigured ||
+          bastion!.isValid);
 
   /// Hardware-key stubs to authenticate with, tolerating hosts created
   /// before multi-key support that only carry the legacy single-stub fields.
@@ -236,6 +383,27 @@ class SavedHost {
     return '$trimmedUsername@$trimmedHost:$port';
   }
 
+  /// Returns a copy with all credential material removed.
+  ///
+  /// Used by secret-less backups and by "duplicate without secrets" so inline
+  /// bastion credentials and hidden snippet text cannot leak into the copy.
+  SavedHost copyWithoutSecrets() {
+    return copyWith(
+      password: '',
+      privateKey: '',
+      passphrase: '',
+      hardwareKeys: [
+        for (final key in hardwareKeys)
+          HardwareKeyEntry(id: key.id, label: key.label, privateKey: ''),
+      ],
+      snippets: [
+        for (final snippet in snippets)
+          snippet.hidden ? snippet.copyWith(text: '') : snippet,
+      ],
+      bastion: bastion?.copyWith(password: '', privateKey: '', passphrase: ''),
+    );
+  }
+
   SavedHost copyWith({
     String? id,
     String? name,
@@ -261,9 +429,15 @@ class SavedHost {
     String? tmuxStartDirectory,
     List<TerminalSnippet>? snippets,
     String? connectSnippetId,
+    String? uploadDirectory,
+    int? uploadCleanupDays,
+    bool clearUploadCleanupDays = false,
     DateTime? lastConnectedAt,
     bool clearLastConnectedAt = false,
     bool? isLocal,
+    SshBastion? bastion,
+    bool clearBastion = false,
+    String? bastionHostId,
   }) {
     return SavedHost(
       id: id ?? this.id,
@@ -292,10 +466,16 @@ class SavedHost {
       tmuxStartDirectory: tmuxStartDirectory ?? this.tmuxStartDirectory,
       snippets: snippets ?? this.snippets,
       connectSnippetId: connectSnippetId ?? this.connectSnippetId,
+      uploadDirectory: uploadDirectory ?? this.uploadDirectory,
+      uploadCleanupDays: clearUploadCleanupDays
+          ? null
+          : uploadCleanupDays ?? this.uploadCleanupDays,
       lastConnectedAt: clearLastConnectedAt
           ? null
           : lastConnectedAt ?? this.lastConnectedAt,
       isLocal: isLocal ?? this.isLocal,
+      bastion: clearBastion ? null : bastion ?? this.bastion,
+      bastionHostId: bastionHostId ?? this.bastionHostId,
     );
   }
 
@@ -332,8 +512,12 @@ class SavedHost {
       'tmuxStartDirectory': tmuxStartDirectory,
       'snippets': [for (final snippet in snippets) snippet.toJson()],
       'connectSnippetId': connectSnippetId,
+      'uploadDirectory': uploadDirectory,
+      'uploadCleanupDays': uploadCleanupDays,
       'lastConnectedAt': lastConnectedAt?.toIso8601String(),
       'isLocal': isLocal,
+      if (bastion != null) 'bastion': bastion!.toJson(),
+      'bastionHostId': bastionHostId,
     };
   }
 
@@ -386,10 +570,17 @@ class SavedHost {
           .whereType<TerminalSnippet>()
           .toList(growable: false),
       connectSnippetId: json['connectSnippetId'] as String? ?? '',
+      uploadDirectory: (json['uploadDirectory'] as String?)?.trim() ?? '',
+      uploadCleanupDays: switch (json['uploadCleanupDays']) {
+        final int days when days > 0 => days,
+        _ => null,
+      },
       lastConnectedAt: lastConnectedAtRaw == null
           ? null
           : DateTime.tryParse(lastConnectedAtRaw),
       isLocal: json['isLocal'] as bool? ?? false,
+      bastion: SshBastion.fromJson(json['bastion']),
+      bastionHostId: json['bastionHostId'] as String? ?? '',
     );
   }
 }

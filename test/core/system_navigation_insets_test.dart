@@ -1,3 +1,4 @@
+import 'package:conduit/core/l10n/locale_controller.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
@@ -7,11 +8,13 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_state.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/terminal_page.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
+import 'package:conduit/l10n/app_localizations.dart';
 import 'package:conduit/main.dart';
 import 'package:conduit_vt/conduit_vt.dart';
 import 'package:flutter/material.dart';
@@ -74,6 +77,7 @@ void main() {
       ConduitApp(
         lockController: AppLockController(AlwaysAuthenticates()),
         themeController: themeController,
+        localeController: LocaleController(InMemoryLocalePreferences()),
         hostsController: hostsController,
         terminalRepository: NoNetworkTerminalRepository(),
         workspaceController: TerminalWorkspaceController(
@@ -83,12 +87,14 @@ void main() {
         hostKeyVerifier: verifier,
         promptCoordinator: promptCoordinator,
         sftpRepository: NoNetworkSftpRepository(),
+        uploadManifestRepository: InMemoryUploadManifest(),
         backupService: AppBackupService(
           hostsController: hostsController,
           themeController: themeController,
           hostKeyVerifier: verifier,
         ),
         fileExport: RecordingFileExport(),
+        sshLinkController: SshLinkController(),
       ),
     );
 
@@ -121,6 +127,7 @@ void main() {
       ConduitApp(
         lockController: AppLockController(AlwaysAuthenticates()),
         themeController: themeController,
+        localeController: LocaleController(InMemoryLocalePreferences()),
         hostsController: hostsController,
         terminalRepository: NoNetworkTerminalRepository(),
         workspaceController: TerminalWorkspaceController(
@@ -130,12 +137,14 @@ void main() {
         hostKeyVerifier: verifier,
         promptCoordinator: promptCoordinator,
         sftpRepository: NoNetworkSftpRepository(),
+        uploadManifestRepository: InMemoryUploadManifest(),
         backupService: AppBackupService(
           hostsController: hostsController,
           themeController: themeController,
           hostKeyVerifier: verifier,
         ),
         fileExport: RecordingFileExport(),
+        sshLinkController: SshLinkController(),
       ),
     );
 
@@ -209,9 +218,13 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: TerminalPage(
           workspace: workspace,
           themeController: themeController,
+          sftpRepository: NoNetworkSftpRepository(),
+          uploadManifestRepository: InMemoryUploadManifest(),
         ),
       ),
     );

@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/data/dartssh2_ssh_key_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
+import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
@@ -21,14 +23,20 @@ import 'package:uuid/uuid.dart';
 class HostFormPage extends StatefulWidget {
   const HostFormPage({
     this.host,
+    this.initialTarget,
     this.themeController,
     this.keyService = const Dartssh2SshKeyService(),
+    this.bastionCandidates = const [],
     super.key,
   });
 
   final SavedHost? host;
+
+  /// Prefills a new machine from an `ssh://` link. Ignored when [host] is set.
+  final SshTarget? initialTarget;
   final ThemeController? themeController;
   final SshKeyService keyService;
+  final List<SavedHost> bastionCandidates;
 
   @override
   State<HostFormPage> createState() => _HostFormPageState();
@@ -44,6 +52,12 @@ class _HostFormPageState extends State<HostFormPage> {
   final _privateKeyController = TextEditingController();
   final _passphraseController = TextEditingController();
   final _tagController = TextEditingController();
+  final _bastionHostController = TextEditingController();
+  final _bastionPortController = TextEditingController(text: '22');
+  final _bastionUsernameController = TextEditingController();
+  final _bastionPasswordController = TextEditingController();
+  final _bastionPrivateKeyController = TextEditingController();
+  final _bastionPassphraseController = TextEditingController();
   final _timeoutController = TextEditingController(text: '12');
   final _moshLocaleController = TextEditingController(text: 'C.UTF-8');
   final _moshPortsController = TextEditingController();
@@ -51,14 +65,21 @@ class _HostFormPageState extends State<HostFormPage> {
     text: defaultTmuxSessionName,
   );
   final _tmuxStartDirectoryController = TextEditingController();
+  final _uploadDirectoryController = TextEditingController();
   final FocusNode _tagFocusNode = FocusNode();
   SshAuthMethod _authMethod = SshAuthMethod.password;
   bool _showPassword = false;
   bool _showPassphrase = false;
   bool _useMosh = false;
+  int? _uploadCleanupDays;
   bool _predictiveEchoEnabled = false;
   bool _externalAuthOfferKey = true;
   bool _forwardAgent = false;
+  bool _bastionEnabled = false;
+  bool _showBastionPassword = false;
+  bool _showBastionPassphrase = false;
+  String _bastionHostId = '';
+  SshAuthMethod _bastionAuthMethod = SshAuthMethod.password;
   bool _startTmuxOnConnect = false;
   TmuxPrefixKey _tmuxPrefixKey = defaultTmuxPrefixKey;
   List<String> _tags = const [];
@@ -102,6 +123,23 @@ class _HostFormPageState extends State<HostFormPage> {
       for (final entry in _hardwareKeys) {
         _inspectHardwareKey(entry);
       }
+      final bastion = host.bastion;
+      if (host.bastionHostId.trim().isNotEmpty) {
+        _bastionEnabled = true;
+        _bastionHostId = host.bastionHostId.trim();
+      } else if (bastion != null && bastion.isConfigured) {
+        _bastionEnabled = true;
+        _bastionHostController.text = bastion.host;
+        _bastionPortController.text = bastion.port.toString();
+        _bastionUsernameController.text = bastion.username;
+        _bastionAuthMethod =
+            HostBastionSection.authMethods.contains(bastion.authMethod)
+            ? bastion.authMethod
+            : SshAuthMethod.password;
+        _bastionPasswordController.text = bastion.password;
+        _bastionPrivateKeyController.text = bastion.privateKey;
+        _bastionPassphraseController.text = bastion.passphrase;
+      }
       _timeoutController.text = host.connectionTimeoutSeconds.toString();
       _authMethod = host.authMethod;
       _useMosh = host.useMosh;
@@ -116,6 +154,16 @@ class _HostFormPageState extends State<HostFormPage> {
       _tmuxStartDirectoryController.text = host.tmuxStartDirectory;
       _snippets = List<TerminalSnippet>.from(host.snippets);
       _connectSnippetId = host.connectSnippetId;
+      _uploadDirectoryController.text = host.uploadDirectory;
+      _uploadCleanupDays = host.uploadCleanupDays;
+    } else {
+      final target = widget.initialTarget;
+      if (target != null) {
+        _nameController.text = target.hasName ? target.name : target.host;
+        _hostController.text = target.host;
+        _portController.text = target.port.toString();
+        _usernameController.text = target.username;
+      }
     }
     _keyInspection = _cheapPreview();
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -191,11 +239,18 @@ class _HostFormPageState extends State<HostFormPage> {
     _passphraseController.dispose();
     _tagController.dispose();
     _tagFocusNode.dispose();
+    _bastionHostController.dispose();
+    _bastionPortController.dispose();
+    _bastionUsernameController.dispose();
+    _bastionPasswordController.dispose();
+    _bastionPrivateKeyController.dispose();
+    _bastionPassphraseController.dispose();
     _timeoutController.dispose();
     _moshLocaleController.dispose();
     _moshPortsController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
+    _uploadDirectoryController.dispose();
     super.dispose();
   }
 
@@ -231,10 +286,12 @@ class _HostFormPageState extends State<HostFormPage> {
           padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
           children: [
             HostFormHeader(
-              title: _isEditing ? 'Edit machine' : 'New machine',
+              title: _isEditing
+                  ? context.l10n.hostFormEditTitle
+                  : context.l10n.hostFormNewTitle,
               subtitle: _isEditing
-                  ? 'Update connection details and credentials.'
-                  : 'Connection profile and credentials.',
+                  ? context.l10n.hostFormEditSubtitle
+                  : context.l10n.hostFormNewSubtitle,
               onBack: () => Navigator.of(context).pop(),
             ),
             const SizedBox(height: 20),
@@ -281,6 +338,34 @@ class _HostFormPageState extends State<HostFormPage> {
                   setState(() => _externalAuthOfferKey = value),
             ),
             const SizedBox(height: 14),
+            HostBastionSection(
+              enabled: _bastionEnabled,
+              hostController: _bastionHostController,
+              portController: _bastionPortController,
+              usernameController: _bastionUsernameController,
+              passwordController: _bastionPasswordController,
+              privateKeyController: _bastionPrivateKeyController,
+              passphraseController: _bastionPassphraseController,
+              authMethod: _bastionAuthMethod,
+              bastionHostId: _bastionHostId,
+              candidates: widget.bastionCandidates,
+              showPassword: _showBastionPassword,
+              showPassphrase: _showBastionPassphrase,
+              requiredValidator: _required,
+              portValidator: _validatePort,
+              onEnabledChanged: (value) =>
+                  setState(() => _bastionEnabled = value),
+              onBastionHostChanged: (value) =>
+                  setState(() => _bastionHostId = value),
+              onAuthMethodChanged: (value) =>
+                  setState(() => _bastionAuthMethod = value),
+              onTogglePasswordVisibility: () =>
+                  setState(() => _showBastionPassword = !_showBastionPassword),
+              onTogglePassphraseVisibility: () => setState(
+                () => _showBastionPassphrase = !_showBastionPassphrase,
+              ),
+            ),
+            const SizedBox(height: 14),
             HostAdvancedSection(
               tags: _tags,
               tagController: _tagController,
@@ -290,10 +375,12 @@ class _HostFormPageState extends State<HostFormPage> {
               moshPortsController: _moshPortsController,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
+              uploadDirectoryController: _uploadDirectoryController,
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
               tmuxPrefixKey: _tmuxPrefixKey,
+              uploadCleanupDays: _uploadCleanupDays,
               snippets: _snippets,
               connectSnippetId: _connectSnippetId,
               timeoutValidator: _validateTimeout,
@@ -312,6 +399,8 @@ class _HostFormPageState extends State<HostFormPage> {
                   setState(() => _startTmuxOnConnect = value),
               onTmuxPrefixKeyChanged: (value) =>
                   setState(() => _tmuxPrefixKey = value),
+              onUploadCleanupDaysChanged: (value) =>
+                  setState(() => _uploadCleanupDays = value),
               onSnippetsChanged: (snippets) => setState(() {
                 _snippets = snippets;
                 if (!_snippets.any(
@@ -329,13 +418,17 @@ class _HostFormPageState extends State<HostFormPage> {
               child: FilledButton.icon(
                 onPressed: _save,
                 icon: const Icon(Icons.check_rounded),
-                label: Text(_isEditing ? 'Save changes' : 'Add machine'),
+                label: Text(
+                  _isEditing
+                      ? context.l10n.hostFormSave
+                      : context.l10n.hostFormAdd,
+                ),
               ),
             ),
             const SizedBox(height: 12),
             Center(
               child: Text(
-                'Stored on-device only • never synced to the cloud',
+                context.l10n.hostFormStoredLocally,
                 style: theme.textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -415,6 +508,7 @@ class _HostFormPageState extends State<HostFormPage> {
     if (index < 0) return;
     final controller = TextEditingController(
       text: displayLabelForHardwareKey(
+        context.l10n,
         entry,
         index,
         _hardwareKeyInspections[entry.id],
@@ -423,22 +517,22 @@ class _HostFormPageState extends State<HostFormPage> {
     final label = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rename hardware key'),
+        title: Text(context.l10n.hostFormRenameHardwareKey),
         content: TextField(
           controller: controller,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Label'),
+          decoration: InputDecoration(labelText: context.l10n.labelLabel),
           textInputAction: TextInputAction.done,
           onSubmitted: (value) => Navigator.of(context).pop(value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
-            child: const Text('Rename'),
+            child: Text(context.l10n.actionRename),
           ),
         ],
       ),
@@ -456,6 +550,7 @@ class _HostFormPageState extends State<HostFormPage> {
     final index = _hardwareKeys.indexWhere((key) => key.id == entry.id);
     if (index < 0) return;
     final label = displayLabelForHardwareKey(
+      context.l10n,
       entry,
       index,
       _hardwareKeyInspections[entry.id],
@@ -463,19 +558,16 @@ class _HostFormPageState extends State<HostFormPage> {
     final remove = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Remove "$label"?'),
-        content: const Text(
-          'The stub is removed from this host. Your security key and the '
-          'server are not affected.',
-        ),
+        title: Text(context.l10n.hostFormRemoveHardwareKeyTitle(label)),
+        content: Text(context.l10n.hostFormRemoveHardwareKeyBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.actionRemove),
           ),
         ],
       ),
@@ -511,21 +603,21 @@ class _HostFormPageState extends State<HostFormPage> {
     try {
       result = await FilePicker.pickFiles(withData: true);
     } catch (_) {
-      if (mounted) _showSnack('Could not open the file picker.');
+      if (mounted) _showSnack(context.l10n.commonFilePickerFailed);
       return;
     }
     if (result == null || result.files.isEmpty) return;
     final file = result.files.first;
     final bytes = file.bytes;
     if (bytes == null) {
-      if (mounted) _showSnack('That file could not be read.');
+      if (mounted) _showSnack(context.l10n.commonFileReadFailed);
       return;
     }
     final String text;
     try {
       text = utf8.decode(bytes);
     } catch (_) {
-      if (mounted) _showSnack("That file isn't a text private key.");
+      if (mounted) _showSnack(context.l10n.hostFormNotTextKey);
       return;
     }
     if (!mounted) return;
@@ -536,8 +628,8 @@ class _HostFormPageState extends State<HostFormPage> {
     if (!mounted) return;
     _showSnack(
       _cheapPreview()?.status == SshKeyStatus.invalid
-          ? "That file isn't a recognized private key."
-          : 'Imported ${file.name}',
+          ? context.l10n.hostFormNotPrivateKey
+          : context.l10n.hostFormImported(file.name),
     );
   }
 
@@ -555,7 +647,7 @@ class _HostFormPageState extends State<HostFormPage> {
         passphrase: options.passphrase,
       );
     } catch (_) {
-      if (mounted) _showSnack('Could not generate a key.');
+      if (mounted) _showSnack(context.l10n.hostFormGenerateFailed);
       return;
     }
     setState(() => _authMethod = SshAuthMethod.privateKey);
@@ -579,18 +671,16 @@ class _HostFormPageState extends State<HostFormPage> {
     final replace = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Replace key?'),
-        content: const Text(
-          'The private key field already has content. Replace it?',
-        ),
+        title: Text(context.l10n.hostFormReplaceKeyTitle),
+        content: Text(context.l10n.hostFormReplaceKeyBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Replace'),
+            child: Text(context.l10n.actionReplace),
           ),
         ],
       ),
@@ -607,22 +697,19 @@ class _HostFormPageState extends State<HostFormPage> {
     return showDialog<({String comment, String passphrase})>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Generate Ed25519 key'),
+        title: Text(context.l10n.hostFormGenerateKeyTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'A new key pair is created on this device. The public key is '
-              'shown next so you can add it to the server.',
-            ),
+            Text(context.l10n.hostFormGenerateKeyBody),
             const SizedBox(height: 16),
             TextField(
               controller: commentController,
               autofocus: true,
-              decoration: const InputDecoration(
-                labelText: 'Label',
-                helperText: 'Shown as the key comment.',
+              decoration: InputDecoration(
+                labelText: context.l10n.labelLabel,
+                helperText: context.l10n.hostFormKeyLabelHint,
                 helperMaxLines: 2,
               ),
               textInputAction: TextInputAction.next,
@@ -631,9 +718,9 @@ class _HostFormPageState extends State<HostFormPage> {
             TextField(
               controller: passphraseController,
               obscureText: true,
-              decoration: const InputDecoration(
-                labelText: 'Passphrase (optional)',
-                helperText: 'Encrypts the private key. Leave empty for none.',
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormKeyPassphrase,
+                helperText: context.l10n.hostFormKeyPassphraseHint,
                 helperMaxLines: 2,
               ),
               textInputAction: TextInputAction.done,
@@ -643,7 +730,7 @@ class _HostFormPageState extends State<HostFormPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton.icon(
             onPressed: () => Navigator.of(context).pop((
@@ -651,7 +738,7 @@ class _HostFormPageState extends State<HostFormPage> {
               passphrase: passphraseController.text,
             )),
             icon: const Icon(Icons.auto_awesome_rounded, size: 18),
-            label: const Text('Generate'),
+            label: Text(context.l10n.actionGenerate),
           ),
         ],
       ),
@@ -672,7 +759,7 @@ class _HostFormPageState extends State<HostFormPage> {
 
     if (_authMethod == SshAuthMethod.hardwareKey && _hardwareKeys.isEmpty) {
       setState(() {
-        _hardwareKeysError = 'Add at least one hardware key.';
+        _hardwareKeysError = context.l10n.hostFormNeedHardwareKey;
       });
       return;
     }
@@ -682,6 +769,24 @@ class _HostFormPageState extends State<HostFormPage> {
     }
 
     final currentHost = widget.host;
+    final bastionHostId = _bastionEnabled ? _bastionHostId.trim() : '';
+    final bastion = _bastionEnabled && bastionHostId.isEmpty
+        ? SshBastion(
+            host: _bastionHostController.text.trim(),
+            port: int.tryParse(_bastionPortController.text) ?? 22,
+            username: _bastionUsernameController.text.trim(),
+            authMethod: _bastionAuthMethod,
+            password: _bastionAuthMethod == SshAuthMethod.password
+                ? _bastionPasswordController.text
+                : '',
+            privateKey: _bastionAuthMethod == SshAuthMethod.privateKey
+                ? _bastionPrivateKeyController.text
+                : '',
+            passphrase: _bastionAuthMethod == SshAuthMethod.privateKey
+                ? _bastionPassphraseController.text
+                : '',
+          )
+        : null;
     final savedHost = SavedHost(
       id: currentHost?.id ?? const Uuid().v4(),
       name: _nameController.text.trim(),
@@ -689,7 +794,9 @@ class _HostFormPageState extends State<HostFormPage> {
       port: int.parse(_portController.text),
       username: _usernameController.text.trim(),
       authMethod: _authMethod,
-      password: _authMethod == SshAuthMethod.password
+      // Key hosts may keep an optional password for servers that demand
+      // one after the key (AuthenticationMethods publickey,password).
+      password: _authMethod == SshAuthMethod.password || _usesKeyAuth
           ? _passwordController.text
           : '',
       privateKey: _authMethod == SshAuthMethod.privateKey
@@ -717,19 +824,25 @@ class _HostFormPageState extends State<HostFormPage> {
           ? defaultTmuxSessionName
           : _tmuxSessionNameController.text.trim(),
       tmuxStartDirectory: _tmuxStartDirectoryController.text.trim(),
+      uploadDirectory: _uploadDirectoryController.text.trim(),
+      uploadCleanupDays: _uploadCleanupDays,
       snippets: List<TerminalSnippet>.unmodifiable(_snippets),
       connectSnippetId:
           _snippets.any((snippet) => snippet.id == _connectSnippetId)
           ? _connectSnippetId
           : '',
       lastConnectedAt: currentHost?.lastConnectedAt,
+      bastion: bastion,
+      bastionHostId: bastionHostId,
     );
 
     Navigator.of(context).pop(savedHost);
   }
 
   String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Required';
+    if (value == null || value.trim().isEmpty) {
+      return context.l10n.commonRequired;
+    }
     return null;
   }
 
@@ -743,12 +856,11 @@ class _HostFormPageState extends State<HostFormPage> {
       passphrase: _passphraseController.text,
     );
     return switch (inspection.status) {
-      SshKeyStatus.needsPassphrase => 'Enter the key passphrase to unlock it.',
+      SshKeyStatus.needsPassphrase => context.l10n.hostFormEnterKeyPassphrase,
       SshKeyStatus.verifying => null,
-      SshKeyStatus.wrongPassphrase => 'That passphrase did not match this key.',
-      SshKeyStatus.invalid => 'Use a valid PEM or OpenSSH private key.',
-      SshKeyStatus.securityKeyStub =>
-        'This is a hardware-key stub. Choose Hardware key instead.',
+      SshKeyStatus.wrongPassphrase => context.l10n.hostKeyPassphraseMismatch,
+      SshKeyStatus.invalid => context.l10n.hostFormInvalidPrivateKey,
+      SshKeyStatus.securityKeyStub => context.l10n.hostFormStubUseHardwareKey,
       SshKeyStatus.valid => null,
     };
   }
@@ -769,7 +881,7 @@ class _HostFormPageState extends State<HostFormPage> {
     final trimmed = value?.trim() ?? '';
     if (trimmed.isEmpty) return null;
     if (MoshPortRange.tryParse(trimmed) == null) {
-      return 'Use a port or low:high range within 1-65535.';
+      return context.l10n.hostFormInvalidPort;
     }
     return null;
   }

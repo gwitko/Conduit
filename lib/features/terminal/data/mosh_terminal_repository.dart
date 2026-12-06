@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:conduit/core/app_failure.dart';
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
@@ -14,11 +15,18 @@ import 'package:dart_mosh/dart_mosh.dart';
 import 'package:dartssh2/dartssh2.dart';
 
 class MoshTerminalRepository implements SshTerminalRepository {
-  const MoshTerminalRepository(this._hostKeyVerifier);
+  const MoshTerminalRepository(
+    this._hostKeyVerifier, {
+    this.resolveBastionHost,
+  });
 
   final HostKeyVerifier _hostKeyVerifier;
+  final BastionHostResolver? resolveBastionHost;
 
-  SshClientFactory get _clientFactory => SshClientFactory(_hostKeyVerifier);
+  SshClientFactory get _clientFactory => SshClientFactory(
+    _hostKeyVerifier,
+    resolveBastionHost: resolveBastionHost,
+  );
 
   @override
   Future<SshTerminalSession> connect(
@@ -26,6 +34,13 @@ class MoshTerminalRepository implements SshTerminalRepository {
     required int columns,
     required int rows,
   }) async {
+    if (host.hasBastion) {
+      throw const AppFailure(
+        'Mosh cannot run through an SSH bastion because its UDP session '
+        'bypasses the SSH tunnel. Disable Mosh or remove the bastion for this '
+        'machine.',
+      );
+    }
     SSHClient? client;
     try {
       client = await _clientFactory.connect(host);
@@ -46,7 +61,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
     } catch (error) {
       client?.close();
       throw AppFailure(
-        'Could not start a Mosh session on ${host.host}:${host.port}.',
+        AppLocalizationsHolder.current.terminalErrorMoshStartFailed('${host.host}:${host.port}'),
         error,
       );
     }
@@ -75,7 +90,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
       ]).timeout(Duration(seconds: host.connectionTimeoutSeconds));
     } on TimeoutException {
       session.close();
-      throw const AppFailure('Timed out waiting for mosh-server startup.');
+      throw AppFailure(AppLocalizationsHolder.current.terminalErrorMoshStartupTimeout);
     }
 
     return MoshServerConfig.parse(output.toString(), host: host.host.trim());
@@ -123,7 +138,7 @@ class MoshTerminalSession
   @override
   int sendWithInputState(List<int> data) {
     if (_closed) {
-      throw const AppFailure('The Mosh session is closed.');
+      throw AppFailure(AppLocalizationsHolder.current.terminalErrorMoshSessionClosed);
     }
     return _session.send(data);
   }

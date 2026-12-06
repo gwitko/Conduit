@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/l10n/locale_controller.dart';
+import 'package:conduit/core/l10n/locale_preferences_repository.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
@@ -9,15 +12,19 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/app_lock/presentation/lock_page.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/data/secure_saved_hosts_repository.dart';
+import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/hosts/presentation/hosts_page.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/local_shell/data/local_terminal_repository.dart';
 import 'package:conduit/features/local_shell/local_shell_licenses.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:conduit/features/sftp/data/dart_ssh_sftp_repository.dart';
 import 'package:conduit/features/sftp/data/file_picker_file_export.dart';
+import 'package:conduit/features/sftp/data/secure_upload_manifest_repository.dart';
 import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
+import 'package:conduit/features/sftp/domain/upload_manifest.dart';
 import 'package:conduit/features/terminal/data/connectivity_plus_network.dart';
 import 'package:conduit/features/terminal/data/dart_ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/data/mosh_terminal_repository.dart';
@@ -31,6 +38,7 @@ import 'package:conduit/features/terminal/presentation/terminal_workspace_contro
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 void main() {
@@ -43,9 +51,21 @@ void main() {
     const ThemePreferencesRepository(secureStorage),
   );
   final lockController = AppLockController(LocalAppAuthenticator());
+  final localeController = LocaleController(
+    const LocalePreferencesRepository(secureStorage),
+  );
   final hostsController = HostsController(
     const SecureSavedHostsRepository(secureStorage),
   );
+  SavedHost? resolveBastionHost(String id) {
+    for (final host in hostsController.hosts) {
+      if (host.id == id) {
+        return host;
+      }
+    }
+    return null;
+  }
+
   final promptCoordinator = HostKeyPromptCoordinator();
   final hostKeyVerifier = SecureHostKeyVerifier(
     secureStorage,
@@ -53,8 +73,14 @@ void main() {
   );
   final localShellController = LocalShellController();
   final terminalRepository = RoutingTerminalRepository(
-    ssh: DartSshTerminalRepository(hostKeyVerifier),
-    mosh: MoshTerminalRepository(hostKeyVerifier),
+    ssh: DartSshTerminalRepository(
+      hostKeyVerifier,
+      resolveBastionHost: resolveBastionHost,
+    ),
+    mosh: MoshTerminalRepository(
+      hostKeyVerifier,
+      resolveBastionHost: resolveBastionHost,
+    ),
     local: LocalTerminalRepository(
       resolveLaunch: localShellController.requireLaunch,
     ),
@@ -63,19 +89,28 @@ void main() {
     terminalRepository,
     ConnectivityPlusNetwork(),
   );
-  final sftpRepository = DartSshSftpRepository(hostKeyVerifier);
+  final sftpRepository = DartSshSftpRepository(
+    hostKeyVerifier,
+    resolveBastionHost: resolveBastionHost,
+  );
+  const uploadManifestRepository = SecureUploadManifestRepository(
+    secureStorage,
+  );
   final backupService = AppBackupService(
     hostsController: hostsController,
     themeController: themeController,
     hostKeyVerifier: hostKeyVerifier,
   );
   const fileExport = FilePickerFileExport();
+  final sshLinkController = SshLinkController();
 
   unawaited(themeController.load());
+  unawaited(localeController.load());
 
   runApp(
     ConduitApp(
       themeController: themeController,
+      localeController: localeController,
       lockController: lockController,
       hostsController: hostsController,
       terminalRepository: terminalRepository,
@@ -84,8 +119,10 @@ void main() {
       hostKeyVerifier: hostKeyVerifier,
       promptCoordinator: promptCoordinator,
       sftpRepository: sftpRepository,
+      uploadManifestRepository: uploadManifestRepository,
       backupService: backupService,
       fileExport: fileExport,
+      sshLinkController: sshLinkController,
     ),
   );
 }
@@ -93,6 +130,7 @@ void main() {
 class ConduitApp extends StatefulWidget {
   const ConduitApp({
     required this.themeController,
+    required this.localeController,
     required this.lockController,
     required this.hostsController,
     required this.terminalRepository,
@@ -101,12 +139,15 @@ class ConduitApp extends StatefulWidget {
     required this.hostKeyVerifier,
     required this.promptCoordinator,
     required this.sftpRepository,
+    required this.uploadManifestRepository,
     required this.backupService,
     required this.fileExport,
+    required this.sshLinkController,
     super.key,
   });
 
   final ThemeController themeController;
+  final LocaleController localeController;
   final AppLockController lockController;
   final HostsController hostsController;
   final SshTerminalRepository terminalRepository;
@@ -115,8 +156,10 @@ class ConduitApp extends StatefulWidget {
   final HostKeyVerifier hostKeyVerifier;
   final HostKeyPromptCoordinator promptCoordinator;
   final SftpRepository sftpRepository;
+  final UploadManifestRepository uploadManifestRepository;
   final AppBackupService backupService;
   final FileExport fileExport;
+  final SshLinkController sshLinkController;
 
   @override
   State<ConduitApp> createState() => _ConduitAppState();
@@ -136,6 +179,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
     widget.workspaceController.addListener(_syncBackgroundKeepalive);
     widget.themeController.addListener(_syncTerminalPreferences);
     _syncTerminalPreferences();
+    unawaited(widget.sshLinkController.start());
   }
 
   void _syncTerminalPreferences() {
@@ -207,11 +251,22 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: widget.themeController,
+      listenable: Listenable.merge([
+        widget.themeController,
+        widget.localeController,
+      ]),
       builder: (context, _) {
         return MaterialApp(
           title: 'Conduit',
           debugShowCheckedModeBanner: false,
+          locale: widget.localeController.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           theme: AppTheme.build(
             brightness: Brightness.light,
             palette: widget.themeController.palette,
@@ -222,6 +277,9 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
           ),
           themeMode: widget.themeController.themeMode,
           builder: (context, child) {
+            // Publish the active localizations so layers without a
+            // BuildContext can produce localized text.
+            AppLocalizationsHolder.install(AppLocalizations.of(context));
             final overlayStyle = AppTheme.systemUiOverlayStyle(
               Theme.of(context).brightness,
             );
@@ -255,11 +313,14 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
                 workspaceController: widget.workspaceController,
                 localShellController: widget.localShellController,
                 themeController: widget.themeController,
+                localeController: widget.localeController,
                 hostKeyVerifier: widget.hostKeyVerifier,
                 promptCoordinator: widget.promptCoordinator,
                 sftpRepository: widget.sftpRepository,
+                uploadManifestRepository: widget.uploadManifestRepository,
                 backupService: widget.backupService,
                 fileExport: widget.fileExport,
+                sshLinkController: widget.sshLinkController,
               );
             },
           ),

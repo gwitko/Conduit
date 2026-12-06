@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:conduit/core/app_failure.dart';
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/terminal/data/bastion_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
 import 'package:conduit/features/terminal/data/openssh_security_key_signer.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
+import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/foundation.dart' show Uint8List, visibleForTesting;
 import 'package:pinenacl/ed25519.dart' as ed25519;
@@ -15,12 +18,19 @@ import 'package:pinenacl/ed25519.dart' as ed25519;
 typedef SshKeyPairParser =
     List<SSHKeyPair> Function(String pemText, String? passphrase);
 
+/// Looks up a saved machine by id so it can be used as a bastion.
+typedef BastionHostResolver = SavedHost? Function(String id);
+
 class SshClientFactory {
   SshClientFactory(
     this._hostKeyVerifier, {
+    this.resolveBastionHost,
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
-  }) : _securityKeySigner =
+    SshPasswordPrompt? passwordPrompt,
+  }) : _passwordPrompt =
+           passwordPrompt ?? SshPasswordInteraction.instance.requestPassword,
+       _securityKeySigner =
            securityKeySigner ??
            OpenSshSecurityKeySigner(
              openDevice: FidoHardwareKeyCtapDevice.open,
@@ -32,26 +42,25 @@ class SshClientFactory {
        _keyPairParser = keyPairParser ?? SSHKeyPair.fromPem;
 
   final HostKeyVerifier _hostKeyVerifier;
+  final BastionHostResolver? resolveBastionHost;
   final OpenSshSecurityKeySigner _securityKeySigner;
   final SshKeyPairParser _keyPairParser;
+  final SshPasswordPrompt _passwordPrompt;
   SSHKeyPair? _externalAuthIdentity;
 
   Future<SSHClient> connect(SavedHost host) async {
     SSHSocket? socket;
     try {
-      socket = await TcpSshSocket.connect(
-        host.host.trim(),
-        host.port,
-        timeout: Duration(seconds: host.connectionTimeoutSeconds),
-      );
+      socket = await _socketFor(host);
       final identities = _identitiesFor(host);
+      final promptState = _PasswordPromptState();
       return SSHClient(
         socket,
         username: host.username.trim(),
         identities: identities,
         agentHandler: _agentHandlerFor(host, identities),
-        onPasswordRequest: _passwordRequestFor(host),
-        onUserInfoRequest: _userInfoRequestFor(host),
+        onPasswordRequest: _passwordRequestFor(host, promptState),
+        onUserInfoRequest: _userInfoRequestFor(host, promptState),
         onVerifyHostKey: (type, fingerprint) {
           return _hostKeyVerifier.verify(
             host: host.host.trim(),
@@ -62,8 +71,95 @@ class SshClientFactory {
         },
       );
     } catch (_) {
-      unawaited(socket?.close() ?? Future<void>.value());
+      socket?.destroy();
       rethrow;
+    }
+  }
+
+  Future<SSHSocket> _socketFor(SavedHost host) async {
+    final referencedBastion = _referencedBastionProfile(host);
+    if (referencedBastion != null) {
+      return _socketThroughBastion(host, referencedBastion);
+    }
+    final bastion = host.bastion;
+    if (bastion == null || !bastion.isConfigured) {
+      return TcpSshSocket.connect(
+        host.host.trim(),
+        host.port,
+        timeout: Duration(seconds: host.connectionTimeoutSeconds),
+      );
+    }
+    return _socketThroughBastion(
+      host,
+      bastion.toSavedHost(
+        connectionTimeoutSeconds: host.connectionTimeoutSeconds,
+      ),
+    );
+  }
+
+  /// Resolves [SavedHost.bastionHostId] to a direct connection profile.
+  ///
+  /// The returned host has its own bastion cleared so hopping stays single
+  /// level, and its Mosh/tmux settings are ignored because only its SSH
+  /// transport is used.
+  SavedHost? _referencedBastionProfile(SavedHost host) {
+    final id = host.bastionHostId.trim();
+    if (id.isEmpty) {
+      return null;
+    }
+    final resolver = resolveBastionHost;
+    final resolved = resolver?.call(id);
+    if (resolved == null) {
+      throw const AppFailure(
+        'The bastion machine for this host is no longer available.',
+      );
+    }
+    if (resolved.id == host.id) {
+      throw const AppFailure('A machine cannot use itself as its own bastion.');
+    }
+    if (resolved.isLocal) {
+      throw const AppFailure('A local shell cannot be used as an SSH bastion.');
+    }
+    return resolved.copyWith(
+      bastionHostId: '',
+      clearBastion: true,
+      forwardAgent: false,
+    );
+  }
+
+  @visibleForTesting
+  SavedHost? referencedBastionProfileForTesting(SavedHost host) =>
+      _referencedBastionProfile(host);
+
+  Future<SSHSocket> _socketThroughBastion(
+    SavedHost host,
+    SavedHost bastion,
+  ) async {
+    SSHClient? bastionClient;
+    try {
+      bastionClient = await connect(bastion);
+      final tunnel = await bastionClient
+          .forwardLocal(host.host.trim(), host.port)
+          .timeout(
+            Duration(seconds: host.connectionTimeoutSeconds),
+            onTimeout: () => throw TimeoutException(
+              'Timed out opening the SSH tunnel through '
+              '${bastion.endpoint}.',
+            ),
+          );
+      final client = bastionClient;
+      bastionClient = null;
+      return BastionSshSocket(tunnel: tunnel, closeBastion: client.close);
+    } catch (error) {
+      bastionClient?.close();
+      if (error is AppFailure) {
+        rethrow;
+      }
+      throw AppFailure(
+        'Could not reach ${host.host.trim()}:${host.port} through the bastion '
+        '${bastion.endpoint}.',
+        error,
+      );
     }
   }
 
@@ -84,8 +180,8 @@ class SshClientFactory {
         host.passphrase.isEmpty ? null : host.passphrase,
       );
       if (keyPairs.any((keyPair) => keyPair is OpenSSHSecurityKeyPair)) {
-        throw const AppFailure(
-          'This is a hardware-key stub. Choose Hardware key instead.',
+        throw AppFailure(
+          AppLocalizationsHolder.current.hostFormStubUseHardwareKey,
         );
       }
       return _securityKeySigner.attach(keyPairs);
@@ -93,21 +189,21 @@ class SshClientFactory {
       if (error is AppFailure) {
         rethrow;
       }
-      throw AppFailure('Private key could not be loaded.', error);
+      throw AppFailure(AppLocalizationsHolder.current.sshErrorPrivateKeyUnreadable, error);
     }
   }
 
   List<SSHKeyPair> _hardwareKeyIdentitiesFor(SavedHost host) {
     final entries = host.effectiveHardwareKeys;
     if (entries.isEmpty) {
-      throw const AppFailure('Add at least one hardware key to this host.');
+      throw AppFailure(AppLocalizationsHolder.current.sshErrorNoHardwareKeys);
     }
     final keyPairs = <SSHKeyPair>[];
     final labels = <String>[];
     for (var i = 0; i < entries.length; i++) {
       final entry = entries[i];
       final label = entry.label.trim().isEmpty
-          ? 'hardware key ${i + 1}'
+          ? AppLocalizationsHolder.current.hardwareKeyFallbackName('${i + 1}')
           : entry.label.trim();
       final List<SSHKeyPair> parsed;
       try {
@@ -116,15 +212,14 @@ class SshClientFactory {
           entry.passphrase.isEmpty ? null : entry.passphrase,
         );
       } catch (error) {
-        throw AppFailure('Hardware key "$label" could not be loaded.', error);
+        throw AppFailure(AppLocalizationsHolder.current.sshErrorHardwareKeyUnreadable(label), error);
       }
       final securityKeyPairs = parsed
           .whereType<OpenSSHSecurityKeyPair>()
           .toList(growable: false);
       if (securityKeyPairs.isEmpty) {
         throw AppFailure(
-          'Hardware key "$label" requires an OpenSSH security-key stub '
-          '(id_ed25519_sk or id_ecdsa_sk), not a normal private key.',
+          AppLocalizationsHolder.current.sshErrorHardwareKeyNeedsStub(label),
         );
       }
       for (final keyPair in securityKeyPairs) {
@@ -161,36 +256,131 @@ class SshClientFactory {
       _formatFingerprint(bytes);
 
   @visibleForTesting
-  String Function()? passwordRequestForTesting(SavedHost host) =>
+  SSHPasswordRequestHandler? passwordRequestForTesting(SavedHost host) =>
       _passwordRequestFor(host);
 
   @visibleForTesting
   SSHUserInfoRequestHandler? userInfoRequestForTesting(SavedHost host) =>
       _userInfoRequestFor(host);
 
-  String Function()? _passwordRequestFor(SavedHost host) {
-    return host.authMethod == SshAuthMethod.password
-        ? () => host.password
-        : null;
+  /// Both handlers of one connection, sharing its prompt-cancel state.
+  @visibleForTesting
+  ({
+    SSHPasswordRequestHandler? password,
+    SSHUserInfoRequestHandler? userInfo,
+  })
+  authHandlersForTesting(SavedHost host) {
+    final state = _PasswordPromptState();
+    return (
+      password: _passwordRequestFor(host, state),
+      userInfo: _userInfoRequestFor(host, state),
+    );
   }
 
-  SSHUserInfoRequestHandler? _userInfoRequestFor(SavedHost host) {
-    if (host.authMethod != SshAuthMethod.password) {
+  /// Key-based hosts can still be asked for a password: OpenSSH servers with
+  /// `AuthenticationMethods publickey,password` (or `…,keyboard-interactive`)
+  /// accept the key with partial success and then require a second method.
+  /// dartssh2 only continues if these handlers exist, so key hosts get them
+  /// too. A password saved on the host is used as-is; otherwise the user is
+  /// prompted, like OpenSSH does.
+  static bool _mayAskForPassword(SavedHost host) =>
+      host.authMethod == SshAuthMethod.privateKey ||
+      host.authMethod == SshAuthMethod.hardwareKey;
+
+  SSHPasswordRequestHandler? _passwordRequestFor(
+    SavedHost host, [
+    _PasswordPromptState? state,
+  ]) {
+    if (host.authMethod == SshAuthMethod.password) {
+      return () => host.password;
+    }
+    if (!_mayAskForPassword(host)) {
       return null;
     }
-    return (request) {
-      var answered = false;
-      return [
-        for (final prompt in request.prompts)
-          if (!prompt.echo && !answered)
-            (() {
-              answered = true;
-              return host.password;
-            })()
-          else
-            '',
-      ];
+    final promptState = state ?? _PasswordPromptState();
+    return () {
+      if (host.password.isNotEmpty) {
+        return host.password;
+      }
+      return _prompt(
+        promptState,
+        SshPasswordPromptRequest(
+          username: host.username.trim(),
+          host: host.host.trim(),
+        ),
+      );
     };
+  }
+
+  SSHUserInfoRequestHandler? _userInfoRequestFor(
+    SavedHost host, [
+    _PasswordPromptState? state,
+  ]) {
+    if (host.authMethod == SshAuthMethod.password ||
+        (_mayAskForPassword(host) && host.password.isNotEmpty)) {
+      return (request) => _answerWithPassword(
+        request.prompts.map((prompt) => prompt.echo),
+        host.password,
+      );
+    }
+    if (!_mayAskForPassword(host)) {
+      return null;
+    }
+    final promptState = state ?? _PasswordPromptState();
+    return (request) async {
+      final answers = <String>[];
+      for (final prompt in request.prompts) {
+        final answer = await _prompt(
+          promptState,
+          SshPasswordPromptRequest(
+            username: host.username.trim(),
+            host: host.host.trim(),
+            prompt: prompt.promptText,
+            instruction: request.instruction,
+            echo: prompt.echo,
+          ),
+        );
+        if (answer == null) {
+          return null;
+        }
+        answers.add(answer);
+      }
+      return answers;
+    };
+  }
+
+  /// Once the user cancels a prompt, later methods of the same connection
+  /// (password, then keyboard-interactive) fail silently instead of asking
+  /// again.
+  Future<String?> _prompt(
+    _PasswordPromptState state,
+    SshPasswordPromptRequest request,
+  ) async {
+    if (state.cancelled) {
+      return null;
+    }
+    final answer = await _passwordPrompt(request);
+    if (answer == null) {
+      state.cancelled = true;
+    }
+    return answer;
+  }
+
+  static List<String> _answerWithPassword(
+    Iterable<bool> echoes,
+    String password,
+  ) {
+    var answered = false;
+    return [
+      for (final echo in echoes)
+        if (!echo && !answered)
+          (() {
+            answered = true;
+            return password;
+          })()
+        else
+          '',
+    ];
   }
 
   SSHKeyPair _generateExternalAuthIdentity() {
@@ -210,4 +400,8 @@ class SshClientFactory {
     final parts = bytes.map((byte) => byte.toRadixString(16).padLeft(2, '0'));
     return 'MD5:${parts.join(':')}';
   }
+}
+
+class _PasswordPromptState {
+  bool cancelled = false;
 }

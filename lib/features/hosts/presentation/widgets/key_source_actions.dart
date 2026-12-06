@@ -1,3 +1,4 @@
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 
 class KeySourceActions extends StatelessWidget {
@@ -5,12 +6,14 @@ class KeySourceActions extends StatelessWidget {
     required this.onImportFile,
     required this.onPaste,
     this.onGenerate,
+    this.onDownloadFromKey,
     super.key,
   });
 
   final VoidCallback onImportFile;
   final VoidCallback onPaste;
   final VoidCallback? onGenerate;
+  final VoidCallback? onDownloadFromKey;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +22,7 @@ class KeySourceActions extends StatelessWidget {
         Expanded(
           child: _SourceButton(
             icon: Icons.upload_file_rounded,
-            label: 'Import',
+            label: context.l10n.actionImport,
             onPressed: onImportFile,
           ),
         ),
@@ -27,7 +30,7 @@ class KeySourceActions extends StatelessWidget {
         Expanded(
           child: _SourceButton(
             icon: Icons.content_paste_rounded,
-            label: 'Paste',
+            label: context.l10n.actionPaste,
             onPressed: onPaste,
           ),
         ),
@@ -36,8 +39,18 @@ class KeySourceActions extends StatelessWidget {
           Expanded(
             child: _SourceButton(
               icon: Icons.auto_awesome_rounded,
-              label: 'Generate',
+              label: context.l10n.actionGenerate,
               onPressed: onGenerate!,
+            ),
+          ),
+        ],
+        if (onDownloadFromKey != null) ...[
+          const SizedBox(width: 8),
+          Expanded(
+            child: _SourceButton(
+              icon: Icons.sim_card_download_rounded,
+              label: 'From key',
+              onPressed: onDownloadFromKey!,
             ),
           ),
         ],

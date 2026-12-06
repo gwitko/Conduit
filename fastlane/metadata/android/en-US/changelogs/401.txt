@@ -1,0 +1,7 @@
+SSH: connect through a bastion (jump host), inline or using a saved machine.
+SSH: prompt for a password after key auth when the server requires both.
+SSH: open ssh:// links from other apps to add or connect to a machine.
+Security keys: download resident keys straight from a FIDO2 key.
+Files: upload phone files over SFTP and insert the remote path.
+Language: English and Simplified Chinese.
+Appearance: six new dark palettes.
