@@ -47,7 +47,6 @@ ios/Flutter/App.framework/
 ios/Flutter/Flutter.podspec
 ios/Flutter/ephemeral/
 ios/Pods/
-ios/Podfile
 ios/Podfile.lock
 ios/.symlinks/
 ios/Runner.xcworkspace/xcuserdata/
