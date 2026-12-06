@@ -1,3 +1,4 @@
+import 'package:conduit/core/l10n/locale_controller.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
@@ -9,6 +10,7 @@ import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
+import 'package:conduit/l10n/app_localizations.dart';
 import 'package:conduit/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -60,6 +62,7 @@ void main() {
       ConduitApp(
         lockController: AppLockController(AlwaysAuthenticates()),
         themeController: themeController,
+        localeController: LocaleController(InMemoryLocalePreferences()),
         hostsController: hostsController,
         terminalRepository: NoNetworkTerminalRepository(),
         workspaceController: TerminalWorkspaceController(
@@ -85,6 +88,8 @@ void main() {
   testWidgets('prefills a new machine from an ssh link', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HostFormPage(
           initialTarget: SshTarget.tryParse(
             'ssh://alice@example.com:2222/#Build%20box',
@@ -105,6 +110,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: HostFormPage(
           initialTarget: SshTarget.tryParse('ssh://example.com'),
         ),
