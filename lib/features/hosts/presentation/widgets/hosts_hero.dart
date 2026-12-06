@@ -34,9 +34,9 @@ class HostsHero extends StatelessWidget {
             children: [
               const ConduitGlyph(size: 30),
               const Spacer(),
-              _GhostLabelButton(
+              _GhostIconButton(
                 tooltip: l10n.languageTitle,
-                label: 'LAN',
+                icon: Icons.translate_rounded,
                 onPressed: onLanguage,
               ),
               const SizedBox(width: 8),
@@ -281,58 +281,6 @@ class _GhostIconButton extends StatelessWidget {
             width: 40,
             height: 40,
             child: Icon(icon, size: 18, color: colorScheme.onSurface),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Same chrome as [_GhostIconButton] but renders a short text label instead of
-/// an icon. Used for the `LAN` (language) entry so it stays distinguishable
-/// from the icon-only actions next to it.
-class _GhostLabelButton extends StatelessWidget {
-  const _GhostLabelButton({
-    required this.tooltip,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final String tooltip;
-  final String label;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onPressed,
-          child: SizedBox(
-            height: 40,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    height: 1,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
