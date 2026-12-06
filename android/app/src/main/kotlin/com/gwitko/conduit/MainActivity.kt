@@ -21,6 +21,9 @@ import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
     private lateinit var fidoUsbCtapTransport: FidoUsbCtapTransport
+    private var sshLinkChannel: MethodChannel? = null
+    private var dartTakesSshLinks = false
+    private val pendingSshLinks = mutableListOf<String>()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -74,6 +77,48 @@ class MainActivity : FlutterFragmentActivity() {
                 else -> result.notImplemented()
             }
         }
+        val sshChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            SSH_LINK_CHANNEL,
+        )
+        sshChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "takePendingLinks" -> {
+                    dartTakesSshLinks = true
+                    result.success(pendingSshLinks.toList())
+                    pendingSshLinks.clear()
+                }
+                else -> result.notImplemented()
+            }
+        }
+        sshLinkChannel = sshChannel
+        captureSshLink(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureSshLink(intent)
+    }
+
+    /**
+     * Hands an `ssh://` link to Dart, or queues it until Dart asks for it.
+     *
+     * The data is cleared afterwards so a configuration change or a re-delivered
+     * intent cannot replay the link.
+     */
+    private fun captureSshLink(intent: Intent?) {
+        if (intent == null || intent.action != Intent.ACTION_VIEW) return
+        val data = intent.data ?: return
+        if (!"ssh".equals(data.scheme, ignoreCase = true)) return
+        intent.data = null
+        val link = data.toString()
+        val channel = sshLinkChannel
+        if (channel != null && dartTakesSshLinks) {
+            channel.invokeMethod("link", link)
+        } else {
+            synchronized(pendingSshLinks) { pendingSshLinks.add(link) }
+        }
     }
 
     private fun hasSharedStorageAccess(): Boolean {
@@ -123,6 +168,7 @@ class MainActivity : FlutterFragmentActivity() {
         const val BACKGROUND_KEEPALIVE_CHANNEL = "conduit/background_keepalive"
         const val FIDO_USB_CHANNEL = "conduit/fido_usb"
         const val LOCAL_SHELL_CHANNEL = "conduit/local_shell"
+        const val SSH_LINK_CHANNEL = "conduit/ssh_link"
         private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 2001
         private const val SHARED_STORAGE_PERMISSION_REQUEST_CODE = 2002
     }

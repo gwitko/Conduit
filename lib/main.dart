@@ -12,6 +12,7 @@ import 'package:conduit/features/hosts/data/secure_saved_hosts_repository.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/hosts/presentation/hosts_page.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/local_shell/data/local_terminal_repository.dart';
 import 'package:conduit/features/local_shell/local_shell_licenses.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
@@ -94,6 +95,7 @@ void main() {
     hostKeyVerifier: hostKeyVerifier,
   );
   const fileExport = FilePickerFileExport();
+  final sshLinkController = SshLinkController();
 
   unawaited(themeController.load());
 
@@ -111,6 +113,7 @@ void main() {
       uploadManifestRepository: uploadManifestRepository,
       backupService: backupService,
       fileExport: fileExport,
+      sshLinkController: sshLinkController,
     ),
   );
 }
@@ -129,6 +132,7 @@ class ConduitApp extends StatefulWidget {
     required this.uploadManifestRepository,
     required this.backupService,
     required this.fileExport,
+    required this.sshLinkController,
     super.key,
   });
 
@@ -144,6 +148,7 @@ class ConduitApp extends StatefulWidget {
   final UploadManifestRepository uploadManifestRepository;
   final AppBackupService backupService;
   final FileExport fileExport;
+  final SshLinkController sshLinkController;
 
   @override
   State<ConduitApp> createState() => _ConduitAppState();
@@ -163,6 +168,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
     widget.workspaceController.addListener(_syncBackgroundKeepalive);
     widget.themeController.addListener(_syncTerminalPreferences);
     _syncTerminalPreferences();
+    unawaited(widget.sshLinkController.start());
   }
 
   void _syncTerminalPreferences() {
@@ -288,6 +294,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
                 uploadManifestRepository: widget.uploadManifestRepository,
                 backupService: widget.backupService,
                 fileExport: widget.fileExport,
+                sshLinkController: widget.sshLinkController,
               );
             },
           ),

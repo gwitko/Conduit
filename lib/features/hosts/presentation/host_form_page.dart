@@ -7,6 +7,7 @@ import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/data/dartssh2_ssh_key_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
+import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
@@ -21,6 +22,7 @@ import 'package:uuid/uuid.dart';
 class HostFormPage extends StatefulWidget {
   const HostFormPage({
     this.host,
+    this.initialTarget,
     this.themeController,
     this.keyService = const Dartssh2SshKeyService(),
     this.bastionCandidates = const [],
@@ -28,6 +30,9 @@ class HostFormPage extends StatefulWidget {
   });
 
   final SavedHost? host;
+
+  /// Prefills a new machine from an `ssh://` link. Ignored when [host] is set.
+  final SshTarget? initialTarget;
   final ThemeController? themeController;
   final SshKeyService keyService;
   final List<SavedHost> bastionCandidates;
@@ -150,6 +155,14 @@ class _HostFormPageState extends State<HostFormPage> {
       _connectSnippetId = host.connectSnippetId;
       _uploadDirectoryController.text = host.uploadDirectory;
       _uploadCleanupDays = host.uploadCleanupDays;
+    } else {
+      final target = widget.initialTarget;
+      if (target != null) {
+        _nameController.text = target.hasName ? target.name : target.host;
+        _hostController.text = target.host;
+        _portController.text = target.port.toString();
+        _usernameController.text = target.username;
+      }
     }
     _keyInspection = _cheapPreview();
     WidgetsBinding.instance.addPostFrameCallback((_) {

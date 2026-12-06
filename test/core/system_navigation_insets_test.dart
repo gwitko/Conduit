@@ -7,6 +7,7 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_state.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
@@ -90,6 +91,7 @@ void main() {
           hostKeyVerifier: verifier,
         ),
         fileExport: RecordingFileExport(),
+        sshLinkController: SshLinkController(),
       ),
     );
 
@@ -138,6 +140,7 @@ void main() {
           hostKeyVerifier: verifier,
         ),
         fileExport: RecordingFileExport(),
+        sshLinkController: SshLinkController(),
       ),
     );
 
