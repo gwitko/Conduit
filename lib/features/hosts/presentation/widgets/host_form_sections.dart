@@ -324,6 +324,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
     required this.uploadDirectoryController,
+    required this.sftpOnly,
     required this.useMosh,
     required this.predictiveEchoEnabled,
     required this.startTmuxOnConnect,
@@ -335,6 +336,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.moshPortsValidator,
     required this.onAddTag,
     required this.onRemoveTag,
+    required this.onSftpOnlyChanged,
     required this.onUseMoshChanged,
     required this.onPredictiveEchoChanged,
     required this.onStartTmuxOnConnectChanged,
@@ -354,6 +356,7 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
   final TextEditingController uploadDirectoryController;
+  final bool sftpOnly;
   final bool useMosh;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
@@ -365,6 +368,7 @@ class HostAdvancedSection extends StatelessWidget {
   final FormFieldValidator<String> moshPortsValidator;
   final ValueChanged<String> onAddTag;
   final ValueChanged<String> onRemoveTag;
+  final ValueChanged<bool> onSftpOnlyChanged;
   final ValueChanged<bool> onUseMoshChanged;
   final ValueChanged<bool> onPredictiveEchoChanged;
   final ValueChanged<bool> onStartTmuxOnConnectChanged;
@@ -404,160 +408,173 @@ class HostAdvancedSection extends StatelessWidget {
           color: Colors.transparent,
           child: SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.hostFormConnectWithMosh),
-            subtitle: Text(context.l10n.hostFormConnectWithMoshHint),
-            value: useMosh,
-            onChanged: onUseMoshChanged,
+            title: Text(context.l10n.hostFormSftpOnly),
+            subtitle: Text(context.l10n.hostFormSftpOnlyHint),
+            value: sftpOnly,
+            onChanged: onSftpOnlyChanged,
           ),
         ),
-        if (useMosh) ...[
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: moshLocaleController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormMoshLocale,
-              helperText: context.l10n.hostFormMoshLocaleHint,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.language_outlined),
+        if (!sftpOnly) ...[
+          const SizedBox(height: 4),
+          Material(
+            color: Colors.transparent,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l10n.hostFormConnectWithMosh),
+              subtitle: Text(context.l10n.hostFormConnectWithMoshHint),
+              value: useMosh,
+              onChanged: onUseMoshChanged,
             ),
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: moshPortsController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormMoshPorts,
-              helperText: context.l10n.hostFormMoshPortsHint,
-              helperMaxLines: 2,
-              errorMaxLines: 2,
-              prefixIcon: const Icon(Icons.settings_ethernet_rounded),
+          if (useMosh) ...[
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: moshLocaleController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormMoshLocale,
+                helperText: context.l10n.hostFormMoshLocaleHint,
+                helperMaxLines: 2,
+                prefixIcon: const Icon(Icons.language_outlined),
+              ),
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
             ),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9:]')),
-            ],
-            validator: moshPortsValidator,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
-          ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: moshPortsController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormMoshPorts,
+                helperText: context.l10n.hostFormMoshPortsHint,
+                helperMaxLines: 2,
+                errorMaxLines: 2,
+                prefixIcon: const Icon(Icons.settings_ethernet_rounded),
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9:]')),
+              ],
+              validator: moshPortsValidator,
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 16),
+            Material(
+              color: Colors.transparent,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(context.l10n.hostFormPredictiveEcho),
+                subtitle: Text(context.l10n.hostFormPredictiveEchoHint),
+                value: predictiveEchoEnabled,
+                onChanged: onPredictiveEchoChanged,
+              ),
+            ),
+          ],
           const SizedBox(height: 16),
           Material(
             color: Colors.transparent,
             child: SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.hostFormPredictiveEcho),
-              subtitle: Text(context.l10n.hostFormPredictiveEchoHint),
-              value: predictiveEchoEnabled,
-              onChanged: onPredictiveEchoChanged,
+              title: Text(context.l10n.hostFormStartTmux),
+              subtitle: Text(context.l10n.appearanceTmuxSessionHint),
+              value: startTmuxOnConnect,
+              onChanged: onStartTmuxOnConnectChanged,
             ),
           ),
-        ],
-        const SizedBox(height: 16),
-        Material(
-          color: Colors.transparent,
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.hostFormStartTmux),
-            subtitle: Text(context.l10n.appearanceTmuxSessionHint),
-            value: startTmuxOnConnect,
-            onChanged: onStartTmuxOnConnectChanged,
+          if (startTmuxOnConnect) ...[
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: tmuxSessionNameController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormTmuxSession,
+                hintText: defaultTmuxSessionName,
+                helperText: context.l10n.appearanceTmuxAutostart,
+                helperMaxLines: 2,
+                prefixIcon: const Icon(Icons.view_stream_outlined),
+              ),
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: tmuxStartDirectoryController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormTmuxDirectory,
+                hintText: '~/projects',
+                helperText: context.l10n.hostFormTmuxDirectoryHint,
+                helperMaxLines: 2,
+                prefixIcon: const Icon(Icons.folder_outlined),
+              ),
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
+            ),
+          ],
+          const SizedBox(height: 12),
+          DropdownButtonFormField<TmuxPrefixKey>(
+            initialValue: tmuxPrefixKey,
+            decoration: InputDecoration(
+              labelText: context.l10n.hostFormTmuxPrefix,
+              helperText: context.l10n.appearanceTmuxPrefixHint,
+              helperMaxLines: 2,
+              prefixIcon: const Icon(Icons.keyboard_command_key_rounded),
+            ),
+            items: [
+              for (final key in TmuxPrefixKey.values)
+                DropdownMenuItem(value: key, child: Text(key.label)),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                onTmuxPrefixKeyChanged(value);
+              }
+            },
           ),
-        ),
-        if (startTmuxOnConnect) ...[
           const SizedBox(height: 16),
           TextFormField(
-            controller: tmuxSessionNameController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormTmuxSession,
-              hintText: defaultTmuxSessionName,
-              helperText: context.l10n.appearanceTmuxAutostart,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.view_stream_outlined),
+            controller: uploadDirectoryController,
+            decoration: const InputDecoration(
+              labelText: 'Upload directory',
+              hintText: '~/.conduit/uploads',
+              helperText:
+                  'Where the key-row Upload key stores phone files. Empty uses '
+                  '~/.conduit/uploads with one folder per day.',
+              helperMaxLines: 3,
+              prefixIcon: Icon(Icons.drive_folder_upload_outlined),
             ),
             autocorrect: false,
             enableSuggestions: false,
             textInputAction: TextInputAction.next,
           ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: tmuxStartDirectoryController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormTmuxDirectory,
-              hintText: '~/projects',
-              helperText: context.l10n.hostFormTmuxDirectoryHint,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.folder_outlined),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<int?>(
+            initialValue: uploadCleanupDays,
+            decoration: const InputDecoration(
+              labelText: 'Delete my uploads after',
+              helperText:
+                  'Only files Conduit itself uploaded are ever deleted, on the '
+                  'next upload to this machine.',
+              helperMaxLines: 3,
+              prefixIcon: Icon(Icons.auto_delete_outlined),
             ),
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
+            items: const [
+              DropdownMenuItem<int?>(child: Text('Never')),
+              DropdownMenuItem<int?>(value: 7, child: Text('7 days')),
+              DropdownMenuItem<int?>(value: 30, child: Text('30 days')),
+              DropdownMenuItem<int?>(value: 90, child: Text('90 days')),
+            ],
+            onChanged: onUploadCleanupDaysChanged,
+          ),
+          const SizedBox(height: 18),
+          SnippetListEditor(
+            title: context.l10n.hostFormHostSnippets,
+            caption: context.l10n.hostFormHostSnippetsHint,
+            snippets: snippets,
+            onChanged: onSnippetsChanged,
+            connectSnippetId: connectSnippetId,
+            onConnectSnippetChanged: onConnectSnippetChanged,
           ),
         ],
-        const SizedBox(height: 12),
-        DropdownButtonFormField<TmuxPrefixKey>(
-          initialValue: tmuxPrefixKey,
-          decoration: InputDecoration(
-            labelText: context.l10n.hostFormTmuxPrefix,
-            helperText: context.l10n.appearanceTmuxPrefixHint,
-            helperMaxLines: 2,
-            prefixIcon: const Icon(Icons.keyboard_command_key_rounded),
-          ),
-          items: [
-            for (final key in TmuxPrefixKey.values)
-              DropdownMenuItem(value: key, child: Text(key.label)),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              onTmuxPrefixKeyChanged(value);
-            }
-          },
-        ),
-        const SizedBox(height: 16),
-        TextFormField(
-          controller: uploadDirectoryController,
-          decoration: const InputDecoration(
-            labelText: 'Upload directory',
-            hintText: '~/.conduit/uploads',
-            helperText:
-                'Where the key-row Upload key stores phone files. Empty uses '
-                '~/.conduit/uploads with one folder per day.',
-            helperMaxLines: 3,
-            prefixIcon: Icon(Icons.drive_folder_upload_outlined),
-          ),
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.next,
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int?>(
-          initialValue: uploadCleanupDays,
-          decoration: const InputDecoration(
-            labelText: 'Delete my uploads after',
-            helperText:
-                'Only files Conduit itself uploaded are ever deleted, on the '
-                'next upload to this machine.',
-            helperMaxLines: 3,
-            prefixIcon: Icon(Icons.auto_delete_outlined),
-          ),
-          items: const [
-            DropdownMenuItem<int?>(child: Text('Never')),
-            DropdownMenuItem<int?>(value: 7, child: Text('7 days')),
-            DropdownMenuItem<int?>(value: 30, child: Text('30 days')),
-            DropdownMenuItem<int?>(value: 90, child: Text('90 days')),
-          ],
-          onChanged: onUploadCleanupDaysChanged,
-        ),
-        const SizedBox(height: 18),
-        SnippetListEditor(
-          title: context.l10n.hostFormHostSnippets,
-          caption: context.l10n.hostFormHostSnippetsHint,
-          snippets: snippets,
-          onChanged: onSnippetsChanged,
-          connectSnippetId: connectSnippetId,
-          onConnectSnippetChanged: onConnectSnippetChanged,
-        ),
       ],
     );
   }

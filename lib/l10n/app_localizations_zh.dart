@@ -545,6 +545,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostFormConnectionTimeout => '连接超时';
 
   @override
+  String get hostFormSftpOnly => '仅 SFTP';
+
+  @override
+  String get hostFormSftpOnlyHint => '连接时打开文件浏览器，而不是终端。';
+
+  @override
   String get hostFormConnectWithMosh => '使用 Mosh 连接';
 
   @override
@@ -678,7 +684,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get addHardwareKeyTitle => '添加硬件密钥';
 
   @override
-  String get addHardwareKeyBody => '导入或粘贴 ssh-keygen 为该安全密钥生成的 OpenSSH *_sk 存根。存根只指向密钥本身，私钥部分始终留在硬件中。';
+  String get addHardwareKeyBody => '导入或粘贴 ssh-keygen 为该安全密钥生成的 OpenSSH *_sk 存根，或直接从密钥下载驻留密钥。存根只指向密钥本身，私钥部分始终留在硬件中。';
 
   @override
   String get addHardwareKeyStubLabel => 'OpenSSH 硬件密钥存根';

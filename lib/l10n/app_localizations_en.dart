@@ -547,6 +547,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostFormConnectionTimeout => 'Connection timeout';
 
   @override
+  String get hostFormSftpOnly => 'SFTP only';
+
+  @override
+  String get hostFormSftpOnlyHint => 'Open the file browser instead of a terminal when connecting.';
+
+  @override
   String get hostFormConnectWithMosh => 'Connect with Mosh';
 
   @override
@@ -680,7 +686,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addHardwareKeyTitle => 'Add hardware key';
 
   @override
-  String get addHardwareKeyBody => 'Import or paste the OpenSSH *_sk stub that ssh-keygen created for this security key. The stub only points to the key; the private part never leaves the hardware.';
+  String get addHardwareKeyBody => 'Import or paste the OpenSSH *_sk stub that ssh-keygen created for this security key, or download a resident key straight from the key. The stub only points to the key; the private part never leaves the hardware.';
 
   @override
   String get addHardwareKeyStubLabel => 'OpenSSH hardware key stub';

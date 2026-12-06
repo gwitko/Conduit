@@ -89,7 +89,8 @@ class HostCard extends StatelessWidget {
                             height: 1.25,
                           ),
                         ),
-                        if (host.tags.isNotEmpty ||
+                        if (host.sftpOnly ||
+                            host.tags.isNotEmpty ||
                             host.lastConnectedAt != null) ...[
                           const SizedBox(height: 6),
                           Wrap(
@@ -100,6 +101,11 @@ class HostCard extends StatelessWidget {
                                 icon: authIcon,
                                 label: _authLabel(context.l10n, host),
                               ),
+                              if (host.sftpOnly)
+                                _MetaChip(
+                                  icon: Icons.folder_open_outlined,
+                                  label: context.l10n.hostFormSftpOnly,
+                                ),
                               for (final tag in host.tags)
                                 _MetaChip(
                                   icon: Icons.tag_rounded,

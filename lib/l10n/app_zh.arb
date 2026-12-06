@@ -226,6 +226,8 @@
   "hostFormForwardAgent": "转发 SSH agent",
   "hostFormForwardAgentHint": "允许你连接的主机借用该密钥继续认证跳转。硬件密钥每次使用都需触碰确认。",
   "hostFormConnectionTimeout": "连接超时",
+  "hostFormSftpOnly": "仅 SFTP",
+  "hostFormSftpOnlyHint": "连接时打开文件浏览器，而不是终端。",
   "hostFormConnectWithMosh": "使用 Mosh 连接",
   "hostFormConnectWithMoshHint": "基于 SSH 的漫游 UDP 会话。需要主机安装 mosh-server 并开放 UDP 端口。",
   "hostFormMoshLocale": "Mosh 语言环境",

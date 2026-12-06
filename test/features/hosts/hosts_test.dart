@@ -343,6 +343,7 @@ void main() {
           ),
         ],
         connectSnippetId: 'snippet:deploy',
+        sftpOnly: true,
         uploadDirectory: '~/drops',
         uploadCleanupDays: 30,
         lastConnectedAt: DateTime.parse('2025-01-02T03:04:05Z'),
@@ -380,6 +381,7 @@ void main() {
       expect(decoded.tmuxStartDirectory, original.tmuxStartDirectory);
       expect(decoded.snippets, original.snippets);
       expect(decoded.connectSnippetId, original.connectSnippetId);
+      expect(decoded.sftpOnly, isTrue);
       expect(decoded.uploadDirectory, original.uploadDirectory);
       expect(decoded.uploadCleanupDays, original.uploadCleanupDays);
       expect(decoded.lastConnectedAt, original.lastConnectedAt);
@@ -402,6 +404,7 @@ void main() {
       });
 
       expect(decoded.bastion, isNull);
+      expect(decoded.sftpOnly, isFalse);
       expect(decoded.hasBastion, isFalse);
     });
 
@@ -631,6 +634,140 @@ void main() {
       expect(decoded.authMethod, SshAuthMethod.external);
       expect(decoded.externalAuthOfferKey, isFalse);
       expect(decoded.isValid, isTrue);
+    });
+  });
+
+  group('HostFormPage SFTP-only mode', () {
+    for (final locale in [const Locale('en'), const Locale('zh')]) {
+      testWidgets(
+        'loads SFTP-only mode and hides terminal settings in ${locale.languageCode}',
+        (tester) async {
+          final l10n = lookupAppLocalizations(locale);
+          const host = SavedHost(
+            id: 'sftp',
+            name: 'Files',
+            host: 'example.com',
+            port: 22,
+            username: 'root',
+            authMethod: SshAuthMethod.password,
+            password: 'secret',
+            sftpOnly: true,
+            useMosh: true,
+            startTmuxOnConnect: true,
+            predictiveEchoEnabled: true,
+            snippets: [
+              TerminalSnippet(
+                id: 'connect',
+                label: 'Connect',
+                text: 'echo connected',
+              ),
+            ],
+            connectSnippetId: 'connect',
+          );
+
+          await tester.pumpWidget(
+            MaterialApp(
+              locale: locale,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const HostFormPage(host: host),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          await tester.scrollUntilVisible(
+            find.widgetWithText(SwitchListTile, l10n.hostFormSftpOnly),
+            300,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.pumpAndSettle();
+
+          final sftpSwitch = tester.widget<SwitchListTile>(
+            find.widgetWithText(SwitchListTile, l10n.hostFormSftpOnly),
+          );
+          expect(sftpSwitch.value, isTrue);
+          expect(find.text(l10n.hostFormConnectWithMosh), findsNothing);
+          expect(find.text(l10n.hostFormStartTmux), findsNothing);
+          expect(find.text(l10n.hostFormHostSnippets), findsNothing);
+          expect(find.text(l10n.hostFormPredictiveEcho), findsNothing);
+        },
+      );
+    }
+
+    testWidgets('enabling SFTP-only clears terminal-only settings on save', (
+      tester,
+    ) async {
+      const host = SavedHost(
+        id: 'host',
+        name: 'Host',
+        host: 'example.com',
+        port: 22,
+        username: 'root',
+        authMethod: SshAuthMethod.password,
+        password: 'secret',
+        useMosh: true,
+        startTmuxOnConnect: true,
+        predictiveEchoEnabled: true,
+        snippets: [
+          TerminalSnippet(
+            id: 'connect',
+            label: 'Connect',
+            text: 'echo connected',
+          ),
+        ],
+        connectSnippetId: 'connect',
+      );
+
+      SavedHost? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  onPressed: () async {
+                    saved = await Navigator.of(context).push<SavedHost>(
+                      MaterialPageRoute(
+                        builder: (_) => const HostFormPage(host: host),
+                      ),
+                    );
+                  },
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.widgetWithText(SwitchListTile, 'SFTP only'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+
+      final sftpFinder = find.widgetWithText(SwitchListTile, 'SFTP only');
+      await tester.ensureVisible(sftpFinder);
+      await tester.tap(sftpFinder);
+      await tester.pumpAndSettle();
+
+      final save = find.text('Save changes');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+
+      expect(saved, isNotNull);
+      expect(saved!.sftpOnly, isTrue);
+      expect(saved!.useMosh, isFalse);
+      expect(saved!.predictiveEchoEnabled, isFalse);
+      expect(saved!.startTmuxOnConnect, isFalse);
+      expect(saved!.connectSnippetId, isEmpty);
+      expect(saved!.snippets.single.id, 'connect');
     });
   });
 

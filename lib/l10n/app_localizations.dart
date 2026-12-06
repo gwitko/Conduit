@@ -1115,6 +1115,18 @@ abstract class AppLocalizations {
   /// **'Connection timeout'**
   String get hostFormConnectionTimeout;
 
+  /// No description provided for @hostFormSftpOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'SFTP only'**
+  String get hostFormSftpOnly;
+
+  /// No description provided for @hostFormSftpOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the file browser instead of a terminal when connecting.'**
+  String get hostFormSftpOnlyHint;
+
   /// No description provided for @hostFormConnectWithMosh.
   ///
   /// In en, this message translates to:
@@ -1376,7 +1388,7 @@ abstract class AppLocalizations {
   /// No description provided for @addHardwareKeyBody.
   ///
   /// In en, this message translates to:
-  /// **'Import or paste the OpenSSH *_sk stub that ssh-keygen created for this security key. The stub only points to the key; the private part never leaves the hardware.'**
+  /// **'Import or paste the OpenSSH *_sk stub that ssh-keygen created for this security key, or download a resident key straight from the key. The stub only points to the key; the private part never leaves the hardware.'**
   String get addHardwareKeyBody;
 
   /// No description provided for @addHardwareKeyStubLabel.
