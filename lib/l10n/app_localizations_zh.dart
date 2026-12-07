@@ -1784,13 +1784,5 @@ class AppLocalizationsZh extends AppLocalizations {
   String get securityKeyNfcRetrying => 'NFC 读取被中断。请保持密钥贴近手机不动，正在重试…';
 
   @override
-  String supportTitle(int count) {
-    return '你翻完了全部 $count 款主题';
-  }
-
-  @override
-  String get supportSubtitle => 'Conduit 免费，由一个人开发。如果它值得留在你的手机上，请我喝杯咖啡让它继续下去。';
-
-  @override
-  String get supportButton => '在 Ko-fi 上支持';
+  String get supportButton => '支持 Conduit';
 }

@@ -1139,8 +1139,8 @@ class _SupportCardState extends State<_SupportCard> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: start.withValues(alpha: 0.35),
-                  blurRadius: 28,
+                  color: start.withValues(alpha: 0.25),
+                  blurRadius: 20,
                   offset: const Offset(0, 10),
                 ),
               ],
@@ -1172,87 +1172,38 @@ class _SupportCardState extends State<_SupportCard> {
                         child: _Glow(size: 120, color: onAccent),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        child: Row(
                           children: [
-                            Row(
-                              children: [
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: onAccent.withValues(alpha: 0.18),
-                                  ),
-                                  child: Icon(
-                                    Icons.local_cafe_rounded,
-                                    color: onAccent,
-                                    size: 22,
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    l10n.supportTitle(AppPalette.values.length),
-                                    style: TextStyle(
-                                      color: onAccent,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 16,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Icon(
+                              Icons.local_cafe_rounded,
+                              color: onAccent,
+                              size: 22,
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.supportButton,
+                                style: TextStyle(
+                                  color: onAccent,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
                             Text(
-                              l10n.supportSubtitle,
+                              'Ko-fi',
                               style: TextStyle(
-                                color: onAccent.withValues(alpha: 0.86),
+                                color: onAccent.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w600,
                                 fontSize: 13,
-                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: onAccent,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.favorite_rounded,
-                                    size: 18,
-                                    color: start,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    l10n.supportButton,
-                                    style: TextStyle(
-                                      color: onAccent == Colors.white
-                                          ? const Color(0xFF111111)
-                                          : Colors.white,
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Icon(
-                                    Icons.arrow_outward_rounded,
-                                    size: 16,
-                                    color: onAccent == Colors.white
-                                        ? const Color(0xFF111111)
-                                        : Colors.white,
-                                  ),
-                                ],
-                              ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_outward_rounded,
+                              size: 18,
+                              color: onAccent.withValues(alpha: 0.8),
                             ),
                           ],
                         ),

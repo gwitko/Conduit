@@ -1898,14 +1898,5 @@ class AppLocalizationsEn extends AppLocalizations {
       'NFC read was interrupted. Keep the key still near the phone; retrying...';
 
   @override
-  String supportTitle(int count) {
-    return 'You made it through all $count themes';
-  }
-
-  @override
-  String get supportSubtitle =>
-      'Conduit is free and made by one person. If it earns a spot on your phone, a coffee keeps it going.';
-
-  @override
-  String get supportButton => 'Support on Ko-fi';
+  String get supportButton => 'Support Conduit';
 }

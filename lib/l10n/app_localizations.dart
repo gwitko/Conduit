@@ -3254,22 +3254,10 @@ abstract class AppLocalizations {
   /// **'NFC read was interrupted. Keep the key still near the phone; retrying...'**
   String get securityKeyNfcRetrying;
 
-  /// No description provided for @supportTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'You made it through all {count} themes'**
-  String supportTitle(int count);
-
-  /// No description provided for @supportSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Conduit is free and made by one person. If it earns a spot on your phone, a coffee keeps it going.'**
-  String get supportSubtitle;
-
   /// No description provided for @supportButton.
   ///
   /// In en, this message translates to:
-  /// **'Support on Ko-fi'**
+  /// **'Support Conduit'**
   String get supportButton;
 }
 
