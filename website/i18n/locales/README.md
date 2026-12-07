@@ -5,9 +5,10 @@ translating the site means editing these files only.
 
 - `en.json` — English source. This is the canonical file. When copy changes,
   it changes here first.
-- `zh.json` — Chinese (`zh-CN`). **Currently a verbatim copy of the English
-  source, awaiting professional translation.** Translate the *values*, never the
-  keys, and keep the structure identical to `en.json`.
+- `zh.json` — Chinese (`zh-CN`). Fully translated, using the same terms as
+  `README.zh.md` (主机 for machines, 会话 for sessions, 按键栏 for the key row).
+  When `en.json` changes, update the matching values here. Translate the
+  *values*, never the keys, and keep the structure identical to `en.json`.
 
 ## Notes for the translator
 

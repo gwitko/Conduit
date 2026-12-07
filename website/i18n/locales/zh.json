@@ -1,178 +1,178 @@
 {
   "meta": {
-    "title": "Conduit: Mobile SSH, Mosh & SFTP terminal for iOS and Android",
-    "description": "A fast, open-source mobile terminal for SSH, Mosh, and SFTP. Run coding agents, edit in nvim, use hardware security keys, and even boot a local Arch Linux shell on your phone."
+    "title": "Conduit：适用于 iOS 和 Android 的 SSH、Mosh 与 SFTP 终端",
+    "description": "快速、开源的移动终端，支持 SSH、Mosh 和 SFTP。在手机上运行编程智能体、用 nvim 编辑、使用硬件安全密钥，甚至启动本地 Arch Linux shell。"
   },
   "nav": {
-    "features": "Features",
-    "security": "Security",
-    "openSource": "Open source",
+    "features": "功能",
+    "security": "安全",
+    "openSource": "开源",
     "github": "GitHub",
-    "getConduit": "Get Conduit"
+    "getConduit": "获取 Conduit"
   },
   "stores": {
     "captions": {
-      "appStore": "Download on the",
-      "googlePlay": "Get it on",
-      "fdroid": "Get it on",
-      "obtainium": "Track releases with"
+      "appStore": "下载自",
+      "googlePlay": "下载自",
+      "fdroid": "下载自",
+      "obtainium": "跟踪更新于"
     }
   },
   "hero": {
-    "title": "The terminal your servers deserve, on the phone in your hand.",
-    "body": "Conduit is a mobile-first workspace for SSH, Mosh, and SFTP. Hardware security keys, tmux, and a real Linux shell, engineered so working from your phone never feels like a compromise.",
+    "title": "你的服务器值得一个好终端，现在就在你手中。",
+    "body": "Conduit 是为移动端打造的 SSH、Mosh 与 SFTP 工作空间。硬件安全密钥、tmux 和真正的 Linux shell 一应俱全，让你用手机工作时不必再将就。",
     "trust": [
-      "Open source",
-      "No telemetry",
-      "Reproducible builds"
+      "开源",
+      "无遥测",
+      "可复现构建"
     ]
   },
   "features": {
-    "intro": "Everything a working engineer reaches for over SSH, reworked for a touch screen without dumbing anything down.",
+    "intro": "工程师通过 SSH 常用的一切，都为触屏重新设计，而且功能一样不少。",
     "items": {
       "ssh-mosh": {
-        "eyebrow": "SSH & Mosh",
-        "title": "Sessions that survive the subway",
-        "body": "Full SSH with agent forwarding, plus Mosh for connections that ride out dead zones, IP changes, and sleep. Close the app, hop networks, come back, and your shell is right where you left it.",
+        "eyebrow": "SSH 与 Mosh",
+        "title": "坐地铁也不断线的会话",
+        "body": "完整的 SSH，支持代理转发；再加上 Mosh，信号盲区、IP 变化和设备休眠都不怕。关掉应用、切换网络、再回来，你的 shell 依然停在原处。",
         "points": [
-          "SSH with key, password, and agent forwarding",
-          "Mosh roaming over flaky mobile links",
-          "Predictive local echo when latency spikes"
+          "SSH 支持密钥、密码和代理转发",
+          "Mosh 在不稳定的移动网络中漫游",
+          "延迟飙升时提供本地预测回显"
         ],
-        "alt": "Conduit Mosh connection settings"
+        "alt": "Conduit 的 Mosh 连接设置"
       },
       "ai-agents": {
-        "eyebrow": "Workflow",
-        "title": "Run coding agents from the train",
-        "body": "Start Claude Code or Codex on the machine where your repo actually lives, then steer it from your phone. It runs in a real shell over SSH or Mosh, so a subway dead zone never kills the run.",
+        "eyebrow": "工作流",
+        "title": "在火车上运行编程智能体",
+        "body": "在代码仓库所在的机器上启动 Claude Code 或 Codex，然后用手机指挥它。它运行在 SSH 或 Mosh 之上的真实 shell 中，地铁里的信号盲区不会打断任务。",
         "points": [
-          "Full-fidelity TUIs for Claude Code and Codex",
-          "Long runs keep going through network drops",
-          "Approve, redirect, and read diffs on the go"
+          "Claude Code 和 Codex 的终端界面完整呈现",
+          "网络中断时长任务照常运行",
+          "随时随地批准操作、调整方向、查看 diff"
         ],
-        "alt": "Conduit running a coding agent over SSH"
+        "alt": "Conduit 通过 SSH 运行编程智能体"
       },
       "fleet": {
-        "eyebrow": "Your machines",
-        "title": "Every box you own, one tap away",
-        "body": "Save machines with their keys, tags, and per-host settings, then filter, search, and sort them however you think. Sessions open in tabs, so production, your homelab, and that one VPS are all a swipe apart.",
+        "eyebrow": "你的主机",
+        "title": "所有主机，一触即达",
+        "body": "保存主机及其密钥、标签和独立设置，再按你的习惯筛选、搜索和排序。会话以标签页打开，生产服务器、家庭实验室和那台 VPS 之间只需轻轻一划。",
         "points": [
-          "Saved profiles with tags and search",
-          "Sort by last used, name, or drag your own order",
-          "Tabbed sessions across every host"
+          "带标签和搜索的主机配置",
+          "按最近使用、名称排序，或拖动自定义顺序",
+          "所有主机的会话都在标签页中"
         ],
-        "alt": "Conduit saved machines list with tags and search"
+        "alt": "Conduit 已保存主机列表，带标签和搜索"
       },
       "tmux": {
         "eyebrow": "tmux",
-        "title": "tmux, attached before you type",
-        "body": "Flip one switch on a host and every connect attaches to your tmux session, or creates it, in the directory and under the name you chose. Prefix, action, and scrollback keys live right in the key row, so Ctrl-B chords stop being finger yoga on glass.",
+        "title": "还没打字，tmux 就已接入",
+        "body": "为主机打开一个开关，每次连接都会自动接入你的 tmux 会话，或在你指定的目录、以你设定的名称新建会话。前缀键、常用操作和翻页键就在按键栏里，在玻璃屏上按 Ctrl-B 组合键不再是手指瑜伽。",
         "points": [
-          "Auto attach or create on connect",
-          "Per-host session name and start directory",
-          "Prefix, actions, and scrollback in the key row"
+          "连接时自动接入或新建会话",
+          "每台主机独立设置会话名称和起始目录",
+          "前缀键、常用操作和翻页都在按键栏"
         ],
-        "alt": "Conduit per-host tmux settings"
+        "alt": "Conduit 的主机 tmux 设置"
       },
       "nvim": {
-        "eyebrow": "Workflow",
-        "title": "Edit like you never left your desk",
-        "body": "Open nvim over SSH and get your real setup: plugins, LSP, treesitter, all of it. True color and a bundled Nerd Font mean icons and syntax land exactly the way they do on your laptop.",
+        "eyebrow": "工作流",
+        "title": "编辑体验，如同从未离开工位",
+        "body": "通过 SSH 打开 nvim，用的就是你自己的配置：插件、LSP、treesitter，一样不少。真彩色加上内置 Nerd Font，图标和语法高亮与笔记本电脑上完全一致。",
         "points": [
-          "True-color rendering with ligatures",
-          "Nerd Font glyphs built in",
-          "btop and redraw-heavy TUIs stay smooth"
+          "真彩色渲染，支持连字",
+          "内置 Nerd Font 图标字形",
+          "btop 等频繁重绘的终端界面依然流畅"
         ],
-        "alt": "Editing a file in Neovim inside Conduit"
+        "alt": "在 Conduit 中用 Neovim 编辑文件"
       },
       "key-row": {
-        "eyebrow": "Input",
-        "title": "The keys your phone keyboard forgot",
-        "body": "A configurable row above the keyboard carries Esc, Ctrl, Tab, arrows, and function keys, with latching modifiers and real key repeat. Add your own snippets and control combos, or flip on compose mode and stage a whole line with the native keyboard before it hits the shell.",
+        "eyebrow": "输入",
+        "title": "手机键盘遗忘的那些按键",
+        "body": "键盘上方的按键栏可自由配置，提供 Esc、Ctrl、Tab、方向键和功能键，支持锁定修饰键和真正的长按连发。你可以添加自己的代码片段和控制键组合，或开启编辑模式，用系统键盘先写好整行再发送到 shell。",
         "points": [
-          "Latching Ctrl and Alt, arrows that repeat",
-          "Custom snippets and control-key combos",
-          "Compose mode for full IME input"
+          "可锁定的 Ctrl 和 Alt，方向键长按连发",
+          "自定义代码片段和控制键组合",
+          "编辑模式支持完整的输入法"
         ],
-        "alt": "Conduit customizable on-screen key row"
+        "alt": "Conduit 可自定义的屏幕按键栏"
       },
       "sftp": {
         "eyebrow": "SFTP",
-        "title": "Move files without leaving the app",
-        "body": "A built-in SFTP browser sits next to your session. Navigate remote trees, upload, download, rename, and delete. No separate app, no context switch.",
+        "title": "无需离开应用即可传输文件",
+        "body": "内置的 SFTP 浏览器就在会话旁边。浏览远程目录，上传、下载、重命名和删除文件。无需另装应用，也不用来回切换。",
         "points": [
-          "Browse remote filesystems visually",
-          "Upload and download in a tap",
-          "Rename and delete in place"
+          "可视化浏览远程文件系统",
+          "一键上传和下载",
+          "就地重命名和删除"
         ],
-        "alt": "Conduit SFTP file browser navigating a remote server"
+        "alt": "Conduit 的 SFTP 文件浏览器正在浏览远程服务器"
       },
       "themes": {
-        "eyebrow": "Appearance",
-        "title": "Sixteen colorschemes, zero config",
-        "body": "Catppuccin, Tokyo Night, Gruvbox, Nord, Dracula and more, each tuned end to end so the terminal, UI chrome, and syntax all agree. Pick one and the whole app follows.",
+        "eyebrow": "外观",
+        "title": "十六套配色，无需配置",
+        "body": "Catppuccin、Tokyo Night、Gruvbox、Nord、Dracula 等等，每一套都经过完整调校，让终端、界面和语法高亮协调一致。选一套，整个应用随之改变。",
         "points": [
-          "16 hand-tuned palettes",
-          "Consistent across terminal and UI",
-          "Light and dark for every theme"
+          "16 套精心调校的配色",
+          "终端与界面风格统一",
+          "每套主题都有浅色和深色"
         ],
-        "alt": "Conduit theme picker showing multiple colorschemes"
+        "alt": "Conduit 主题选择器展示多种配色"
       },
       "local-shell": {
-        "eyebrow": "On-device",
-        "title": "A whole Linux box, no server required",
-        "body": "On Android, Conduit can boot a local Arch Linux userland through proot: pacman, compilers, and your favorite CLI tools running unprivileged on the phone itself. No root, and nothing to connect to.",
+        "eyebrow": "本机运行",
+        "title": "一整台 Linux 主机，无需服务器",
+        "body": "在 Android 上，Conduit 可以通过 proot 启动本地 Arch Linux 用户空间：pacman、编译器和你喜爱的命令行工具都以非特权方式直接在手机上运行。无需 root，也无需连接任何服务器。",
         "points": [
-          "Full Arch Linux with pacman",
-          "Unprivileged, no root needed",
-          "Works completely offline"
+          "完整的 Arch Linux，带 pacman",
+          "非特权运行，无需 root",
+          "完全离线可用"
         ],
-        "alt": "Conduit running a local Linux shell on device"
+        "alt": "Conduit 在设备上运行本地 Linux shell"
       }
     }
   },
   "security": {
-    "eyebrow": "Security",
-    "title": "Log in with the YubiKey in your pocket",
-    "body": "Conduit speaks FIDO2 over NFC and USB. Tap your hardware key to authenticate. Private keys never leave the device, and nothing phishable ever touches your phone. Enroll several keys on one machine and connect with whichever one you have on you.",
-    "alt": "Conduit enrolling a hardware security key for a saved machine",
+    "eyebrow": "安全",
+    "title": "用口袋里的 YubiKey 登录",
+    "body": "Conduit 支持通过 NFC 和 USB 使用 FIDO2。轻触硬件密钥即可完成认证。私钥永远不会离开密钥设备，手机上也不会留下任何可被钓鱼窃取的东西。一台主机可以登记多把密钥，手边有哪把就用哪把连接。",
+    "alt": "Conduit 为已保存的主机登记硬件安全密钥",
     "points": [
-      "Multiple keys per host: backup, work, and travel keys without duplicate entries",
-      "Credentials live in the secure enclave, with no cloud, sync, or account",
-      "Optional app lock with device biometrics or your passcode",
-      "Host key fingerprints shown for explicit review, on a trusted list you manage"
+      "每台主机支持多把密钥：备用、工作和出差用的密钥，无需重复添加主机",
+      "凭据保存在安全隔区中，没有云端、同步或账号",
+      "可选的应用锁，使用设备生物识别或锁屏密码",
+      "显示主机密钥指纹供你明确核对，信任列表由你自己管理"
     ]
   },
   "openSource": {
-    "eyebrow": "Open source",
-    "title": "Auditable, reproducible, yours",
-    "body": "Conduit is fully open source and published on F-Droid with reproducible builds. No trackers, no analytics, no accounts. The code you can read is the app you run.",
+    "eyebrow": "开源",
+    "title": "可审计、可复现，完全属于你",
+    "body": "Conduit 完全开源，并以可复现构建的方式发布在 F-Droid 上。没有追踪器、没有分析统计、没有账号。你能读到的代码，就是你运行的应用。",
     "stats": {
-      "source": "Open source, from crypto to keyboard",
-      "trackers": "Trackers, ads, or telemetry endpoints",
-      "install": "Ways to install: App Store, Google Play, F-Droid, Obtainium"
+      "source": "从加密到键盘，全部开源",
+      "trackers": "追踪器、广告或遥测端点",
+      "install": "安装渠道：App Store、Google Play、F-Droid、Obtainium"
     },
-    "readSource": "Read the source on GitHub",
-    "star": "Star on GitHub",
-    "support": "Support on Ko-fi"
+    "readSource": "在 GitHub 上阅读源代码",
+    "star": "在 GitHub 上加星",
+    "support": "在 Ko-fi 上支持"
   },
   "cta": {
-    "title": "Put a real terminal in your pocket",
-    "body": "Free, open source, and ready on the App Store, Google Play, F-Droid, and Obtainium."
+    "title": "把真正的终端装进口袋",
+    "body": "免费、开源，现已上架 App Store、Google Play、F-Droid 和 Obtainium。"
   },
   "footer": {
-    "tagline": "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells. Built for people who run real infrastructure from their phone.",
+    "tagline": "适用于 SSH、Mosh、SFTP 和本地 shell 的移动终端工作空间。为在手机上管理真实基础设施的人而打造。",
     "columns": {
-      "product": "Product",
-      "project": "Project",
-      "install": "Install"
+      "product": "产品",
+      "project": "项目",
+      "install": "安装"
     },
     "links": {
-      "source": "Source code",
-      "issues": "Issues",
-      "changelog": "Changelog",
-      "support": "Support on Ko-fi"
+      "source": "源代码",
+      "issues": "问题反馈",
+      "changelog": "更新日志",
+      "support": "在 Ko-fi 上支持"
     },
-    "copyright": "© {year} Conduit. Open source, community built."
+    "copyright": "© {year} Conduit。开源，由社区共建。"
   }
 }
