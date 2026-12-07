@@ -10,6 +10,7 @@ class HostsHero extends StatelessWidget {
     required this.onAppearance,
     required this.onTrustedKeys,
     required this.onLock,
+    required this.onAbout,
     required this.onOpenSessions,
     super.key,
   });
@@ -20,6 +21,7 @@ class HostsHero extends StatelessWidget {
   final VoidCallback onAppearance;
   final VoidCallback onTrustedKeys;
   final VoidCallback onLock;
+  final VoidCallback onAbout;
   final VoidCallback? onOpenSessions;
 
   @override
@@ -76,6 +78,11 @@ class HostsHero extends StatelessWidget {
                         tooltip: l10n.hostsLock,
                         icon: Icons.lock_outline_rounded,
                         onPressed: onLock,
+                      ),
+                      _ToolbarButton(
+                        tooltip: l10n.aboutTitle,
+                        icon: Icons.info_outline_rounded,
+                        onPressed: onAbout,
                       ),
                     ],
                   ),

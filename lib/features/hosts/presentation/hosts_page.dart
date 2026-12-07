@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/l10n/locale_controller.dart';
+import 'package:conduit/core/presentation/about_sheet.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/language_sheet.dart';
@@ -287,6 +288,7 @@ class _HostsPageState extends State<HostsPage> {
                         ),
                         onTrustedKeys: _openTrustedKeys,
                         onLock: _lock,
+                        onAbout: () => showAboutConduitSheet(context: context),
                         onOpenSessions: widget.workspaceController.hasSessions
                             ? _openTerminalWorkspace
                             : null,

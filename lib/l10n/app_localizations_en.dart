@@ -265,6 +265,40 @@ class AppLocalizationsEn extends AppLocalizations {
       'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.';
 
   @override
+  String get aboutTitle => 'About Conduit';
+
+  @override
+  String aboutVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
+
+  @override
+  String get aboutSource => 'Source code';
+
+  @override
+  String get aboutReportIssue => 'Report an issue';
+
+  @override
+  String get aboutReportIssueHint =>
+      'Copy the debug info first and paste it in.';
+
+  @override
+  String get aboutCopyDebugInfo => 'Copy debug info';
+
+  @override
+  String get aboutCopyDebugInfoHint =>
+      'App version, system and device, for bug reports.';
+
+  @override
+  String get aboutDebugInfoCopied => 'Debug info copied';
+
+  @override
+  String get aboutLinkCopied => 'Link copied';
+
+  @override
+  String get aboutLicenses => 'Open source licenses';
+
+  @override
   String get appearanceGlobalSnippets => 'Global snippets';
 
   @override

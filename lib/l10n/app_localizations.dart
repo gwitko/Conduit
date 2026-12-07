@@ -596,6 +596,66 @@ abstract class AppLocalizations {
   /// **'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.'**
   String get appearanceCloseTabOnExitHint;
 
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About Conduit'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} ({build})'**
+  String aboutVersion(String version, String build);
+
+  /// No description provided for @aboutSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get aboutSource;
+
+  /// No description provided for @aboutReportIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an issue'**
+  String get aboutReportIssue;
+
+  /// No description provided for @aboutReportIssueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the debug info first and paste it in.'**
+  String get aboutReportIssueHint;
+
+  /// No description provided for @aboutCopyDebugInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy debug info'**
+  String get aboutCopyDebugInfo;
+
+  /// No description provided for @aboutCopyDebugInfoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'App version, system and device, for bug reports.'**
+  String get aboutCopyDebugInfoHint;
+
+  /// No description provided for @aboutDebugInfoCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug info copied'**
+  String get aboutDebugInfoCopied;
+
+  /// No description provided for @aboutLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get aboutLinkCopied;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get aboutLicenses;
+
   /// No description provided for @appearanceGlobalSnippets.
   ///
   /// In en, this message translates to:
