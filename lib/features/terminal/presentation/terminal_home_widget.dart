@@ -225,16 +225,18 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   void _push() {
     if (!_started) return;
     final session = _workspace.activeSession;
+    final theme = _terminalTheme();
     final Map<String, Object?> snapshot;
     if (session == null) {
       snapshot = {
         'hostId': null,
         'title': 'Conduit',
         'state': TerminalWidgetState.none.name,
+        'bg': theme.background.toARGB32(),
+        'fg': theme.foreground.toARGB32(),
         'lines': const <String>[],
       };
     } else {
-      final theme = _terminalTheme();
       var screen = _screen;
       if (screen == null || !identical(screen.theme, theme)) {
         screen = _screen = TerminalWidgetScreen(theme);

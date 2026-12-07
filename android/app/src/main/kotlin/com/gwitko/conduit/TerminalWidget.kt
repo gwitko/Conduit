@@ -190,9 +190,10 @@ object TerminalWidgetBridge {
             hostId = (raw["hostId"] as? String)?.takeIf { it.isNotEmpty() },
             title = raw["title"] as? String ?: "Conduit",
             state = raw["state"] as? String ?: "none",
-            columns = (raw["cols"] as? Int) ?: 80,
-            background = (raw["bg"] as? Int) ?: DEFAULT_BACKGROUND,
-            foreground = (raw["fg"] as? Int) ?: DEFAULT_FOREGROUND,
+            // ARGB values above 0x7FFFFFFF arrive as Long, so read any Number.
+            columns = (raw["cols"] as? Number)?.toInt() ?: 80,
+            background = (raw["bg"] as? Number)?.toInt() ?: DEFAULT_BACKGROUND,
+            foreground = (raw["fg"] as? Number)?.toInt() ?: DEFAULT_FOREGROUND,
             nerdFont = raw["font"] == "nerd",
             lines = lines,
         )
@@ -245,36 +246,7 @@ object TerminalWidgetBridge {
         canvas.drawColor(background)
 
         val pad = 10 * dp
-        val headerSize = sp(context, 13f)
-        val statusSize = sp(context, 11f)
-        val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = foreground
-            textSize = headerSize
-            typeface = Typeface.DEFAULT_BOLD
-        }
-        val headerMetrics = headerPaint.fontMetrics
-        val headerBaseline = pad - headerMetrics.ascent
-        val headerBottom = headerBaseline + headerMetrics.descent
-
-        val (label, statusColor) = statusLabel(snapshot?.state ?: "none")
-        var titleRight = width - pad
-        if (label.isNotEmpty()) {
-            val statusPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = statusColor
-                textSize = statusSize
-            }
-            val statusWidth = statusPaint.measureText(label)
-            canvas.drawText(label, width - pad - statusWidth, headerBaseline, statusPaint)
-            titleRight -= statusWidth + 8 * dp
-        }
-        val title = TextUtilsCompat.ellipsize(
-            snapshot?.title ?: "Conduit",
-            headerPaint,
-            titleRight - pad,
-        )
-        canvas.drawText(title, pad, headerBaseline, headerPaint)
-
-        val top = headerBottom + 6 * dp
+        val top = pad
         val areaWidth = width - 2 * pad
         val areaHeight = height - top - pad
 
@@ -361,26 +333,8 @@ object TerminalWidgetBridge {
             context.resources.displayMetrics,
         )
 
-    private fun statusLabel(state: String): Pair<String, Int> = when (state) {
-        "working" -> "● working" to 0xFF5BD06A.toInt()
-        "waiting" -> "● waiting for you" to 0xFFF2B33D.toInt()
-        "idle" -> "● idle" to 0xFF8A8F98.toInt()
-        "connecting" -> "● connecting" to 0xFF6AA7F2.toInt()
-        "disconnected" -> "● disconnected" to 0xFFE06464.toInt()
-        else -> "" to 0
-    }
-
     private fun widgetIds(context: Context): IntArray =
         AppWidgetManager.getInstance(context).getAppWidgetIds(
             ComponentName(context, TerminalWidgetProvider::class.java),
         )
-}
-
-private object TextUtilsCompat {
-    fun ellipsize(text: String, paint: Paint, maxWidth: Float): String {
-        if (maxWidth <= 0f) return ""
-        if (paint.measureText(text) <= maxWidth) return text
-        val count = paint.breakText(text, true, maxWidth - paint.measureText("…"), null)
-        return text.take(max(count, 0)) + "…"
-    }
 }
