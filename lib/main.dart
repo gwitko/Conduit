@@ -104,7 +104,10 @@ void main() {
   );
   const fileExport = FilePickerFileExport();
   final sshLinkController = SshLinkController();
-  final terminalHomeWidget = TerminalHomeWidget(workspaceController);
+  final terminalHomeWidget = TerminalHomeWidget(
+    workspaceController,
+    themeController,
+  );
 
   unawaited(themeController.load());
   unawaited(localeController.load());

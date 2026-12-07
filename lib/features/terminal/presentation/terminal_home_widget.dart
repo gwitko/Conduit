@@ -1,9 +1,14 @@
 import 'dart:async';
 
+import 'package:conduit/core/theme/app_palette.dart';
+import 'package:conduit/core/theme/terminal_appearance.dart';
+import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
+import 'package:conduit/features/terminal/presentation/terminal_widget_screen.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit_vt/conduit_vt.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -92,7 +97,8 @@ class TerminalActivityTracker {
 /// notifications, and receives taps on them.
 class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   TerminalHomeWidget(
-    this._workspace, [
+    this._workspace,
+    this._theme, [
     this._channel = const MethodChannel(channelName),
   ]);
 
@@ -100,6 +106,8 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   static const _tick = Duration(seconds: 1);
 
   final TerminalWorkspaceController _workspace;
+  final ThemeController _theme;
+  TerminalWidgetScreen? _screen;
   final MethodChannel _channel;
   final Map<TerminalSessionController, TerminalActivityTracker> _trackers = {};
   final List<String> _pendingOpens = [];
@@ -226,17 +234,39 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         'lines': const <String>[],
       };
     } else {
+      final theme = _terminalTheme();
+      var screen = _screen;
+      if (screen == null || !identical(screen.theme, theme)) {
+        screen = _screen = TerminalWidgetScreen(theme);
+      }
       snapshot = {
         'hostId': session.host.id,
         'title': session.title,
         'state': _stateOf(session).name,
-        'lines': visibleLines(session.terminal),
+        'cols': session.terminal.viewWidth,
+        'bg': theme.background.toARGB32(),
+        'fg': theme.foreground.toARGB32(),
+        'font': _theme.terminalFont == TerminalFontOption.atkynsonNerdFont
+            ? 'nerd'
+            : 'mono',
+        'lines': screen.encode(session.terminal),
       };
     }
     final key = snapshot.toString();
     if (key == _lastPushed) return;
     _lastPushed = key;
     _invoke('update', snapshot);
+  }
+
+  /// The terminal colours the app itself would use right now.
+  TerminalTheme _terminalTheme() {
+    final brightness = switch (_theme.themeMode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system =>
+        WidgetsBinding.instance.platformDispatcher.platformBrightness,
+    };
+    return _theme.palette.terminalThemeFor(brightness);
   }
 
   TerminalWidgetState _stateOf(TerminalSessionController session) {
