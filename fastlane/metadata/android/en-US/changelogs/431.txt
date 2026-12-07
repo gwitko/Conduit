@@ -1,0 +1,5 @@
+Design: the whole app moves to Material 3 Expressive, in every theme.
+Machines: SFTP-only machines open straight into the file browser.
+Terminal: Enter key for the key row; optional close tab on exit.
+Fixes: Alt+Arrow now differs from Ctrl+Arrow; iOS landscape cursor offset.
+About: source link and copyable debug info for bug reports.

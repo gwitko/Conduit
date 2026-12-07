@@ -30,6 +30,7 @@ void main() {
             TerminalKeyboardAction.escape,
             TerminalKeyboardAction.control,
             TerminalKeyboardAction.arrowDown,
+            TerminalKeyboardAction.enter,
             TerminalKeyboardAction.snippets,
             TerminalKeyboardAction.upload,
           ],
@@ -51,6 +52,7 @@ void main() {
         const TerminalKeyboardRow(
           items: [
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.escape),
+            TerminalKeyboardItem.builtIn(TerminalKeyboardAction.enter),
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.snippets),
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.upload),
           ],

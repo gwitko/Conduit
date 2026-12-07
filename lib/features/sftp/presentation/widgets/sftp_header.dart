@@ -45,13 +45,13 @@ class SftpHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final busyIndicator = SizedBox(
-      width: 40,
-      height: 40,
+      width: 48,
+      height: 48,
       child: busy
           ? const Center(child: CircularProgressIndicator(strokeWidth: 2))
           : IconButton(
               tooltip: context.l10n.actionRefresh,
-              icon: const Icon(Icons.refresh_rounded, size: 20),
+              icon: const Icon(Icons.refresh_rounded),
               onPressed: onRefresh,
             ),
     );
@@ -66,7 +66,7 @@ class SftpHeader extends StatelessWidget {
                 onPressed: onBack,
                 icon: const Icon(Icons.arrow_back_rounded),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +79,7 @@ class SftpHeader extends StatelessWidget {
                       hostName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -89,7 +89,7 @@ class SftpHeader extends StatelessWidget {
               busyIndicator,
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           _Breadcrumb(path: path, onSegmentTap: onSegmentTap),
           const SizedBox(height: 12),
           _FileToolbar(
@@ -198,32 +198,29 @@ class _FileToolbar extends StatelessWidget {
                   Icons.category_outlined,
                 ),
               ],
-              child: Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: colorScheme.outlineVariant),
-                ),
-                child: const Icon(Icons.tune_rounded),
+              style: IconButton.styleFrom(
+                backgroundColor: colorScheme.secondaryContainer,
+                foregroundColor: colorScheme.onSecondaryContainer,
+                fixedSize: const Size.square(52),
               ),
+              icon: const Icon(Icons.tune_rounded),
             ),
           ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          l10n.sftpCountsSummary(
-            itemLabel,
-            l10n.sftpFolderCount(directoryCount),
-            l10n.sftpFileCount(fileCount),
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-            fontWeight: FontWeight.w700,
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            l10n.sftpCountsSummary(
+              itemLabel,
+              l10n.sftpFolderCount(directoryCount),
+              l10n.sftpFileCount(fileCount),
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
       ],
@@ -257,7 +254,8 @@ class _Breadcrumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final segments = path.split('/').where((s) => s.isNotEmpty).toList();
     final crumbs = <({String label, String target})>[
       (label: 'root', target: '/'),
@@ -268,52 +266,56 @@ class _Breadcrumb extends StatelessWidget {
       crumbs.add((label: segment, target: accumulated));
     }
 
-    return Container(
-      height: 34,
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        itemCount: crumbs.length,
-        itemBuilder: (context, index) {
-          final crumb = crumbs[index];
-          final isLast = index == crumbs.length - 1;
-          return Row(
-            children: [
-              if (index > 0)
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              InkWell(
-                borderRadius: BorderRadius.circular(6),
-                onTap: isLast ? null : () => onSegmentTap(crumb.target),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 4,
+    return Material(
+      color: colorScheme.surfaceContainer,
+      shape: const StadiumBorder(),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 44,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          itemCount: crumbs.length,
+          itemBuilder: (context, index) {
+            final crumb = crumbs[index];
+            final isLast = index == crumbs.length - 1;
+            return Row(
+              children: [
+                if (index > 0)
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 16,
+                    color: colorScheme.onSurfaceVariant,
                   ),
-                  child: Text(
-                    crumb.label,
-                    style: TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 12.5,
-                      fontWeight: isLast ? FontWeight.w800 : FontWeight.w600,
-                      color: isLast
-                          ? colorScheme.onSurface
-                          : colorScheme.primary,
+                Material(
+                  color: isLast
+                      ? colorScheme.secondaryContainer
+                      : Colors.transparent,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: isLast ? null : () => onSegmentTap(crumb.target),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      child: Text(
+                        crumb.label,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          fontFamily: 'monospace',
+                          color: isLast
+                              ? colorScheme.onSecondaryContainer
+                              : colorScheme.primary,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }

@@ -193,9 +193,9 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
   }
 
   void _syncTerminalPreferences() {
-    widget.workspaceController.setEnterSequence(
-      widget.themeController.terminalEnterSequence,
-    );
+    widget.workspaceController
+      ..setEnterSequence(widget.themeController.terminalEnterSequence)
+      ..setCloseOnExit(widget.themeController.closeTabOnExit);
   }
 
   @override

@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/l10n/locale_controller.dart';
+import 'package:conduit/core/presentation/about_sheet.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/language_sheet.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/presentation/theme_sheet.dart';
@@ -209,7 +211,7 @@ class _HostsPageState extends State<HostsPage> {
       ),
     );
     if (connect == true && mounted) {
-      await _connect(existing);
+      await _openHost(existing);
     }
   }
 
@@ -286,6 +288,7 @@ class _HostsPageState extends State<HostsPage> {
                         ),
                         onTrustedKeys: _openTrustedKeys,
                         onLock: _lock,
+                        onAbout: () => showAboutConduitSheet(context: context),
                         onOpenSessions: widget.workspaceController.hasSessions
                             ? _openTerminalWorkspace
                             : null,
@@ -361,7 +364,7 @@ class _HostsPageState extends State<HostsPage> {
 
     if (controller.hosts.isEmpty) {
       return SliverPadding(
-        padding: const EdgeInsets.fromLTRB(18, 0, 18, 120),
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         sliver: SliverList(
           delegate: SliverChildListDelegate.fixed([
             const _MachineSectionHeader(),
@@ -385,7 +388,7 @@ class _HostsPageState extends State<HostsPage> {
         controller.sortMode == HostListSortMode.manual && !isFiltered;
 
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 120),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
       sliver: SliverMainAxisGroup(
         slivers: [
           SliverToBoxAdapter(
@@ -447,9 +450,10 @@ class _HostsPageState extends State<HostsPage> {
                 final host = filteredHosts[index];
                 return Padding(
                   key: ValueKey(host.id),
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: 3),
                   child: _buildHostCard(
                     host,
+                    radius: expressiveGroupRadius(index, filteredHosts.length),
                     dragHandle: ReorderableDragStartListener(
                       index: index,
                       child: const Padding(
@@ -464,9 +468,12 @@ class _HostsPageState extends State<HostsPage> {
           else
             SliverList.list(
               children: [
-                for (final host in filteredHosts) ...[
-                  _buildHostCard(host),
-                  const SizedBox(height: 8),
+                for (var i = 0; i < filteredHosts.length; i++) ...[
+                  _buildHostCard(
+                    filteredHosts[i],
+                    radius: expressiveGroupRadius(i, filteredHosts.length),
+                  ),
+                  const SizedBox(height: 3),
                 ],
               ],
             ),
@@ -475,14 +482,21 @@ class _HostsPageState extends State<HostsPage> {
     );
   }
 
-  Widget _buildHostCard(SavedHost host, {Widget? dragHandle}) {
+  Widget _buildHostCard(
+    SavedHost host, {
+    Widget? dragHandle,
+    BorderRadius? radius,
+  }) {
     return HostCard(
+      radius: radius,
       host: host,
-      active: widget.workspaceController.sessions.any(
-        (session) => session.host.id == host.id,
-      ),
+      active:
+          !host.sftpOnly &&
+          widget.workspaceController.sessions.any(
+            (session) => session.host.id == host.id,
+          ),
       selectedTag: _selectedTag,
-      onConnect: () => _connect(host),
+      onConnect: () => _openHost(host),
       onAction: (action) => _handleHostAction(action, host),
       onTagTap: (tag) {
         setState(() {
@@ -508,7 +522,7 @@ class _HostsPageState extends State<HostsPage> {
             color: Colors.transparent,
             elevation: 8 * lift,
             shadowColor: Colors.black.withValues(alpha: 0.22),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
             child: child,
           ),
         );
@@ -671,6 +685,14 @@ class _HostsPageState extends State<HostsPage> {
     );
   }
 
+  Future<void> _openHost(SavedHost host) async {
+    if (host.sftpOnly) {
+      await _openFiles(host);
+      return;
+    }
+    await _connect(host);
+  }
+
   Future<void> _connect(SavedHost host) async {
     await widget.hostsController.markConnected(host);
     widget.workspaceController.open(host);
@@ -799,16 +821,13 @@ class _MachineSectionHeader extends StatelessWidget {
       children: [
         Text(
           context.l10n.hostsSavedMachines,
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
+          style: theme.textTheme.titleLarge,
         ),
-        const SizedBox(height: 3),
+        const SizedBox(height: 2),
         Text(
           context.l10n.hostsSavedMachinesHint,
-          style: theme.textTheme.bodySmall?.copyWith(
+          style: theme.textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
-            height: 1.25,
           ),
         ),
       ],
@@ -828,6 +847,10 @@ class _HostSortMenu extends StatelessWidget {
       tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
+      style: IconButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
+        minimumSize: const Size(52, 52),
+      ),
       icon: const Icon(Icons.sort_rounded),
       itemBuilder: (context) => [
         for (final mode in HostListSortMode.values)

@@ -21,60 +21,52 @@ class TerminalHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = palette.foregroundFor(brightness);
-    final muted = palette.mutedForegroundFor(brightness);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
-      decoration: BoxDecoration(
-        color: palette.canvasFor(brightness),
-        border: Border(
-          bottom: BorderSide(color: palette.hairlineFor(brightness)),
-        ),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            tooltip: context.l10n.labelMachines,
-            color: foreground,
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: onBack,
-          ),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  session.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 15,
-                    letterSpacing: -0.1,
-                  ),
-                ),
-                Text(
-                  session.host.endpoint,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    color: muted,
-                    fontSize: 11.5,
-                  ),
-                ),
-              ],
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return ColoredBox(
+      color: scheme.surface,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
+        child: Row(
+          children: [
+            IconButton(
+              tooltip: context.l10n.labelMachines,
+              color: scheme.onSurface,
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: onBack,
             ),
-          ),
-          IconButton(
-            tooltip: context.l10n.actionReconnect,
-            color: foreground,
-            icon: const Icon(Icons.refresh_rounded),
-            onPressed: onReconnect,
-          ),
-        ],
+            const SizedBox(width: 4),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    session.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    session.host.endpoint,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              tooltip: context.l10n.actionReconnect,
+              icon: const Icon(Icons.refresh_rounded),
+              onPressed: onReconnect,
+            ),
+          ],
+        ),
       ),
     );
   }

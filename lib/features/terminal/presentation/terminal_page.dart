@@ -122,6 +122,18 @@ class _TerminalPageState extends State<TerminalPage> {
 
   void _handleWorkspaceChanged() {
     final active = widget.workspace.activeSession;
+    if (active == null && _focusedSession != null) {
+      // The last tab closed by itself (its shell exited): go back to the
+      // machine list, as closing it by hand does.
+      _focusedSession = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.workspace.hasSessions) return;
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          Navigator.of(context).pop();
+        }
+      });
+      return;
+    }
     if (active == null || active == _focusedSession) return;
     _focusedSession = active;
     if (_tmuxScrollMode) {
@@ -248,11 +260,16 @@ class _TerminalPageState extends State<TerminalPage> {
               final landscape =
                   MediaQuery.orientationOf(context) == Orientation.landscape;
               final gestureNavigation = usesAndroidGestureNavigation(context);
+              // Fullscreen uses every pixel, except that on iOS the text must
+              // stay clear of the notch or Dynamic Island in landscape.
+              final ios = Theme.of(context).platform == TargetPlatform.iOS;
+              final sides =
+                  (!_fullscreen || ios) && (!landscape || !gestureNavigation);
               return SafeArea(
                 top: !_fullscreen,
                 bottom: shouldApplyBottomSafeArea(context),
-                left: !_fullscreen && (!landscape || !gestureNavigation),
-                right: !_fullscreen && (!landscape || !gestureNavigation),
+                left: sides,
+                right: sides,
                 child: Column(
                   children: [
                     if (!_fullscreen) ...[
@@ -322,8 +339,6 @@ class _TerminalPageState extends State<TerminalPage> {
                     ),
                     if (_composeMode)
                       _ComposeInputBar(
-                        palette: palette,
-                        brightness: brightness,
                         history: _composeHistory,
                         initialText: _composeDraft,
                         onSend: (line) {
@@ -398,16 +413,12 @@ class _TerminalPageState extends State<TerminalPage> {
 
 class _ComposeInputBar extends StatefulWidget {
   const _ComposeInputBar({
-    required this.palette,
-    required this.brightness,
     required this.onSend,
     required this.onClose,
     this.history = const <String>[],
     this.initialText = '',
   });
 
-  final AppPalette palette;
-  final Brightness brightness;
   final ValueChanged<String> onSend;
 
   /// Called on close with the current (unsent) field text so the caller can
@@ -470,16 +481,16 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: widget.palette.panelFor(widget.brightness),
+      color: scheme.surfaceContainer,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(2, 6, 4, 6),
+        padding: const EdgeInsets.fromLTRB(4, 8, 8, 8),
         child: Row(
           children: [
             PopupMenuButton<String>(
               icon: const Icon(Icons.history_rounded),
               tooltip: context.l10n.terminalRecallLine,
-              color: widget.palette.panelFor(widget.brightness),
               enabled: widget.history.isNotEmpty,
               onSelected: _recall,
               // Opening the menu takes focus off the field (hiding the soft
@@ -535,15 +546,28 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
                 decoration: InputDecoration(
                   isDense: true,
                   hintText: context.l10n.terminalComposeHint,
-                  border: const OutlineInputBorder(),
+                  fillColor: scheme.surfaceContainerHighest,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(24),
+                    borderSide: BorderSide(color: scheme.primary, width: 2),
+                  ),
                   contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 8,
+                    horizontal: 18,
+                    vertical: 12,
                   ),
                 ),
               ),
             ),
-            IconButton(
+            const SizedBox(width: 4),
+            IconButton.filledTonal(
               icon: const Icon(Icons.close_rounded),
               tooltip: context.l10n.terminalCloseCompose,
               onPressed: () => widget.onClose(_controller.text),

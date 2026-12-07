@@ -1,3 +1,4 @@
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/terminal/presentation/terminal_upload_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -54,43 +55,69 @@ class TerminalUploadSheet extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {
+        final items = controller.items;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(_title, style: theme.textTheme.titleMedium),
-              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(_title, style: theme.textTheme.titleLarge),
+              ),
+              const SizedBox(height: 4),
               if (controller.destination != null) ...[
-                Text(
-                  controller.destination!,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontFamily: 'monospace',
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    controller.destination!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontFamily: 'monospace',
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 8),
               ],
+              const SizedBox(height: 16),
               Flexible(
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final item in controller.items)
-                      _UploadItemTile(item: item, phase: controller.phase),
+                    for (final (index, item) in items.indexed) ...[
+                      if (index > 0) const SizedBox(height: 2),
+                      _UploadItemTile(
+                        item: item,
+                        phase: controller.phase,
+                        borderRadius: expressiveGroupRadius(
+                          index,
+                          items.length,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),
               if (controller.phase == TerminalUploadPhase.failed) ...[
-                const SizedBox(height: 8),
-                Text(
-                  'Upload failed. Nothing was inserted; already-uploaded '
-                  'files stay on the server.',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.error,
+                const SizedBox(height: 12),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.errorContainer,
+                    borderRadius: BorderRadius.circular(ExpressiveRadii.large),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Text(
+                      'Upload failed. Nothing was inserted; already-uploaded '
+                      'files stay on the server.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
                   ),
                 ),
               ],
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               _buildActions(context),
             ],
           ),
@@ -132,7 +159,7 @@ class TerminalUploadSheet extends StatelessWidget {
         return Row(
           children: [
             const Spacer(),
-            TextButton(
+            FilledButton.tonal(
               onPressed: controller.cancel,
               child: const Text('Cancel'),
             ),
@@ -150,7 +177,7 @@ class TerminalUploadSheet extends StatelessWidget {
             ),
             const Spacer(),
             if (paths.isNotEmpty) ...[
-              IconButton(
+              IconButton.filledTonal(
                 tooltip: 'Copy paths',
                 icon: const Icon(Icons.copy_rounded),
                 onPressed: () {
@@ -160,7 +187,7 @@ class TerminalUploadSheet extends StatelessWidget {
                   );
                 },
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               FilledButton.icon(
                 onPressed: () {
                   onInsert(paths);
@@ -177,65 +204,91 @@ class TerminalUploadSheet extends StatelessWidget {
 }
 
 class _UploadItemTile extends StatelessWidget {
-  const _UploadItemTile({required this.item, required this.phase});
+  const _UploadItemTile({
+    required this.item,
+    required this.phase,
+    required this.borderRadius,
+  });
 
   final TerminalUploadItem item;
   final TerminalUploadPhase phase;
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final subtitle = item.done
         ? item.remotePath ?? formatUploadSize(item.file.size)
         : '${formatUploadSize(item.bytesSent)} of '
               '${formatUploadSize(item.file.size)}';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(
-                item.done
-                    ? Icons.check_circle_rounded
-                    : Icons.insert_drive_file_outlined,
-                size: 18,
-                color: item.done
-                    ? theme.colorScheme.primary
-                    : theme.colorScheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  item.file.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                formatUploadSize(item.file.size),
-                style: theme.textTheme.bodySmall,
-              ),
-            ],
-          ),
-          if (phase == TerminalUploadPhase.uploading && !item.done) ...[
-            const SizedBox(height: 4),
-            LinearProgressIndicator(value: item.fraction),
-          ],
-          if (item.done || phase != TerminalUploadPhase.confirming)
-            Padding(
-              padding: const EdgeInsets.only(left: 26, top: 2),
-              child: Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  fontFamily: 'monospace',
-                ),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: borderRadius,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+        child: Row(
+          children: [
+            ShapeAvatar(
+              icon: item.done
+                  ? Icons.check_rounded
+                  : Icons.insert_drive_file_outlined,
+              shape: item.done
+                  ? ExpressiveShapeKind.softBurst
+                  : ExpressiveShapeKind.cookie9,
+              tone: item.done
+                  ? ExpressiveTone.tertiary
+                  : ExpressiveTone.neutral,
+              size: 40,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.file.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        formatUploadSize(item.file.size),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (phase == TerminalUploadPhase.uploading && !item.done) ...[
+                    const SizedBox(height: 6),
+                    LinearProgressIndicator(value: item.fraction),
+                  ],
+                  if (item.done || phase != TerminalUploadPhase.confirming)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontFamily: 'monospace',
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -65,10 +65,10 @@ class TagEditor extends StatelessWidget {
           },
         ),
         if (tags.isNotEmpty) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               for (final tag in tags)
                 _EditableTagChip(label: tag, onRemove: () => onRemove(tag)),
@@ -89,44 +89,15 @@ class _EditableTagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(10, 5, 4, 5),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.14),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: colorScheme.primary.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.tag_rounded, size: 13, color: colorScheme.primary),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              color: colorScheme.primary,
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(width: 2),
-          InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onRemove,
-            child: Padding(
-              padding: const EdgeInsets.all(3),
-              child: Icon(
-                Icons.close_rounded,
-                size: 14,
-                color: colorScheme.primary,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return InputChip(
+      avatar: Icon(Icons.tag_rounded, color: colorScheme.onSecondaryContainer),
+      label: Text(label),
+      labelStyle: Theme.of(
+        context,
+      ).textTheme.labelLarge?.copyWith(color: colorScheme.onSecondaryContainer),
+      backgroundColor: colorScheme.secondaryContainer,
+      deleteIconColor: colorScheme.onSecondaryContainer,
+      onDeleted: onRemove,
     );
   }
 }

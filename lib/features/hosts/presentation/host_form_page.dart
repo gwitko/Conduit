@@ -70,6 +70,7 @@ class _HostFormPageState extends State<HostFormPage> {
   SshAuthMethod _authMethod = SshAuthMethod.password;
   bool _showPassword = false;
   bool _showPassphrase = false;
+  bool _sftpOnly = false;
   bool _useMosh = false;
   int? _uploadCleanupDays;
   bool _predictiveEchoEnabled = false;
@@ -142,6 +143,7 @@ class _HostFormPageState extends State<HostFormPage> {
       }
       _timeoutController.text = host.connectionTimeoutSeconds.toString();
       _authMethod = host.authMethod;
+      _sftpOnly = host.sftpOnly;
       _useMosh = host.useMosh;
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
@@ -283,18 +285,15 @@ class _HostFormPageState extends State<HostFormPage> {
       child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
             HostFormHeader(
               title: _isEditing
                   ? context.l10n.hostFormEditTitle
                   : context.l10n.hostFormNewTitle,
-              subtitle: _isEditing
-                  ? context.l10n.hostFormEditSubtitle
-                  : context.l10n.hostFormNewSubtitle,
               onBack: () => Navigator.of(context).pop(),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             HostConnectionSection(
               nameController: _nameController,
               hostController: _hostController,
@@ -303,7 +302,7 @@ class _HostFormPageState extends State<HostFormPage> {
               requiredValidator: _required,
               portValidator: _validatePort,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostAuthenticationSection(
               authMethod: _authMethod,
               passwordController: _passwordController,
@@ -337,7 +336,7 @@ class _HostFormPageState extends State<HostFormPage> {
               onExternalAuthOfferKeyChanged: (value) =>
                   setState(() => _externalAuthOfferKey = value),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostBastionSection(
               enabled: _bastionEnabled,
               hostController: _bastionHostController,
@@ -365,7 +364,7 @@ class _HostFormPageState extends State<HostFormPage> {
                 () => _showBastionPassphrase = !_showBastionPassphrase,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostAdvancedSection(
               tags: _tags,
               tagController: _tagController,
@@ -376,6 +375,7 @@ class _HostFormPageState extends State<HostFormPage> {
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
+              sftpOnly: _sftpOnly,
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
@@ -387,6 +387,15 @@ class _HostFormPageState extends State<HostFormPage> {
               moshPortsValidator: _validateMoshPorts,
               onAddTag: _addTag,
               onRemoveTag: _removeTag,
+              onSftpOnlyChanged: (value) => setState(() {
+                _sftpOnly = value;
+                if (value) {
+                  _useMosh = false;
+                  _predictiveEchoEnabled = false;
+                  _startTmuxOnConnect = false;
+                  _connectSnippetId = '';
+                }
+              }),
               onUseMoshChanged: (value) => setState(() {
                 _useMosh = value;
                 if (value) {
@@ -412,7 +421,7 @@ class _HostFormPageState extends State<HostFormPage> {
               onConnectSnippetChanged: (snippetId) =>
                   setState(() => _connectSnippetId = snippetId),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -429,7 +438,8 @@ class _HostFormPageState extends State<HostFormPage> {
             Center(
               child: Text(
                 context.l10n.hostFormStoredLocally,
-                style: theme.textTheme.labelSmall?.copyWith(
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
@@ -832,6 +842,7 @@ class _HostFormPageState extends State<HostFormPage> {
           ? _connectSnippetId
           : '',
       lastConnectedAt: currentHost?.lastConnectedAt,
+      sftpOnly: _sftpOnly,
       bastion: bastion,
       bastionHostId: bastionHostId,
     );

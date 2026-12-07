@@ -1,5 +1,7 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
+import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
 import 'package:flutter/material.dart';
 
 class SshKeySummary extends StatelessWidget {
@@ -50,73 +52,66 @@ class _KeyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.07),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                details.isSecurityKey
-                    ? Icons.usb_rounded
-                    : Icons.verified_user_rounded,
-                size: 18,
-                color: colorScheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                details.algorithm.label,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.large),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                ShapeAvatar(
+                  icon: details.isSecurityKey
+                      ? Icons.usb_rounded
+                      : Icons.verified_user_rounded,
+                  size: 40,
+                  shape: ExpressiveShapeKind.clover4,
+                  tone: ExpressiveTone.tertiary,
                 ),
-              ),
-              if (details.comment.isNotEmpty) ...[
-                const SizedBox(width: 8),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    details.comment,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.end,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        details.algorithm.label,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (details.comment.isNotEmpty)
+                        Text(
+                          details.comment,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            details.fingerprintSha256,
-            style: theme.textTheme.bodySmall?.copyWith(
-              fontFamily: 'monospace',
-              color: colorScheme.onSurfaceVariant,
             ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: onViewPublicKey,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(0, 36),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            const SizedBox(height: 10),
+            Text(
+              details.fingerprintSha256,
+              style: theme.textTheme.bodySmall?.copyWith(
+                fontFamily: 'monospace',
+                color: colorScheme.onSurfaceVariant,
               ),
-              icon: const Icon(Icons.key_rounded, size: 16),
-              label: Text(context.l10n.hostCardViewPublicKey),
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                onPressed: onViewPublicKey,
+                icon: const Icon(Icons.key_rounded, size: 18),
+                label: Text(context.l10n.hostCardViewPublicKey),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -127,38 +122,16 @@ class _KeyChecking extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.08),
-          colorScheme.surface,
+    final colorScheme = Theme.of(context).colorScheme;
+    return HostFormNotice(
+      icon: Icons.hourglass_empty_rounded,
+      message: context.l10n.keyCheckingPassphrase,
+      leading: SizedBox.square(
+        dimension: 20,
+        child: CircularProgressIndicator(
+          strokeWidth: 2.5,
+          color: colorScheme.onSecondaryContainer,
         ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.l10n.keyCheckingPassphrase,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -179,37 +152,12 @@ class _KeyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final accent = tone == _NoticeTone.error
-        ? colorScheme.error
-        : colorScheme.primary;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          accent.withValues(alpha: 0.08),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: 18, color: accent),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return HostFormNotice(
+      icon: icon,
+      message: message,
+      tone: tone == _NoticeTone.error
+          ? ExpressiveTone.error
+          : ExpressiveTone.secondary,
     );
   }
 }

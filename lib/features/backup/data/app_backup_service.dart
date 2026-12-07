@@ -133,6 +133,7 @@ class AppBackupService {
       ],
       'showLocalShell': _themeController.showLocalShell,
       'terminalMouseInput': _themeController.terminalMouseInput,
+      'closeTabOnExit': _themeController.closeTabOnExit,
       'terminalEnterSequence': _themeController.terminalEnterSequence.name,
     };
   }
@@ -181,6 +182,10 @@ class AppBackupService {
     if (showLocalShell is bool) {
       await _themeController.setShowLocalShell(showLocalShell);
     }
+    final closeTabOnExit = json['closeTabOnExit'];
+    if (closeTabOnExit is bool) {
+      await _themeController.setCloseTabOnExit(closeTabOnExit);
+    }
     final terminalMouseInput = json['terminalMouseInput'];
     if (terminalMouseInput is bool) {
       await _themeController.setTerminalMouseInput(terminalMouseInput);
@@ -199,7 +204,9 @@ class AppBackupService {
       if (decoded is Map<Object?, Object?>) {
         return Map<String, Object?>.from(decoded);
       }
-      throw FormatException(AppLocalizationsHolder.current.backupErrorRootNotObject);
+      throw FormatException(
+        AppLocalizationsHolder.current.backupErrorRootNotObject,
+      );
     } catch (error) {
       throw AppBackupException(
         AppLocalizationsHolder.current.backupErrorNotConduit,
@@ -212,7 +219,9 @@ class AppBackupService {
     String? password,
   }) {
     if (document['format'] != 'conduit.backup' || document['version'] != 1) {
-      throw AppBackupException(AppLocalizationsHolder.current.backupErrorFormatUnsupported);
+      throw AppBackupException(
+        AppLocalizationsHolder.current.backupErrorFormatUnsupported,
+      );
     }
 
     if (document['encrypted'] == true) {
@@ -240,7 +249,9 @@ class AppBackupService {
     if (payload is Map<Object?, Object?>) {
       return Map<String, Object?>.from(payload);
     }
-    throw AppBackupException(AppLocalizationsHolder.current.backupErrorPayloadMissing);
+    throw AppBackupException(
+      AppLocalizationsHolder.current.backupErrorPayloadMissing,
+    );
   }
 
   List<SavedHost> _parseHosts(Object? raw) {
@@ -383,7 +394,9 @@ class AppBackupCrypto {
     final cipher = _requiredMap(document['cipher']);
     if (kdf['name'] != 'pbkdf2-hmac-sha256' ||
         cipher['name'] != 'secretbox-xsalsa20-poly1305') {
-      throw AppBackupException(AppLocalizationsHolder.current.backupErrorEncryptedUnsupported);
+      throw AppBackupException(
+        AppLocalizationsHolder.current.backupErrorEncryptedUnsupported,
+      );
     }
     final salt = base64Decode(kdf['salt'] as String? ?? '');
     final nonce = base64Decode(cipher['nonce'] as String? ?? '');
@@ -393,7 +406,9 @@ class AppBackupCrypto {
     if (iterationCount is! int ||
         keyLength is! int ||
         keyLength != _keyLength) {
-      throw AppBackupException(AppLocalizationsHolder.current.backupErrorEncryptedUnsupported);
+      throw AppBackupException(
+        AppLocalizationsHolder.current.backupErrorEncryptedUnsupported,
+      );
     }
     final key = _pbkdf2HmacSha256(
       utf8.encode(password),
@@ -413,7 +428,9 @@ class AppBackupCrypto {
     if (raw is Map<Object?, Object?>) {
       return Map<String, Object?>.from(raw);
     }
-    throw AppBackupException(AppLocalizationsHolder.current.backupErrorEncryptedInvalid);
+    throw AppBackupException(
+      AppLocalizationsHolder.current.backupErrorEncryptedInvalid,
+    );
   }
 
   static Uint8List _randomBytes(int length) {

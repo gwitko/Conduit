@@ -32,6 +32,7 @@ class TerminalSessionController extends ChangeNotifier {
     this.connectivity,
     bool predictiveEchoEnabled = false,
     TerminalEnterSequence enterSequence = TerminalEnterSequence.cr,
+    this.onShellExit,
   }) : keyboard = TerminalKeyboardController(defaultInputHandler),
        terminal = Terminal(maxLines: 10000) {
     _predictiveEchoEnabled = predictiveEchoEnabled;
@@ -42,6 +43,9 @@ class TerminalSessionController extends ChangeNotifier {
   final SavedHost host;
   final SshTerminalRepository repository;
   final NetworkConnectivity? connectivity;
+
+  /// Called when the shell exits on its own (not on a dropped connection).
+  final VoidCallback? onShellExit;
   final TerminalKeyboardController keyboard;
   final Terminal terminal;
   final _outputFilter = TerminalStringSequenceFilter();
@@ -193,6 +197,7 @@ class TerminalSessionController extends ChangeNotifier {
                 : '\r\n${AppLocalizationsHolder.current.terminalConnectionClosed}\r\n',
           );
           notifyListeners();
+          if (session.exitedCleanly) onShellExit?.call();
         }
       }, onError: _handleStreamError);
 

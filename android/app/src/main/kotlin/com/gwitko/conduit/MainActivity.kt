@@ -149,6 +149,11 @@ class MainActivity : FlutterFragmentActivity() {
             when (call.method) {
                 // Store builds must not link to outside payments, tips included.
                 "supportLinks" -> result.success(BuildConfig.FLAVOR == "full")
+                "deviceInfo" -> result.success(
+                    "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+                        "${Build.MANUFACTURER} ${Build.MODEL}, " +
+                        "${BuildConfig.FLAVOR} build",
+                )
                 "openUrl" -> {
                     val url = call.arguments as? String
                     if (url == null || !url.startsWith("https://")) {

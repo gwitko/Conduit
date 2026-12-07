@@ -252,6 +252,45 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceSendMouseTapsHint => '当应用启用鼠标跟踪时，把终端中的点击转发为鼠标点击。';
 
   @override
+  String get appearanceCloseTabOnExit => 'Shell 退出时关闭标签页';
+
+  @override
+  String get appearanceCloseTabOnExitHint =>
+      '输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。';
+
+  @override
+  String get aboutTitle => '关于 Conduit';
+
+  @override
+  String aboutVersion(String version, String build) {
+    return '版本 $version（$build）';
+  }
+
+  @override
+  String get aboutSource => '源代码';
+
+  @override
+  String get aboutReportIssue => '反馈问题';
+
+  @override
+  String get aboutReportIssueHint => '请先复制调试信息，再粘贴到问题中。';
+
+  @override
+  String get aboutCopyDebugInfo => '复制调试信息';
+
+  @override
+  String get aboutCopyDebugInfoHint => '应用版本、系统和设备信息，用于问题反馈。';
+
+  @override
+  String get aboutDebugInfoCopied => '已复制调试信息';
+
+  @override
+  String get aboutLinkCopied => '已复制链接';
+
+  @override
+  String get aboutLicenses => '开源许可';
+
+  @override
   String get appearanceGlobalSnippets => '全局片段';
 
   @override
@@ -543,6 +582,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hostFormConnectionTimeout => '连接超时';
+
+  @override
+  String get hostFormSftpOnly => '仅 SFTP';
+
+  @override
+  String get hostFormSftpOnlyHint => '连接时打开文件浏览器，而不是终端。';
 
   @override
   String get hostFormConnectWithMosh => '使用 Mosh 连接';

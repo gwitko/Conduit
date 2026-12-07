@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_instance.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_state.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
@@ -63,12 +64,12 @@ class _LocalShellInstancePageState extends State<LocalShellInstancePage> {
           ),
           body: SafeArea(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _buildContent(context, instance, state),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
                   const _CreditFooter(),
                 ],
               ),
@@ -274,35 +275,47 @@ class _Ready extends StatelessWidget {
       children: [
         _Hero(
           icon: Icons.check_circle_outline_rounded,
+          shape: ExpressiveShapeKind.clover4,
+          tone: ExpressiveTone.tertiary,
           title: context.l10n.localShellReadyTitle(distroName),
           body: l10n.localShellReadyBody,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         FilledButton.icon(
           onPressed: onOpen,
           icon: const Icon(Icons.terminal_rounded),
           label: Text(context.l10n.localShellNewSession),
         ),
-        const SizedBox(height: 24),
-        _InfoRow(label: context.l10n.labelDistribution, value: distroName),
-        _InfoRow(
-          label: context.l10n.labelVersion,
-          value: state.installedVersion ?? context.l10n.commonUnknown,
+        const SizedBox(height: 28),
+        ExpressiveGroup(
+          children: [
+            _InfoRow(label: context.l10n.labelDistribution, value: distroName),
+            _InfoRow(
+              label: context.l10n.labelVersion,
+              value: state.installedVersion ?? context.l10n.commonUnknown,
+            ),
+            _InfoRow(
+              label: context.l10n.labelDiskUsage,
+              value: formatLocalShellBytes(state.diskUsageBytes),
+            ),
+            _InfoRow(
+              label: context.l10n.labelAndroidFiles,
+              value: storageStatus,
+            ),
+          ],
         ),
-        _InfoRow(
-          label: context.l10n.labelDiskUsage,
-          value: formatLocalShellBytes(state.diskUsageBytes),
-        ),
-        _InfoRow(label: context.l10n.labelAndroidFiles, value: storageStatus),
-        const SizedBox(height: 16),
-        Text(
-          '$updateHint$storageHint',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            '$updateHint$storageHint',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
+        const SizedBox(height: 24),
+        FilledButton.tonalIcon(
           onPressed: onReinstall,
           icon: const Icon(Icons.refresh_rounded),
           label: Text(context.l10n.actionReinstall),
@@ -342,16 +355,20 @@ class _Installing extends StatelessWidget {
       children: [
         _Hero(
           icon: Icons.settings_suggest_outlined,
+          shape: ExpressiveShapeKind.softBurst,
+          tone: ExpressiveTone.primary,
           title: context.l10n.localShellSettingUp(distroName),
           body: stageBody,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         LinearProgressIndicator(value: progress),
         if (progress != null) ...[
           const SizedBox(height: 8),
           Text(
             '${(progress * 100).clamp(0, 100).toStringAsFixed(0)}%',
-            style: Theme.of(context).textTheme.bodySmall,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
           ),
         ],
       ],
@@ -377,10 +394,12 @@ class _Failed extends StatelessWidget {
       children: [
         _Hero(
           icon: Icons.error_outline_rounded,
+          shape: ExpressiveShapeKind.cookie9,
+          tone: ExpressiveTone.error,
           title: _title(context.l10n, error?.kind),
           body: error?.message ?? context.l10n.localShellSetupFailedBody,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         FilledButton.icon(
           onPressed: onRetry,
           icon: const Icon(Icons.refresh_rounded),
@@ -425,10 +444,12 @@ class _Incomplete extends StatelessWidget {
       children: [
         _Hero(
           icon: Icons.downloading_rounded,
+          shape: ExpressiveShapeKind.cookie6,
+          tone: ExpressiveTone.secondary,
           title: context.l10n.localShellIncompleteTitle,
           body: context.l10n.localShellIncompleteBody,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         FilledButton.icon(
           onPressed: onResume,
           icon: const Icon(Icons.download_rounded),
@@ -457,53 +478,70 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: theme.textTheme.bodyMedium),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                style: theme.textTheme.titleSmall,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.icon, required this.title, required this.body});
+  const _Hero({
+    required this.icon,
+    required this.shape,
+    required this.tone,
+    required this.title,
+    required this.body,
+  });
 
   final IconData icon;
+  final ExpressiveShapeKind shape;
+  final ExpressiveTone tone;
   final String title;
   final String body;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 40, color: theme.colorScheme.primary),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          style: theme.textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w800,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ShapeAvatar(icon: icon, shape: shape, tone: tone, size: 72),
+          const SizedBox(height: 20),
+          Text(title, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 8),
+          Text(
+            body,
+            style: theme.textTheme.bodyLarge?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          body,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -517,23 +555,22 @@ class _CreditFooter extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Divider(color: theme.colorScheme.outlineVariant),
-        const SizedBox(height: 8),
-        Text(
-          context.l10n.localShellLicensesBody,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            context.l10n.localShellLicensesBody,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
           ),
         ),
+        const SizedBox(height: 4),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
             onPressed: () =>
                 showLicensePage(context: context, applicationName: 'Conduit'),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
-            icon: const Icon(Icons.description_outlined, size: 16),
+            icon: const Icon(Icons.description_outlined),
             label: Text(context.l10n.labelOpenSourceLicenses),
           ),
         ),

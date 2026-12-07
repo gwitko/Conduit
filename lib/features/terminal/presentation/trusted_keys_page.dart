@@ -1,5 +1,6 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
@@ -50,6 +51,7 @@ class _TrustedKeysPageState extends State<TrustedKeysPage> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(context.l10n.actionForget),
@@ -82,13 +84,17 @@ class _TrustedKeysPageState extends State<TrustedKeysPage> {
                 if (records.isEmpty) return const _EmptyState();
                 records.sort((a, b) => a.host.compareTo(b.host));
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 28),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
                   itemCount: records.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 3),
                   itemBuilder: (context, index) {
                     final record = records[index];
                     return _TrustedKeyTile(
                       record: record,
+                      borderRadius: expressiveGroupRadius(
+                        index,
+                        records.length,
+                      ),
                       onRemove: () => _confirmRemove(record),
                     );
                   },
@@ -118,14 +124,14 @@ class _Header extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+      padding: const EdgeInsets.fromLTRB(8, 8, 16, 20),
       child: Row(
         children: [
           IconButton(
             onPressed: onBack,
             icon: const Icon(Icons.arrow_back_rounded),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,14 +142,13 @@ class _Header extends StatelessWidget {
                 ),
                 Text(
                   context.l10n.trustedKeysSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
+                  style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
-          const ConduitGlyph(size: 26),
         ],
       ),
     );
@@ -151,87 +156,83 @@ class _Header extends StatelessWidget {
 }
 
 class _TrustedKeyTile extends StatelessWidget {
-  const _TrustedKeyTile({required this.record, required this.onRemove});
+  const _TrustedKeyTile({
+    required this.record,
+    required this.borderRadius,
+    required this.onRemove,
+  });
 
   final HostKeyRecord record;
+  final BorderRadius borderRadius;
   final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(
-                colorScheme.primary.withValues(alpha: 0.16),
-                colorScheme.surface,
-              ),
-              borderRadius: BorderRadius.circular(10),
+    return Material(
+      color: colorScheme.surfaceContainer,
+      borderRadius: borderRadius,
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const ShapeAvatar(
+              icon: Icons.verified_user_outlined,
+              shape: ExpressiveShapeKind.cookie4,
+              size: 44,
             ),
-            child: Icon(
-              Icons.verified_user_outlined,
-              color: colorScheme.primary,
-              size: 18,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${record.host}:${record.port}',
-                  style: theme.textTheme.titleSmall,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  record.type,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${record.host}:${record.port}',
+                    style: theme.textTheme.titleMedium,
                   ),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: colorScheme.outlineVariant),
-                  ),
-                  child: SelectableText(
-                    record.fingerprint,
-                    style: const TextStyle(
-                      fontFamily: 'monospace',
-                      fontSize: 11.5,
+                  const SizedBox(height: 2),
+                  Text(
+                    record.type,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(
+                        ExpressiveRadii.medium,
+                      ),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      child: SelectableText(
+                        record.fingerprint,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontFamily: 'monospace',
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: context.l10n.actionForget,
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: colorScheme.error,
-            onPressed: onRemove,
-          ),
-        ],
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: context.l10n.actionForget,
+              icon: const Icon(Icons.delete_outline_rounded),
+              color: colorScheme.error,
+              onPressed: onRemove,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -250,33 +251,22 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.alphaBlend(
-                  colorScheme.primary.withValues(alpha: 0.18),
-                  colorScheme.surface,
-                ),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              child: Icon(
-                Icons.shield_outlined,
-                color: colorScheme.primary,
-                size: 32,
-              ),
+            const ShapeAvatar(
+              icon: Icons.shield_outlined,
+              shape: ExpressiveShapeKind.cookie4,
+              size: 96,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Text(
               context.l10n.trustedKeysEmptyTitle,
-              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               context.l10n.trustedKeysEmpty,
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              style: theme.textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),

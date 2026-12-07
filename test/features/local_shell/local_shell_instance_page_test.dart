@@ -96,6 +96,8 @@ void main() {
     final controller = _FakeController(events);
     await _pumpInstancePage(tester, controller, events);
 
+    await tester.ensureVisible(find.text('Remove'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Remove'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove').last);

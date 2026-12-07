@@ -1,6 +1,8 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
+import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
 import 'package:flutter/material.dart';
 
 class HardwareKeyList extends StatelessWidget {
@@ -28,31 +30,27 @@ class HardwareKeyList extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                entries.isEmpty
-                    ? context.l10n.hardwareKeysTitle
-                    : context.l10n.hardwareKeysCount(entries.length),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(
+            entries.isEmpty
+                ? context.l10n.hardwareKeysTitle
+                : context.l10n.hardwareKeysCount(entries.length),
+            style: theme.textTheme.titleSmall,
+          ),
         ),
         const SizedBox(height: 10),
         if (entries.isEmpty)
           _EmptyState()
         else
           for (var i = 0; i < entries.length; i++) ...[
-            if (i > 0) const SizedBox(height: 8),
+            if (i > 0) const SizedBox(height: 2),
             _HardwareKeyCard(
               entry: entries[i],
               index: i,
+              count: entries.length,
               inspection: inspections[entries[i].id],
               onRename: () => onRename(entries[i]),
               onRemove: () => onRemove(entries[i]),
@@ -61,21 +59,21 @@ class HardwareKeyList extends StatelessWidget {
           ],
         if (errorText != null) ...[
           const SizedBox(height: 8),
-          Text(
-            errorText!,
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: colorScheme.error,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Text(
+              errorText!,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.error,
+              ),
             ),
           ),
         ],
         const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton.icon(
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded, size: 18),
-            label: Text(context.l10n.addHardwareKeyTitle),
-          ),
+        FilledButton.tonalIcon(
+          onPressed: onAdd,
+          icon: const Icon(Icons.add_rounded),
+          label: Text(context.l10n.addHardwareKeyTitle),
         ),
       ],
     );
@@ -102,6 +100,7 @@ class _HardwareKeyCard extends StatelessWidget {
   const _HardwareKeyCard({
     required this.entry,
     required this.index,
+    required this.count,
     required this.inspection,
     required this.onRename,
     required this.onRemove,
@@ -110,6 +109,7 @@ class _HardwareKeyCard extends StatelessWidget {
 
   final HardwareKeyEntry entry;
   final int index;
+  final int count;
   final SshKeyInspection? inspection;
   final VoidCallback onRename;
   final VoidCallback onRemove;
@@ -120,58 +120,53 @@ class _HardwareKeyCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final details = inspection?.details;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 12, 6, 8),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.07),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.usb_rounded, size: 18, color: colorScheme.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  displayLabelForHardwareKey(
-                    context.l10n,
-                    entry,
-                    index,
-                    inspection,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      borderRadius: expressiveGroupRadius(index, count),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 4, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const ShapeAvatar(
+                  icon: Icons.usb_rounded,
+                  size: 40,
+                  shape: ExpressiveShapeKind.clover4,
+                  tone: ExpressiveTone.tertiary,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        displayLabelForHardwareKey(
+                          context.l10n,
+                          entry,
+                          index,
+                          inspection,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      if (details != null)
+                        Text(
+                          details.algorithm.label,
+                          maxLines: 1,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
-              ),
-              if (details != null) ...[
-                const SizedBox(width: 8),
-                Text(
-                  details.algorithm.label,
-                  maxLines: 1,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 8),
-              SizedBox(
-                width: 32,
-                height: 32,
-                child: PopupMenuButton<_HardwareKeyAction>(
+                PopupMenuButton<_HardwareKeyAction>(
                   tooltip: context.l10n.hardwareKeysOptions,
-                  padding: EdgeInsets.zero,
                   icon: Icon(
                     Icons.more_vert_rounded,
-                    size: 20,
                     color: colorScheme.onSurfaceVariant,
                   ),
                   onSelected: (action) => switch (action) {
@@ -189,34 +184,27 @@ class _HardwareKeyCard extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Text(
-              details?.fingerprintSha256 ?? context.l10n.keyChecking,
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontFamily: 'monospace',
-                color: colorScheme.onSurfaceVariant,
+              ],
+            ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(right: 10),
+              child: Text(
+                details?.fingerprintSha256 ?? context.l10n.keyChecking,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontFamily: 'monospace',
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-          ),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
+            const SizedBox(height: 4),
+            TextButton.icon(
               onPressed: details == null ? null : onViewPublicKey,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                minimumSize: const Size(0, 36),
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              icon: const Icon(Icons.key_rounded, size: 16),
+              icon: const Icon(Icons.key_rounded, size: 18),
               label: Text(context.l10n.hostCardViewPublicKey),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -227,36 +215,10 @@ enum _HardwareKeyAction { rename, remove }
 class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            Icons.usb_off_rounded,
-            size: 18,
-            color: colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.l10n.hardwareKeysEmpty,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return HostFormNotice(
+      icon: Icons.usb_off_rounded,
+      tone: ExpressiveTone.neutral,
+      message: context.l10n.hardwareKeysEmpty,
     );
   }
 }

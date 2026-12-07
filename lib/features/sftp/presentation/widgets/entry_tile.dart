@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/sftp/domain/sftp_entry.dart';
 import 'package:flutter/material.dart';
 
@@ -9,6 +10,7 @@ class EntryTile extends StatelessWidget {
     required this.entry,
     required this.onTap,
     required this.onAction,
+    this.radius,
     super.key,
   });
 
@@ -16,26 +18,25 @@ class EntryTile extends StatelessWidget {
   final VoidCallback onTap;
   final ValueChanged<EntryAction> onAction;
 
+  /// Corners for this tile's place in the list; a lone tile by default.
+  final BorderRadius? radius;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Material(
-      color: Colors.transparent,
+      color: colorScheme.surfaceContainer,
+      borderRadius: radius ?? BorderRadius.circular(ExpressiveRadii.groupOuter),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(8),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 9, 4, 9),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 4, 10),
           child: Row(
             children: [
               _EntryIcon(entry: entry),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,18 +45,15 @@ class EntryTile extends StatelessWidget {
                       entry.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: theme.textTheme.titleMedium,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       _subtitle(entry),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         fontFamily: 'monospace',
-                        fontSize: 11.5,
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
@@ -120,12 +118,12 @@ class _EntryActionsButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     return SizedBox(
-      width: 36,
-      height: 36,
+      width: 44,
+      height: 48,
       child: PopupMenuButton<EntryAction>(
         tooltip: context.l10n.sftpItemOptions,
         padding: EdgeInsets.zero,
-        iconSize: 18,
+        iconSize: 22,
         icon: Icon(
           Icons.more_vert_rounded,
           color: colorScheme.onSurfaceVariant,
@@ -188,31 +186,23 @@ class _EntryIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final (icon, accent) = switch (entry.kind) {
-      SftpEntryKind.directory => (Icons.folder_rounded, true),
-      SftpEntryKind.symlink => (Icons.link_rounded, false),
-      _ => (Icons.insert_drive_file_outlined, false),
+    final (icon, shape, tone) = switch (entry.kind) {
+      SftpEntryKind.directory => (
+        Icons.folder_rounded,
+        ExpressiveShapeKind.cookie6,
+        ExpressiveTone.primary,
+      ),
+      SftpEntryKind.symlink => (
+        Icons.link_rounded,
+        ExpressiveShapeKind.clover4,
+        ExpressiveTone.secondary,
+      ),
+      _ => (
+        Icons.insert_drive_file_outlined,
+        ExpressiveShapeKind.circle,
+        ExpressiveTone.neutral,
+      ),
     };
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: accent
-            ? Color.alphaBlend(
-                colorScheme.primary.withValues(alpha: 0.16),
-                colorScheme.surface,
-              )
-            : colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Icon(
-        icon,
-        size: 19,
-        color: accent ? colorScheme.primary : colorScheme.onSurfaceVariant,
-      ),
-    );
+    return ShapeAvatar(icon: icon, shape: shape, tone: tone, size: 42);
   }
 }

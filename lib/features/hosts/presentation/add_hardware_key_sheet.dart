@@ -2,11 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
+import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
 import 'package:conduit/features/hosts/presentation/widgets/key_source_actions.dart';
 import 'package:conduit/features/hosts/presentation/widgets/ssh_key_summary.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
@@ -314,30 +315,35 @@ class _AddHardwareKeySheetState extends State<_AddHardwareKeySheet> {
     final colorScheme = theme.colorScheme;
     final inspection = _inspection;
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(22, 16, 22, 28),
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
-                context.l10n.addHardwareKeyTitle,
-                style: theme.textTheme.headlineSmall,
+              const ShapeAvatar(
+                icon: Icons.usb_rounded,
+                shape: ExpressiveShapeKind.clover4,
+                tone: ExpressiveTone.tertiary,
               ),
-              const Spacer(),
-              const ConduitGlyph(size: 24),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  context.l10n.addHardwareKeyTitle,
+                  style: theme.textTheme.headlineSmall,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           Text(
             context.l10n.addHardwareKeyBody,
-            style: theme.textTheme.bodySmall?.copyWith(
+            style: theme.textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
-              height: 1.3,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           KeySourceActions(
             onImportFile: _importFile,
             onPaste: _paste,
@@ -417,7 +423,7 @@ class _AddHardwareKeySheetState extends State<_AddHardwareKeySheet> {
               textInputAction: TextInputAction.done,
             ),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
@@ -443,46 +449,19 @@ class _DownloadStatusNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.06),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (inProgress)
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-          else
-            Icon(
-              Icons.info_outline_rounded,
-              size: 18,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-                height: 1.25,
+    final colorScheme = Theme.of(context).colorScheme;
+    return HostFormNotice(
+      icon: Icons.info_outline_rounded,
+      message: message,
+      leading: inProgress
+          ? SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: colorScheme.onSecondaryContainer,
               ),
-            ),
-          ),
-        ],
-      ),
+            )
+          : null,
     );
   }
 }
@@ -494,35 +473,10 @@ class _ErrorNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.error.withValues(alpha: 0.08),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colorScheme.error.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.error_outline_rounded, size: 18, color: colorScheme.error),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurface,
-                height: 1.25,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return HostFormNotice(
+      icon: Icons.error_outline_rounded,
+      tone: ExpressiveTone.error,
+      message: message,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 import 'package:flutter/material.dart';
 
@@ -41,7 +42,7 @@ class SnippetListEditor extends StatelessWidget {
               ),
               TextButton.icon(
                 onPressed: () => _add(context),
-                icon: const Icon(Icons.add_rounded, size: 17),
+                icon: const Icon(Icons.add_rounded),
                 label: Text(context.l10n.actionAdd),
               ),
             ],
@@ -50,37 +51,39 @@ class SnippetListEditor extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               caption!,
-              style: theme.textTheme.bodySmall?.copyWith(
+              style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           if (snippets.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: colorScheme.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              child: Text(
-                context.l10n.snippetEmpty,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+            Material(
+              color: colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  context.l10n.snippetEmpty,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             )
           else
-            for (final snippet in snippets)
+            for (var i = 0; i < snippets.length; i++) ...[
+              if (i > 0) const SizedBox(height: 2),
               _SnippetTile(
-                snippet: snippet,
-                runOnConnect: snippet.id == connectSnippetId,
+                snippet: snippets[i],
+                radius: expressiveGroupRadius(i, snippets.length),
+                runOnConnect: snippets[i].id == connectSnippetId,
                 canRunOnConnect: onConnectSnippetChanged != null,
-                onToggleRunOnConnect: () => _toggleRunOnConnect(snippet),
-                onEdit: () => _edit(context, snippet),
-                onRemove: () => _remove(snippet),
+                onToggleRunOnConnect: () => _toggleRunOnConnect(snippets[i]),
+                onEdit: () => _edit(context, snippets[i]),
+                onRemove: () => _remove(snippets[i]),
               ),
+            ],
         ],
       ),
     );
@@ -124,6 +127,7 @@ class SnippetListEditor extends StatelessWidget {
 class _SnippetTile extends StatelessWidget {
   const _SnippetTile({
     required this.snippet,
+    required this.radius,
     required this.runOnConnect,
     required this.canRunOnConnect,
     required this.onToggleRunOnConnect,
@@ -132,6 +136,7 @@ class _SnippetTile extends StatelessWidget {
   });
 
   final TerminalSnippet snippet;
+  final BorderRadius radius;
   final bool runOnConnect;
   final bool canRunOnConnect;
   final VoidCallback onToggleRunOnConnect;
@@ -147,11 +152,19 @@ class _SnippetTile extends StatelessWidget {
         : snippet.submit
         ? context.l10n.snippetWithEnter(snippet.text)
         : snippet.text;
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+    return Material(
+      color: colorScheme.surfaceContainer,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
-        leading: Icon(
-          snippet.hidden ? Icons.visibility_off_rounded : Icons.code_rounded,
+        contentPadding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+        leading: ShapeAvatar(
+          icon: snippet.hidden
+              ? Icons.visibility_off_rounded
+              : Icons.code_rounded,
+          size: 40,
+          shape: ExpressiveShapeKind.cookie4,
+          tone: runOnConnect ? ExpressiveTone.solid : ExpressiveTone.secondary,
         ),
         title: Text(
           snippet.label,
@@ -163,6 +176,7 @@ class _SnippetTile extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodySmall?.copyWith(
+            fontFamily: 'monospace',
             color: colorScheme.onSurfaceVariant,
           ),
         ),
@@ -175,10 +189,11 @@ class _SnippetTile extends StatelessWidget {
                     ? context.l10n.appearanceDisableRunOnConnect
                     : context.l10n.appearanceRunOnConnect,
                 onPressed: onToggleRunOnConnect,
-                icon: Icon(
-                  runOnConnect
-                      ? Icons.play_circle_rounded
-                      : Icons.play_circle_outline_rounded,
+                isSelected: runOnConnect,
+                icon: const Icon(Icons.play_circle_outline_rounded),
+                selectedIcon: Icon(
+                  Icons.play_circle_rounded,
+                  color: colorScheme.primary,
                 ),
               ),
             IconButton(
@@ -256,10 +271,7 @@ class _SnippetDialogState extends State<_SnippetDialog> {
             controller: _labelController,
             autofocus: true,
             scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
-            decoration: InputDecoration(
-              labelText: context.l10n.labelName,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: context.l10n.labelName),
             textInputAction: TextInputAction.next,
           ),
           const SizedBox(height: 12),
@@ -268,12 +280,13 @@ class _SnippetDialogState extends State<_SnippetDialog> {
             scrollPadding: const EdgeInsets.fromLTRB(20, 48, 20, 20),
             decoration: InputDecoration(
               labelText: context.l10n.snippetCommandLabel,
-              border: const OutlineInputBorder(),
             ),
+            style: const TextStyle(fontFamily: 'monospace'),
             obscureText: _hidden,
             minLines: _hidden ? 1 : 3,
             maxLines: _hidden ? 1 : 6,
           ),
+          const SizedBox(height: 8),
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             value: _submit,

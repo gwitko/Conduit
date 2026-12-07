@@ -1,8 +1,8 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/presentation/theme_sheet.dart';
-import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:flutter/material.dart';
@@ -60,11 +60,10 @@ class _LockPageState extends State<LockPage> {
                   Align(
                     alignment: Alignment.topRight,
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
-                      child: IconButton(
+                      padding: const EdgeInsets.all(8),
+                      child: IconButton.filledTonal(
                         tooltip: context.l10n.appearanceTitle,
                         icon: const Icon(Icons.palette_outlined),
-                        color: colorScheme.onSurfaceVariant,
                         onPressed: () => showThemeSheet(
                           context: context,
                           controller: widget.themeController,
@@ -81,18 +80,21 @@ class _LockPageState extends State<LockPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _UnlockHero(
-                              palette: palette,
                               checking: checking,
                               unavailable: unavailable,
                             ),
-                            const SizedBox(height: 32),
-                            const ConduitWordmark(size: 36),
-                            const SizedBox(height: 14),
+                            const SizedBox(height: 28),
+                            Text(
+                              'Conduit',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: 8),
                             Text(
                               _noticeText(context.l10n) ??
                                   context.l10n.lockSubtitle,
                               textAlign: TextAlign.center,
-                              style: theme.textTheme.bodyMedium?.copyWith(
+                              style: theme.textTheme.bodyLarge?.copyWith(
                                 color: unavailable
                                     ? colorScheme.error
                                     : colorScheme.onSurfaceVariant,
@@ -124,10 +126,10 @@ class _LockPageState extends State<LockPage> {
                               ),
                             ),
                             if (unavailable) ...[
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
                               SizedBox(
                                 width: double.infinity,
-                                child: OutlinedButton(
+                                child: TextButton(
                                   onPressed:
                                       widget.controller.continueWithoutAuth,
                                   child: Text(
@@ -147,7 +149,7 @@ class _LockPageState extends State<LockPage> {
                       padding: const EdgeInsets.only(bottom: 16),
                       child: Text(
                         context.l10n.lockFooter,
-                        style: theme.textTheme.labelSmall?.copyWith(
+                        style: theme.textTheme.labelMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
                       ),
@@ -164,63 +166,20 @@ class _LockPageState extends State<LockPage> {
 }
 
 class _UnlockHero extends StatelessWidget {
-  const _UnlockHero({
-    required this.palette,
-    required this.checking,
-    required this.unavailable,
-  });
+  const _UnlockHero({required this.checking, required this.unavailable});
 
-  final AppPalette palette;
   final bool checking;
   final bool unavailable;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final brightness = Theme.of(context).brightness;
-    final ring = unavailable ? colorScheme.error : palette.accent;
-
-    return SizedBox(
-      width: 140,
-      height: 140,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: 140,
-            height: 140,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: SweepGradient(
-                colors: [
-                  ring.withValues(alpha: 0.0),
-                  ring.withValues(alpha: 0.7),
-                  ring.withValues(alpha: 0.0),
-                ],
-                stops: const [0.0, 0.5, 1.0],
-              ),
-            ),
-          ),
-          Container(
-            width: 124,
-            height: 124,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: palette.panelFor(brightness),
-              border: Border.all(color: palette.hairlineFor(brightness)),
-            ),
-            child: Center(
-              child: Icon(
-                unavailable
-                    ? Icons.gpp_maybe_outlined
-                    : (checking ? Icons.hourglass_top : Icons.fingerprint),
-                size: 56,
-                color: ring,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ShapeAvatar(
+      icon: unavailable
+          ? Icons.gpp_maybe_outlined
+          : (checking ? Icons.hourglass_top_rounded : Icons.lock_rounded),
+      size: 136,
+      iconSize: 56,
+      tone: unavailable ? ExpressiveTone.error : ExpressiveTone.primary,
     );
   }
 }

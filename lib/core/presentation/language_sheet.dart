@@ -1,6 +1,6 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/l10n/locale_controller.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -34,47 +34,58 @@ class _LanguageSheet extends StatelessWidget {
         listenable: controller,
         builder: (context, _) {
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      l10n.languageTitle,
-                      style: theme.textTheme.headlineSmall,
-                    ),
-                    const Spacer(),
-                    const ConduitGlyph(size: 24),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.languageSubtitle,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                    height: 1.3,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.languageTitle,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 4),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l10n.languageSubtitle,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 20),
                 _LanguageOption(
                   label: l10n.languageSystem,
+                  icon: Icons.phone_android_rounded,
                   selected: controller.locale == null,
+                  radius: expressiveGroupRadius(0, 3),
                   onTap: () => controller.setLocale(null),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
                 // Language names are always rendered in their own language so
                 // the list stays readable no matter which one is active.
                 _LanguageOption(
                   label: 'English',
+                  icon: Icons.translate_rounded,
                   selected: controller.locale?.languageCode == 'en',
+                  radius: expressiveGroupRadius(1, 3),
                   onTap: () => controller.setLocale(const Locale('en')),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 2),
                 _LanguageOption(
                   label: '简体中文',
+                  icon: Icons.translate_rounded,
                   selected: controller.locale?.languageCode == 'zh',
+                  radius: expressiveGroupRadius(2, 3),
                   onTap: () => controller.setLocale(const Locale('zh')),
                 ),
               ],
@@ -89,55 +100,62 @@ class _LanguageSheet extends StatelessWidget {
 class _LanguageOption extends StatelessWidget {
   const _LanguageOption({
     required this.label,
+    required this.icon,
     required this.selected,
+    required this.radius,
     required this.onTap,
   });
 
   final String label;
+  final IconData icon;
   final bool selected;
+  final BorderRadius radius;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final accent = colorScheme.primary;
+    final foreground = selected
+        ? colorScheme.onPrimaryContainer
+        : colorScheme.onSurface;
     return Material(
-      color: Colors.transparent,
+      color: selected
+          ? colorScheme.primaryContainer
+          : colorScheme.surfaceContainer,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 12, 14),
-          decoration: BoxDecoration(
-            color: selected
-                ? Color.alphaBlend(
-                    accent.withValues(alpha: 0.12),
-                    colorScheme.surface,
-                  )
-                : colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected
-                  ? accent.withValues(alpha: 0.5)
-                  : colorScheme.outlineVariant,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyLarge?.copyWith(
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 18, 10),
+            child: Row(
+              children: [
+                ShapeAvatar(
+                  icon: icon,
+                  size: 40,
+                  shape: ExpressiveShapeKind.cookie6,
+                  tone: selected
+                      ? ExpressiveTone.solid
+                      : ExpressiveTone.neutral,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: foreground,
+                    ),
                   ),
                 ),
-              ),
-              if (selected)
-                Icon(Icons.check_rounded, size: 20, color: accent)
-              else
-                const SizedBox(width: 20),
-            ],
+                if (selected)
+                  Icon(Icons.check_rounded, size: 22, color: foreground)
+                else
+                  const SizedBox(width: 22),
+              ],
+            ),
           ),
         ),
       ),

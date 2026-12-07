@@ -1,5 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/support_link.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_palette.dart';
@@ -28,6 +28,9 @@ Future<void> showThemeSheet({
   );
 }
 
+/// Gap between the sections of the appearance sheet.
+const double _sectionGap = 28;
+
 class _ThemeSheet extends StatelessWidget {
   const _ThemeSheet({required this.controller, required this.backupService});
 
@@ -50,57 +53,68 @@ class _ThemeSheet extends StatelessWidget {
               bottom: shouldApplyBottomSafeArea(context),
               child: ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
                 children: [
-                  Row(
-                    children: [
-                      Text(
-                        context.l10n.appearanceTitle,
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      const Spacer(),
-                      const ConduitGlyph(size: 24),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    context.l10n.appearanceSubtitle,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.appearanceTitle,
+                            style: theme.textTheme.headlineSmall,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 18),
-                  ConduitSectionLabel(context.l10n.appearanceSectionMode),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      context.l10n.appearanceSubtitle,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ExpressiveSectionHeader(
+                    title: context.l10n.appearanceSectionMode,
+                  ),
                   _ModeSelector(controller: controller),
-                  const SizedBox(height: 22),
-                  ConduitSectionLabel(context.l10n.appearanceSectionTerminal),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: _sectionGap),
+                  ExpressiveSectionHeader(
+                    title: context.l10n.appearanceSectionTerminal,
+                  ),
                   _TerminalAppearanceControls(controller: controller),
                   if (defaultTargetPlatform == TargetPlatform.android) ...[
-                    const SizedBox(height: 22),
-                    ConduitSectionLabel(context.l10n.appearanceSectionHome),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: _sectionGap),
+                    ExpressiveSectionHeader(
+                      title: context.l10n.appearanceSectionHome,
+                    ),
                     _HomeAppearanceControls(controller: controller),
                   ],
                   if (backupService != null) ...[
-                    const SizedBox(height: 22),
-                    ConduitSectionLabel(context.l10n.appearanceSectionBackup),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: _sectionGap),
+                    ExpressiveSectionHeader(
+                      title: context.l10n.appearanceSectionBackup,
+                    ),
                     _BackupControls(backupService: backupService!),
                   ],
-                  const SizedBox(height: 22),
-                  ConduitSectionLabel(context.l10n.appearanceSectionPalette),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: _sectionGap),
+                  ExpressiveSectionHeader(
+                    title: context.l10n.appearanceSectionPalette,
+                  ),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
-                          crossAxisSpacing: 12,
-                          mainAxisSpacing: 12,
-                          childAspectRatio: 1.25,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 1.2,
                         ),
                     itemCount: AppPalette.values.length,
                     itemBuilder: (context, index) {
@@ -123,6 +137,67 @@ class _ThemeSheet extends StatelessWidget {
   }
 }
 
+/// A lone settings surface: a tonal card with the large outer radius.
+class _SettingsCard extends StatelessWidget {
+  const _SettingsCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Theme.of(context).colorScheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+/// The leading icon of a settings row.
+class _SettingIcon extends StatelessWidget {
+  const _SettingIcon(
+    this.icon, {
+    this.shape = ExpressiveShapeKind.cookie6,
+    this.tone = ExpressiveTone.secondary,
+  });
+
+  final IconData icon;
+  final ExpressiveShapeKind shape;
+  final ExpressiveTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    return ShapeAvatar(icon: icon, shape: shape, tone: tone, size: 40);
+  }
+}
+
+/// A short tonal value badge, e.g. the current font size.
+class _ValueBadge extends StatelessWidget {
+  const _ValueBadge(this.value);
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Material(
+      color: colorScheme.primaryContainer,
+      shape: const StadiumBorder(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Text(
+          value,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: colorScheme.onPrimaryContainer,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HomeAppearanceControls extends StatelessWidget {
   const _HomeAppearanceControls({required this.controller});
 
@@ -130,24 +205,16 @@ class _HomeAppearanceControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Material(
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
+    return _SettingsCard(
       child: SwitchListTile(
-        secondary: const Icon(Icons.terminal_rounded),
-        title: Text(context.l10n.appearanceShowLocalShell),
-        subtitle: Text(
-          context.l10n.appearanceShowLocalShellHint,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+        contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+        secondary: const _SettingIcon(
+          Icons.terminal_rounded,
+          shape: ExpressiveShapeKind.clover4,
+          tone: ExpressiveTone.tertiary,
         ),
+        title: Text(context.l10n.appearanceShowLocalShell),
+        subtitle: Text(context.l10n.appearanceShowLocalShellHint),
         value: controller.showLocalShell,
         onChanged: controller.setShowLocalShell,
       ),
@@ -162,25 +229,20 @@ class _BackupControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Material(
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        leading: const Icon(Icons.backup_rounded),
-        title: Text(context.l10n.backupTitle),
-        subtitle: Text(
-          context.l10n.appearanceBackupRestoreHint,
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+    final colorScheme = Theme.of(context).colorScheme;
+    return _SettingsCard(
+      child: ExpressiveTile(
+        leading: const _SettingIcon(
+          Icons.backup_rounded,
+          shape: ExpressiveShapeKind.cookie9,
+          tone: ExpressiveTone.primary,
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
+        title: Text(context.l10n.backupTitle),
+        subtitle: Text(context.l10n.appearanceBackupRestoreHint),
+        trailing: Icon(
+          Icons.chevron_right_rounded,
+          color: colorScheme.onSurfaceVariant,
+        ),
         onTap: () =>
             showBackupSheet(context: context, backupService: backupService),
       ),
@@ -195,27 +257,30 @@ class _ModeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SegmentedButton<ThemeMode>(
-      segments: [
-        ButtonSegment(
-          value: ThemeMode.system,
-          icon: const Icon(Icons.brightness_auto),
-          label: Text(context.l10n.appearanceThemeSystem),
-        ),
-        ButtonSegment(
-          value: ThemeMode.dark,
-          icon: const Icon(Icons.dark_mode),
-          label: Text(context.l10n.appearanceThemeDark),
-        ),
-        ButtonSegment(
-          value: ThemeMode.light,
-          icon: const Icon(Icons.light_mode),
-          label: Text(context.l10n.appearanceThemeLight),
-        ),
-      ],
-      selected: {controller.themeMode},
-      onSelectionChanged: (selection) =>
-          controller.setThemeMode(selection.single),
+    return SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<ThemeMode>(
+        segments: [
+          ButtonSegment(
+            value: ThemeMode.system,
+            icon: const Icon(Icons.brightness_auto_rounded),
+            label: Text(context.l10n.appearanceThemeSystem),
+          ),
+          ButtonSegment(
+            value: ThemeMode.dark,
+            icon: const Icon(Icons.dark_mode_rounded),
+            label: Text(context.l10n.appearanceThemeDark),
+          ),
+          ButtonSegment(
+            value: ThemeMode.light,
+            icon: const Icon(Icons.light_mode_rounded),
+            label: Text(context.l10n.appearanceThemeLight),
+          ),
+        ],
+        selected: {controller.themeMode},
+        onSelectionChanged: (selection) =>
+            controller.setThemeMode(selection.single),
+      ),
     );
   }
 }
@@ -249,134 +314,127 @@ class _TerminalAppearanceControls extends StatelessWidget {
           onSelectionChanged: (selection) =>
               controller.setTerminalFont(selection.single),
         ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+        const SizedBox(height: 16),
+        ExpressiveGroup(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.format_size_rounded, size: 18),
-                  const SizedBox(width: 8),
-                  Text(
-                    context.l10n.appearanceFontSize,
-                    style: theme.textTheme.labelLarge,
+                  Row(
+                    children: [
+                      const _SettingIcon(Icons.format_size_rounded),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Text(
+                          context.l10n.appearanceFontSize,
+                          style: theme.textTheme.titleMedium,
+                        ),
+                      ),
+                      _ValueBadge(
+                        controller.terminalFontSize.toStringAsFixed(1),
+                      ),
+                    ],
                   ),
-                  const Spacer(),
-                  Text(
-                    controller.terminalFontSize.toStringAsFixed(1),
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w800,
+                  const SizedBox(height: 4),
+                  Slider(
+                    min: terminalFontSizeMin,
+                    max: terminalFontSizeMax,
+                    divisions: terminalFontSizeDivisions,
+                    value: clampTerminalFontSize(controller.terminalFontSize),
+                    label: controller.terminalFontSize.toStringAsFixed(1),
+                    onChanged: controller.setTerminalFontSize,
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    height: 64,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(
+                        ExpressiveRadii.large,
+                      ),
+                    ),
+                    child: Text(
+                      r'  ~/conduit  ❯ git status',
+                      style: TextStyle(
+                        fontFamily: controller.terminalFont.fontFamily,
+                        fontSize: controller.terminalFontSize,
+                        color: colorScheme.onSurface,
+                        letterSpacing: 0,
+                        height: 1.2,
+                      ),
                     ),
                   ),
                 ],
               ),
-              Slider(
-                min: terminalFontSizeMin,
-                max: terminalFontSizeMax,
-                divisions: terminalFontSizeDivisions,
-                value: clampTerminalFontSize(controller.terminalFontSize),
-                label: controller.terminalFontSize.toStringAsFixed(1),
-                onChanged: controller.setTerminalFontSize,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Container(
-          height: 72,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: Text(
-            r'  ~/conduit  ❯ git status',
-            style: TextStyle(
-              fontFamily: controller.terminalFont.fontFamily,
-              fontSize: controller.terminalFontSize,
-              color: colorScheme.onSurface,
-              letterSpacing: 0,
-              height: 1.2,
             ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.keyboard_command_key_rounded, size: 18),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  context.l10n.appearanceKeyRows,
-                  style: theme.textTheme.labelLarge,
-                ),
-              ),
-              Text(
-                '${controller.terminalKeyboardRows.length}',
-                style: theme.textTheme.labelLarge?.copyWith(
-                  color: colorScheme.primary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(width: 10),
-              TextButton.icon(
-                onPressed: () => _showKeyboardRowsEditor(context, controller),
-                icon: const Icon(Icons.tune_rounded, size: 17),
-                label: Text(context.l10n.actionEdit),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        Material(
-          color: colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.keyboard_return_rounded, size: 20),
-                    const SizedBox(width: 10),
-                    Text(
-                      context.l10n.appearanceEnterSends,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  controller.terminalEnterSequence.descriptionOf(context.l10n),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              child: Row(
+                children: [
+                  const _SettingIcon(
+                    Icons.keyboard_command_key_rounded,
+                    shape: ExpressiveShapeKind.cookie4,
                   ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<TerminalEnterSequence>(
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      context.l10n.appearanceKeyRows,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  _ValueBadge('${controller.terminalKeyboardRows.length}'),
+                  const SizedBox(width: 4),
+                  TextButton.icon(
+                    onPressed: () =>
+                        _showKeyboardRowsEditor(context, controller),
+                    icon: const Icon(Icons.tune_rounded),
+                    label: Text(context.l10n.actionEdit),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      const _SettingIcon(
+                        Icons.keyboard_return_rounded,
+                        shape: ExpressiveShapeKind.circle,
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.l10n.appearanceEnterSends,
+                              style: theme.textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              controller.terminalEnterSequence.descriptionOf(
+                                context.l10n,
+                              ),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SegmentedButton<TerminalEnterSequence>(
                     segments: [
                       for (final sequence in TerminalEnterSequence.values)
                         ButtonSegment<TerminalEnterSequence>(
@@ -389,46 +447,39 @@ class _TerminalAppearanceControls extends StatelessWidget {
                       controller.setTerminalEnterSequence(selection.single);
                     },
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Material(
-          color: colorScheme.surface,
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: colorScheme.outlineVariant),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: SwitchListTile(
-            secondary: const Icon(Icons.mouse_rounded),
-            title: Text(context.l10n.appearanceSendMouseTaps),
-            subtitle: Text(
-              context.l10n.appearanceSendMouseTapsHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+                ],
               ),
             ),
-            value: controller.terminalMouseInput,
-            onChanged: controller.setTerminalMouseInput,
-          ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              secondary: const _SettingIcon(
+                Icons.mouse_rounded,
+                shape: ExpressiveShapeKind.softBurst,
+              ),
+              title: Text(context.l10n.appearanceSendMouseTaps),
+              subtitle: Text(context.l10n.appearanceSendMouseTapsHint),
+              value: controller.terminalMouseInput,
+              onChanged: controller.setTerminalMouseInput,
+            ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              secondary: const _SettingIcon(
+                Icons.logout_rounded,
+                shape: ExpressiveShapeKind.cookie4,
+              ),
+              title: Text(context.l10n.appearanceCloseTabOnExit),
+              subtitle: Text(context.l10n.appearanceCloseTabOnExitHint),
+              value: controller.closeTabOnExit,
+              onChanged: controller.setCloseTabOnExit,
+            ),
+          ],
         ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-          decoration: BoxDecoration(
-            color: colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: colorScheme.outlineVariant),
-          ),
-          child: SnippetListEditor(
-            title: context.l10n.appearanceGlobalSnippets,
-            caption: context.l10n.appearanceGlobalSnippetsHint,
-            snippets: controller.terminalSnippets,
-            onChanged: controller.setTerminalSnippets,
-          ),
+        const SizedBox(height: 24),
+        SnippetListEditor(
+          title: context.l10n.appearanceGlobalSnippets,
+          caption: context.l10n.appearanceGlobalSnippetsHint,
+          snippets: controller.terminalSnippets,
+          onChanged: controller.setTerminalSnippets,
         ),
       ],
     );
@@ -472,7 +523,6 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     return SafeArea(
       bottom: shouldApplyBottomSafeArea(context),
       child: SizedBox(
@@ -481,14 +531,15 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 10, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
               child: Row(
                 children: [
-                  Text(
-                    context.l10n.appearanceKeyRowsCount(_rows.length),
-                    style: theme.textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      context.l10n.appearanceKeyRowsCount(_rows.length),
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
-                  const Spacer(),
                   TextButton(
                     onPressed: _reset,
                     child: Text(context.l10n.actionReset),
@@ -503,7 +554,7 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
             ),
             Expanded(
               child: ReorderableListView.builder(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 itemCount: _rows.length,
                 proxyDecorator: _reorderProxyDecorator,
                 onReorderItem: _reorder,
@@ -511,17 +562,17 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: FilledButton.tonalIcon(
                       onPressed: _addRow,
-                      icon: const Icon(Icons.add_rounded, size: 17),
+                      icon: const Icon(Icons.add_rounded),
                       label: Text(context.l10n.appearanceAddRow),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton.icon(
                       onPressed: () => Navigator.of(context).pop(),
@@ -532,7 +583,6 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
                 ],
               ),
             ),
-            Container(height: 1, color: colorScheme.outlineVariant),
           ],
         ),
       ),
@@ -543,83 +593,100 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final row = _rows[index];
-    return Card(
+    return Padding(
       key: ValueKey(_rowIds[index]),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 8, 6, 4),
-        child: Column(
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.l10n.appearanceRowLabel(index + 1),
-                        style: theme.textTheme.labelLarge,
-                      ),
-                      Text(
-                        context.l10n.appearanceKeyCount(row.items.length),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Material(
+        color: colorScheme.surfaceContainer,
+        borderRadius: expressiveGroupRadius(index, _rows.length),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 6, 6),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  const ShapeAvatar(
+                    icon: Icons.keyboard_rounded,
+                    size: 40,
+                    shape: ExpressiveShapeKind.cookie4,
+                    tone: ExpressiveTone.secondary,
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.appearanceRowLabel(index + 1),
+                          style: theme.textTheme.titleMedium,
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: context.l10n.appearanceEditKeys,
-                  onPressed: () => _editRowKeys(index),
-                  icon: const Icon(Icons.tune_rounded),
-                ),
-                IconButton(
-                  tooltip: context.l10n.appearanceRemoveRow,
-                  onPressed: _rows.length == 1 ? null : () => _removeRow(index),
-                  icon: const Icon(Icons.remove_circle_outline),
-                ),
-                ReorderableDragStartListener(
-                  index: index,
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(Icons.drag_handle_rounded),
-                  ),
-                ),
-              ],
-            ),
-            Row(
-              children: [
-                Icon(
-                  Icons.height_rounded,
-                  size: 17,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-                Expanded(
-                  child: Slider(
-                    value: row.height,
-                    min: terminalKeyboardRowHeightMin,
-                    max: terminalKeyboardRowHeightMax,
-                    divisions: 8,
-                    label: '${row.height.round()}',
-                    onChanged: (value) => setState(
-                      () => _rows[index] = row.copyWith(height: value),
+                        Text(
+                          context.l10n.appearanceKeyCount(row.items.length),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
-                    onChangeEnd: (_) => _persist(),
                   ),
-                ),
-                SizedBox(
-                  width: 30,
-                  child: Text(
-                    '${row.height.round()}',
-                    style: theme.textTheme.labelMedium,
-                    textAlign: TextAlign.end,
+                  IconButton(
+                    tooltip: context.l10n.appearanceEditKeys,
+                    onPressed: () => _editRowKeys(index),
+                    icon: const Icon(Icons.tune_rounded),
                   ),
-                ),
-                const SizedBox(width: 8),
-              ],
-            ),
-          ],
+                  IconButton(
+                    tooltip: context.l10n.appearanceRemoveRow,
+                    onPressed: _rows.length == 1
+                        ? null
+                        : () => _removeRow(index),
+                    icon: const Icon(Icons.remove_circle_outline),
+                  ),
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(
+                        Icons.drag_handle_rounded,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Row(
+                children: [
+                  Icon(
+                    Icons.height_rounded,
+                    size: 20,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: row.height,
+                      min: terminalKeyboardRowHeightMin,
+                      max: terminalKeyboardRowHeightMax,
+                      divisions: 8,
+                      label: '${row.height.round()}',
+                      onChanged: (value) => setState(
+                        () => _rows[index] = row.copyWith(height: value),
+                      ),
+                      onChangeEnd: (_) => _persist(),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 30,
+                    child: Text(
+                      '${row.height.round()}',
+                      style: theme.textTheme.labelLarge,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -723,7 +790,6 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final selectedActions = _selected
         .map((item) => item.action)
         .whereType<TerminalKeyboardAction>()
@@ -740,14 +806,15 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 10, 8),
+              padding: const EdgeInsets.fromLTRB(20, 14, 12, 12),
               child: Row(
                 children: [
-                  Text(
-                    '${widget.title} (${_selected.length})',
-                    style: theme.textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      '${widget.title} (${_selected.length})',
+                      style: theme.textTheme.titleLarge,
+                    ),
                   ),
-                  const Spacer(),
                   TextButton(onPressed: _addTmux, child: const Text('Tmux')),
                   IconButton(
                     tooltip: context.l10n.actionClose,
@@ -760,7 +827,7 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
             Expanded(
               child: ReorderableListView.builder(
                 scrollController: _listController,
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                 itemCount: _selected.length,
                 proxyDecorator: _reorderProxyDecorator,
                 onReorderItem: _reorder,
@@ -768,10 +835,10 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 4, 18, 12),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               child: Wrap(
-                spacing: 7,
-                runSpacing: 7,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final action in available)
                     ActionChip(
@@ -788,14 +855,13 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 6, 18, 18),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(),
                 icon: const Icon(Icons.check_rounded),
                 label: Text(context.l10n.actionDone),
               ),
             ),
-            Container(height: 1, color: colorScheme.outlineVariant),
           ],
         ),
       ),
@@ -804,29 +870,47 @@ class _KeyboardActionsEditorState extends State<_KeyboardActionsEditor> {
 
   Widget _buildItem(BuildContext context, int index) {
     final item = _selected[index];
-    return Card(
+    final colorScheme = Theme.of(context).colorScheme;
+    final builtIn = item.kind == TerminalKeyboardItemKind.builtIn;
+    return Padding(
       key: ValueKey(item.stableId),
-      margin: const EdgeInsets.symmetric(vertical: 4),
-      child: ListTile(
-        leading: Icon(_keyboardItemIcon(item)),
-        title: Text(item.displayLabel),
-        subtitle: _keyboardItemSubtitle(item),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: context.l10n.actionRemove,
-              onPressed: _selected.length == 1 ? null : () => _remove(index),
-              icon: const Icon(Icons.remove_circle_outline),
-            ),
-            ReorderableDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsets.all(8),
-                child: Icon(Icons.drag_handle_rounded),
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: Material(
+        color: colorScheme.surfaceContainer,
+        borderRadius: expressiveGroupRadius(index, _selected.length),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          contentPadding: const EdgeInsets.fromLTRB(16, 4, 6, 4),
+          leading: ShapeAvatar(
+            icon: _keyboardItemIcon(item),
+            size: 40,
+            shape: builtIn
+                ? ExpressiveShapeKind.cookie4
+                : ExpressiveShapeKind.clover4,
+            tone: builtIn ? ExpressiveTone.neutral : ExpressiveTone.tertiary,
+          ),
+          title: Text(item.displayLabel),
+          subtitle: _keyboardItemSubtitle(item),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                tooltip: context.l10n.actionRemove,
+                onPressed: _selected.length == 1 ? null : () => _remove(index),
+                icon: const Icon(Icons.remove_circle_outline),
               ),
-            ),
-          ],
+              ReorderableDragStartListener(
+                index: index,
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Icon(
+                    Icons.drag_handle_rounded,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -894,9 +978,9 @@ Widget _reorderProxyDecorator(
         scale: 1 + (0.015 * elevation),
         child: Material(
           color: Colors.transparent,
-          elevation: 8 * elevation,
-          shadowColor: Colors.black.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(12),
+          elevation: 6 * elevation,
+          shadowColor: Theme.of(context).colorScheme.shadow,
+          borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
           child: child,
         ),
       );
@@ -946,39 +1030,36 @@ class _CustomKeyboardItemDialogState extends State<_CustomKeyboardItemDialog> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SegmentedButton<TerminalKeyboardItemKind>(
-              segments: [
-                ButtonSegment(
-                  value: TerminalKeyboardItemKind.customText,
-                  label: Text(context.l10n.labelText),
-                ),
-                const ButtonSegment(
-                  value: TerminalKeyboardItemKind.customControl,
-                  label: Text('Ctrl'),
-                ),
-              ],
-              selected: {_kind},
-              onSelectionChanged: (value) {
-                setState(() => _kind = value.single);
-              },
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<TerminalKeyboardItemKind>(
+                segments: [
+                  ButtonSegment(
+                    value: TerminalKeyboardItemKind.customText,
+                    label: Text(context.l10n.labelText),
+                  ),
+                  const ButtonSegment(
+                    value: TerminalKeyboardItemKind.customControl,
+                    label: Text('Ctrl'),
+                  ),
+                ],
+                selected: {_kind},
+                onSelectionChanged: (value) {
+                  setState(() => _kind = value.single);
+                },
+              ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             TextField(
               controller: _labelController,
-              decoration: InputDecoration(
-                labelText: context.l10n.labelLabel,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: context.l10n.labelLabel),
               textInputAction: TextInputAction.next,
             ),
             const SizedBox(height: 12),
             if (textMode) ...[
               TextField(
                 controller: _textController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.labelText,
-                  border: const OutlineInputBorder(),
-                ),
+                decoration: InputDecoration(labelText: context.l10n.labelText),
                 minLines: 1,
                 maxLines: 3,
               ),
@@ -995,7 +1076,6 @@ class _CustomKeyboardItemDialogState extends State<_CustomKeyboardItemDialog> {
                 initialValue: _controlKey,
                 decoration: InputDecoration(
                   labelText: context.l10n.appearanceControlKey,
-                  border: const OutlineInputBorder(),
                 ),
                 items: [
                   for (final key in terminalKeyboardControlKeys)
@@ -1073,6 +1153,7 @@ IconData _keyboardActionIcon(TerminalKeyboardAction action) {
     TerminalKeyboardAction.control => Icons.keyboard_control_key_rounded,
     TerminalKeyboardAction.alt => Icons.keyboard_option_key_rounded,
     TerminalKeyboardAction.tab => Icons.keyboard_tab_rounded,
+    TerminalKeyboardAction.enter => Icons.keyboard_return_rounded,
     TerminalKeyboardAction.fullscreen => Icons.fullscreen_rounded,
     TerminalKeyboardAction.arrowUp => Icons.keyboard_arrow_up_rounded,
     TerminalKeyboardAction.arrowDown => Icons.keyboard_arrow_down_rounded,
@@ -1136,7 +1217,7 @@ class _SupportCardState extends State<_SupportCard> {
           padding: const EdgeInsets.only(top: 24),
           child: DecoratedBox(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
                   color: start.withValues(alpha: 0.25),
@@ -1147,7 +1228,7 @@ class _SupportCardState extends State<_SupportCard> {
             ),
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(28),
               clipBehavior: Clip.antiAlias,
               child: Ink(
                 decoration: BoxDecoration(
@@ -1258,132 +1339,101 @@ class _PaletteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final brightness = theme.brightness;
-    return Padding(
-      padding: const EdgeInsets.all(1.5),
+    // The selected card gets an M3 selection ring with a gap; unselected
+    // cards have no outline. The body previews the palette's own colours.
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutCubic,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
+        border: Border.all(
+          color: selected ? colorScheme.primary : Colors.transparent,
+          width: 3,
+        ),
+      ),
       child: Material(
-        color: Colors.transparent,
+        color: palette.canvas,
+        borderRadius: BorderRadius.circular(
+          selected ? ExpressiveRadii.large : ExpressiveRadii.largeIncreased,
+        ),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
-          borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              color: palette.panelFor(brightness),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            foregroundDecoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: selected
-                    ? palette.accent
-                    : palette.hairlineFor(brightness),
-                width: selected ? 1.5 : 1,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox.square(
+                            dimension: 22,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: palette.accent,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          if (selected)
+                            const ShapeAvatar(
+                              icon: Icons.check_rounded,
+                              size: 26,
+                              tone: ExpressiveTone.solid,
+                            ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Row(
+                        children: [
+                          _Swatch(color: palette.accent),
+                          const SizedBox(width: 4),
+                          _Swatch(color: palette.accentSecondary),
+                          const SizedBox(width: 4),
+                          _Swatch(color: palette.success),
+                          const SizedBox(width: 4),
+                          _Swatch(color: palette.warning),
+                          const SizedBox(width: 4),
+                          _Swatch(color: palette.danger),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [palette.canvas, palette.panelElevated],
-                          ),
-                        ),
+              Ink(
+                color: palette.panelElevated,
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      palette.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: palette.foreground,
                       ),
-                      Positioned(
-                        top: -30,
-                        right: -30,
-                        child: Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                palette.accent.withValues(alpha: 0.55),
-                                palette.accent.withValues(alpha: 0),
-                              ],
-                            ),
-                          ),
-                        ),
+                    ),
+                    Text(
+                      palette.captionOf(context.l10n),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: palette.mutedForeground,
                       ),
-                      Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ConduitGlyph(size: 22, color: palette.accent),
-                            const Spacer(),
-                            Row(
-                              children: [
-                                _Swatch(color: palette.accent),
-                                const SizedBox(width: 4),
-                                _Swatch(color: palette.accentSecondary),
-                                const SizedBox(width: 4),
-                                _Swatch(color: palette.success),
-                                const SizedBox(width: 4),
-                                _Swatch(color: palette.warning),
-                                const SizedBox(width: 4),
-                                _Swatch(color: palette.danger),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Container(
-                  color: palette.panelElevated,
-                  padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              palette.label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: palette.foreground,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 13,
-                              ),
-                            ),
-                            const SizedBox(height: 1),
-                            Text(
-                              palette.captionOf(context.l10n),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: palette.mutedForeground,
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (selected)
-                        Icon(
-                          Icons.check_circle_rounded,
-                          color: colorScheme.primary,
-                          size: 18,
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1399,12 +1449,9 @@ class _Swatch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 14,
-      height: 14,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-      ),
+      width: 16,
+      height: 16,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

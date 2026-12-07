@@ -35,6 +35,7 @@ class _SecurityKeyPinDialogState extends State<_SecurityKeyPinDialog> {
   Widget build(BuildContext context) {
     final retriesRemaining = widget.request.retriesRemaining;
     return AlertDialog(
+      icon: const Icon(Icons.pin_rounded),
       title: Text(context.l10n.securityKeyPinTitle),
       content: TextField(
         controller: _controller,
