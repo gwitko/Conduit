@@ -232,8 +232,10 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         'hostId': null,
         'title': 'Conduit',
         'state': TerminalWidgetState.none.name,
+        'font': _fontName(),
         'bg': theme.background.toARGB32(),
         'fg': theme.foreground.toARGB32(),
+        'accent': _theme.palette.accent.toARGB32(),
         'lines': const <String>[],
       };
     } else {
@@ -248,9 +250,8 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         'cols': session.terminal.viewWidth,
         'bg': theme.background.toARGB32(),
         'fg': theme.foreground.toARGB32(),
-        'font': _theme.terminalFont == TerminalFontOption.atkynsonNerdFont
-            ? 'nerd'
-            : 'mono',
+        'accent': _theme.palette.accent.toARGB32(),
+        'font': _fontName(),
         'lines': screen.encode(session.terminal),
       };
     }
@@ -259,6 +260,11 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     _lastPushed = key;
     _invoke('update', snapshot);
   }
+
+  String _fontName() =>
+      _theme.terminalFont == TerminalFontOption.atkynsonNerdFont
+      ? 'nerd'
+      : 'mono';
 
   /// The terminal colours the app itself would use right now.
   TerminalTheme _terminalTheme() {

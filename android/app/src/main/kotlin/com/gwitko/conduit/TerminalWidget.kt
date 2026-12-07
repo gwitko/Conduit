@@ -61,6 +61,7 @@ private class Snapshot(
     val background: Int,
     val foreground: Int,
     val nerdFont: Boolean,
+    val accent: Int,
     val lines: List<List<Run>>,
 )
 
@@ -86,6 +87,11 @@ object TerminalWidgetBridge {
 
     private const val DEFAULT_BACKGROUND = 0xFF0D0F12.toInt()
     private const val DEFAULT_FOREGROUND = 0xFFE6E6E6.toInt()
+    private const val DEFAULT_ACCENT = 0xFFCBA6F7.toInt()
+
+    // Only the theme colours are kept on disk, never terminal content, so the
+    // empty widget still matches the app after a reboot.
+    private const val PREFS = "terminal_widget_theme"
 
     /**
      * Latest snapshot, held in memory only so terminal output never reaches
@@ -99,7 +105,14 @@ object TerminalWidgetBridge {
 
     /** Stores the latest snapshot and redraws every placed widget. */
     fun update(context: Context, raw: Map<String, Any?>) {
-        latest = parse(raw)
+        val snapshot = parse(raw)
+        latest = snapshot
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt("bg", snapshot.background)
+            .putInt("fg", snapshot.foreground)
+            .putInt("accent", snapshot.accent)
+            .putBoolean("nerd", snapshot.nerdFont)
+            .apply()
         renderAll(context, null)
     }
 
@@ -195,6 +208,7 @@ object TerminalWidgetBridge {
             background = (raw["bg"] as? Number)?.toInt() ?: DEFAULT_BACKGROUND,
             foreground = (raw["fg"] as? Number)?.toInt() ?: DEFAULT_FOREGROUND,
             nerdFont = raw["font"] == "nerd",
+            accent = (raw["accent"] as? Number)?.toInt() ?: DEFAULT_ACCENT,
             lines = lines,
         )
     }
@@ -231,8 +245,9 @@ object TerminalWidgetBridge {
         val bitmap = Bitmap.createBitmap(max(width, 1), max(height, 1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val dp = context.resources.displayMetrics.density
-        val background = snapshot?.background ?: DEFAULT_BACKGROUND
-        val foreground = snapshot?.foreground ?: DEFAULT_FOREGROUND
+        val savedTheme = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val background = snapshot?.background ?: savedTheme.getInt("bg", DEFAULT_BACKGROUND)
+        val foreground = snapshot?.foreground ?: savedTheme.getInt("fg", DEFAULT_FOREGROUND)
 
         val clip = Path().apply {
             addRoundRect(
@@ -251,18 +266,7 @@ object TerminalWidgetBridge {
         val areaHeight = height - top - pad
 
         if (snapshot == null || snapshot.state == "none") {
-            val hint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = (foreground and 0x00FFFFFF) or (0x99 shl 24)
-                textSize = sp(context, 12f)
-                typeface = terminalTypeface(context, snapshot?.nerdFont ?: true)
-            }
-            canvas.drawText("No open session.", pad, top - hint.fontMetrics.ascent, hint)
-            canvas.drawText(
-                "Tap to open Conduit.",
-                pad,
-                top - hint.fontMetrics.ascent + hint.fontSpacing,
-                hint,
-            )
+            drawEmpty(context, canvas, width, height, background, foreground, accentOf(context, snapshot))
             return bitmap
         }
 
@@ -305,6 +309,110 @@ object TerminalWidgetBridge {
             }
         }
         return bitmap
+    }
+
+    private fun accentOf(context: Context, snapshot: Snapshot?): Int =
+        snapshot?.accent ?: context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt("accent", DEFAULT_ACCENT)
+
+    /** A centred prompt, title and hint for when no session is open. */
+    private fun drawEmpty(
+        context: Context,
+        canvas: Canvas,
+        width: Int,
+        height: Int,
+        background: Int,
+        foreground: Int,
+        accent: Int,
+    ) {
+        val dp = context.resources.displayMetrics.density
+        val nerd = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getBoolean("nerd", true)
+        val font = terminalTypeface(context, nerd)
+        // Scale with the widget, within readable bounds.
+        val unit = (minOf(width, height) / 10f).coerceIn(9 * dp, 16 * dp)
+
+        val promptPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = font
+            textSize = unit * 1.9f
+            color = accent
+        }
+        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            textSize = unit * 1.15f
+            color = foreground
+        }
+        val hintPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = Typeface.create("sans-serif", Typeface.NORMAL)
+            textSize = unit * 0.9f
+            color = (foreground and 0x00FFFFFF) or (0x80 shl 24)
+        }
+        val chipPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = (accent and 0x00FFFFFF) or (0x24 shl 24)
+        }
+        val cursorPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = (foreground and 0x00FFFFFF) or (0xD9 shl 24)
+        }
+
+        val prompt = "❯"
+        val promptMetrics = promptPaint.fontMetrics
+        val promptWidth = promptPaint.measureText(prompt)
+        val cursorWidth = promptPaint.textSize * 0.32f
+        val gap = unit * 0.45f
+        val rowWidth = promptWidth + gap + cursorWidth
+        val rowHeight = promptPaint.textSize
+        val padX = unit * 0.9f
+        val padY = unit * 0.55f
+        val chipWidth = rowWidth + 2 * padX
+        val chipHeight = rowHeight + 2 * padY
+
+        val titleGap = unit * 1.0f
+        val hintGap = unit * 0.35f
+        val titleHeight = titlePaint.fontMetrics.let { it.descent - it.ascent }
+        val hintHeight = hintPaint.fontMetrics.let { it.descent - it.ascent }
+        val blockHeight = chipHeight + titleGap + titleHeight + hintGap + hintHeight
+
+        val cx = width / 2f
+        var y = (height - blockHeight) / 2f
+
+        val chip = RectF(cx - chipWidth / 2f, y, cx + chipWidth / 2f, y + chipHeight)
+        canvas.drawRoundRect(chip, chipHeight * 0.32f, chipHeight * 0.32f, chipPaint)
+
+        // Centre the glyph's ink vertically in the chip.
+        val rowTop = y + padY
+        val baseline = rowTop + rowHeight / 2f -
+            (promptMetrics.ascent + promptMetrics.descent) / 2f
+        val promptX = cx - rowWidth / 2f
+        canvas.drawText(prompt, promptX, baseline, promptPaint)
+        val cursorLeft = promptX + promptWidth + gap
+        canvas.drawRoundRect(
+            RectF(
+                cursorLeft,
+                rowTop + rowHeight * 0.12f,
+                cursorLeft + cursorWidth,
+                rowTop + rowHeight * 0.88f,
+            ),
+            1.5f * dp,
+            1.5f * dp,
+            cursorPaint,
+        )
+
+        y += chipHeight + titleGap
+        val title = "No open session"
+        canvas.drawText(
+            title,
+            cx - titlePaint.measureText(title) / 2f,
+            y - titlePaint.fontMetrics.ascent,
+            titlePaint,
+        )
+        y += titleHeight + hintGap
+        val hint = "Tap to open Conduit"
+        canvas.drawText(
+            hint,
+            cx - hintPaint.measureText(hint) / 2f,
+            y - hintPaint.fontMetrics.ascent,
+            hintPaint,
+        )
     }
 
     private fun terminalTypeface(context: Context, nerdFont: Boolean): Typeface {
