@@ -2,7 +2,7 @@
 
 [![Latest release](https://img.shields.io/github/v/release/gwitko/Conduit)](https://github.com/gwitko/Conduit/releases/latest)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Flutter](https://img.shields.io/badge/Flutter-3.44.1-02569B?logo=flutter)
+![Flutter](https://img.shields.io/badge/Flutter-3.47.8-02569B?logo=flutter)
 ![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS-2ea44f)
 [![App Store](https://img.shields.io/badge/App%20Store-Conduit-0D96F6?logo=appstore&logoColor=white)](https://apps.apple.com/app/id6780054869)
 [![Google Play](https://img.shields.io/badge/Google%20Play-Conduit-3DDC84?logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.gwitko.conduit&pcampaignid=web_share)

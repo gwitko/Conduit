@@ -1,11 +1,11 @@
 name: conduit
 description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
 publish_to: 'none'
-version: 1.4.15+40
+version: 1.4.16+41
 
 environment:
   sdk: ^3.12.0
-  flutter: ">=3.44.1"
+  flutter: ">=3.47.8"
 
 dependencies:
   flutter:
