@@ -1,5 +1,6 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/support_link.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/app_theme.dart';
@@ -111,6 +112,7 @@ class _ThemeSheet extends StatelessWidget {
                       );
                     },
                   ),
+                  _SupportCard(palette: controller.palette),
                 ],
               ),
             );
@@ -1097,6 +1099,148 @@ IconData _keyboardActionIcon(TerminalKeyboardAction action) {
     TerminalKeyboardAction.compose => Icons.edit_note_rounded,
     TerminalKeyboardAction.upload => Icons.upload_file_rounded,
   };
+}
+
+/// Ko-fi call to action at the end of the theme grid, drawn in the selected
+/// palette's accents. Only shown in builds allowed to link to outside tips.
+class _SupportCard extends StatefulWidget {
+  const _SupportCard({required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  State<_SupportCard> createState() => _SupportCardState();
+}
+
+class _SupportCardState extends State<_SupportCard> {
+  late final Future<bool> _available = SupportLink.available();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<bool>(
+      future: _available,
+      builder: (context, snapshot) {
+        if (snapshot.data != true) return const SizedBox.shrink();
+        final palette = widget.palette;
+        final start = palette.accent;
+        final end = palette.accentSecondary;
+        final onAccent =
+            ThemeData.estimateBrightnessForColor(
+                  Color.lerp(start, end, 0.5)!,
+                ) ==
+                Brightness.dark
+            ? Colors.white
+            : const Color(0xFF111111);
+        final l10n = context.l10n;
+        return Padding(
+          padding: const EdgeInsets.only(top: 24),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: start.withValues(alpha: 0.25),
+                  blurRadius: 20,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              clipBehavior: Clip.antiAlias,
+              child: Ink(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [start, end],
+                  ),
+                ),
+                child: InkWell(
+                  onTap: SupportLink.open,
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        top: -40,
+                        right: -30,
+                        child: _Glow(size: 140, color: onAccent),
+                      ),
+                      Positioned(
+                        bottom: -50,
+                        left: -40,
+                        child: _Glow(size: 120, color: onAccent),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.local_cafe_rounded,
+                              color: onAccent,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                l10n.supportButton,
+                                style: TextStyle(
+                                  color: onAccent,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Ko-fi',
+                              style: TextStyle(
+                                color: onAccent.withValues(alpha: 0.8),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_outward_rounded,
+                              size: 18,
+                              color: onAccent.withValues(alpha: 0.8),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Glow extends StatelessWidget {
+  const _Glow({required this.size, required this.color});
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: RadialGradient(
+            colors: [color.withValues(alpha: 0.22), color.withValues(alpha: 0)],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PaletteCard extends StatelessWidget {

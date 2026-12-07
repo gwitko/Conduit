@@ -1,0 +1,4 @@
+Widget: home-screen widget with a session's live terminal output, in your theme colours.
+Widget: place several and bind each to its own host; tap to open or connect.
+Notifications: get notified when a busy session goes quiet and is waiting for you.
+Build: pinned Flutter 3.47.8 so the lockfile matches release builds.

@@ -1114,5 +1114,6 @@
       }
     }
   },
-  "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying..."
+  "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying...",
+  "supportButton": "Support Conduit"
 }

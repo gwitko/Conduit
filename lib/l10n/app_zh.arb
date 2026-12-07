@@ -888,5 +888,6 @@
   "securityKeyAuthenticatorDataShort": "认证器数据过短。",
   "securityKeyMalformedSignature": "DER ECDSA 签名格式错误。",
   "securityKeyNotHoldLabel": "出示的安全密钥中没有「{label}」。",
-  "securityKeyNfcRetrying": "NFC 读取被中断。请保持密钥贴近手机不动，正在重试…"
+  "securityKeyNfcRetrying": "NFC 读取被中断。请保持密钥贴近手机不动，正在重试…",
+  "supportButton": "支持 Conduit"
 }
