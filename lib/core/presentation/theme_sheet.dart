@@ -1142,6 +1142,7 @@ IconData _keyboardActionIcon(TerminalKeyboardAction action) {
     TerminalKeyboardAction.control => Icons.keyboard_control_key_rounded,
     TerminalKeyboardAction.alt => Icons.keyboard_option_key_rounded,
     TerminalKeyboardAction.tab => Icons.keyboard_tab_rounded,
+    TerminalKeyboardAction.enter => Icons.keyboard_return_rounded,
     TerminalKeyboardAction.fullscreen => Icons.fullscreen_rounded,
     TerminalKeyboardAction.arrowUp => Icons.keyboard_arrow_up_rounded,
     TerminalKeyboardAction.arrowDown => Icons.keyboard_arrow_down_rounded,

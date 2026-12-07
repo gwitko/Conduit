@@ -202,6 +202,10 @@ class TerminalKeyboardBar extends StatelessWidget {
         onSelected: _triggerSnippetMenuItem,
         items: _snippetMenuItems(context),
       ),
+      TerminalKeyboardAction.enter => _Key(
+        icon: Icons.keyboard_return_rounded,
+        onPressed: () => _sendKey(TerminalKey.enter),
+      ),
       TerminalKeyboardAction.upload => _Key(
         icon: Icons.upload_file_rounded,
         onPressed: onUpload == null ? null : () => onUpload!(),
@@ -246,6 +250,7 @@ class TerminalKeyboardBar extends StatelessWidget {
         _sendText('-');
       case TerminalKeyboardAction.control:
       case TerminalKeyboardAction.alt:
+      case TerminalKeyboardAction.enter:
       case TerminalKeyboardAction.fullscreen:
       case TerminalKeyboardAction.arrowUp:
       case TerminalKeyboardAction.arrowDown:
