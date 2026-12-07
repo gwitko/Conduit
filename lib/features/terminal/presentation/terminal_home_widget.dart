@@ -235,7 +235,6 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         'font': _fontName(),
         'bg': theme.background.toARGB32(),
         'fg': theme.foreground.toARGB32(),
-        'accent': _theme.palette.accent.toARGB32(),
         'lines': const <String>[],
       };
     } else {
@@ -250,7 +249,6 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         'cols': session.terminal.viewWidth,
         'bg': theme.background.toARGB32(),
         'fg': theme.foreground.toARGB32(),
-        'accent': _theme.palette.accent.toARGB32(),
         'font': _fontName(),
         'lines': screen.encode(session.terminal),
       };
