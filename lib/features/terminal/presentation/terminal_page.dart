@@ -260,11 +260,16 @@ class _TerminalPageState extends State<TerminalPage> {
               final landscape =
                   MediaQuery.orientationOf(context) == Orientation.landscape;
               final gestureNavigation = usesAndroidGestureNavigation(context);
+              // Fullscreen uses every pixel, except that on iOS the text must
+              // stay clear of the notch or Dynamic Island in landscape.
+              final ios = Theme.of(context).platform == TargetPlatform.iOS;
+              final sides =
+                  (!_fullscreen || ios) && (!landscape || !gestureNavigation);
               return SafeArea(
                 top: !_fullscreen,
                 bottom: shouldApplyBottomSafeArea(context),
-                left: !_fullscreen && (!landscape || !gestureNavigation),
-                right: !_fullscreen && (!landscape || !gestureNavigation),
+                left: sides,
+                right: sides,
                 child: Column(
                   children: [
                     if (!_fullscreen) ...[

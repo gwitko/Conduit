@@ -168,25 +168,34 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
               listenable: widget.session.terminalPaintListenable,
               builder: (context, _) {
                 final overlays = widget.session.overlays;
-                return TerminalView(
-                  widget.session.terminal,
-                  controller: _terminalController,
-                  focusNode: widget.focusNode,
-                  autofocus: widget.focusNode != null,
-                  deleteDetection: true,
-                  keyboardType: TextInputType.visiblePassword,
-                  theme: widget.palette.terminalThemeFor(widget.brightness),
-                  overlays: overlays,
-                  textStyle: TerminalStyle(
-                    fontFamily: widget.fontFamily,
-                    fontSize: widget.fontSize,
+                // conduit_vt offsets the cursor by the side safe-area insets
+                // but paints text without them, so in fullscreen landscape
+                // the cursor sat a notch-width to the right (#159). The page
+                // handles side insets itself, so the view never sees them.
+                return MediaQuery.removePadding(
+                  context: context,
+                  removeLeft: true,
+                  removeRight: true,
+                  child: TerminalView(
+                    widget.session.terminal,
+                    controller: _terminalController,
+                    focusNode: widget.focusNode,
+                    autofocus: widget.focusNode != null,
+                    deleteDetection: true,
+                    keyboardType: TextInputType.visiblePassword,
+                    theme: widget.palette.terminalThemeFor(widget.brightness),
+                    overlays: overlays,
+                    textStyle: TerminalStyle(
+                      fontFamily: widget.fontFamily,
+                      fontSize: widget.fontSize,
+                    ),
+                    padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
+                    cursorType: overlays.isEmpty
+                        ? TerminalCursorType.block
+                        : TerminalCursorType.verticalBar,
+                    alwaysShowCursor: true,
+                    simulateScroll: !widget.tmuxScrollMode,
                   ),
-                  padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-                  cursorType: overlays.isEmpty
-                      ? TerminalCursorType.block
-                      : TerminalCursorType.verticalBar,
-                  alwaysShowCursor: true,
-                  simulateScroll: !widget.tmuxScrollMode,
                 );
               },
             ),

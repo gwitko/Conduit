@@ -699,6 +699,51 @@ void main() {
       expect(exitedScrollMode, isTrue);
     });
 
+    testWidgets('side safe-area insets never reach the terminal view (#159)', (
+      tester,
+    ) async {
+      final controller = _RecordingTerminalSessionController();
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: MediaQuery(
+            // A landscape iPhone in fullscreen: notch on the left.
+            data: const MediaQueryData(
+              size: Size(852, 393),
+              padding: EdgeInsets.only(left: 59, top: 12, right: 59),
+            ),
+            child: Scaffold(
+              body: TerminalSurface(
+                session: controller,
+                palette: AppPalette.catppuccin,
+                brightness: Brightness.dark,
+                fontFamily: 'monospace',
+                fontSize: 14,
+                onFontSizeChanged: (_) {},
+                predictiveEchoEnabled: false,
+                terminalMouseInput: false,
+                focusNode: null,
+                tmuxScrollMode: false,
+                onExitTmuxScrollMode: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+
+      final padding = MediaQuery.paddingOf(
+        tester.element(find.byType(TerminalView)),
+      );
+      expect(padding.left, 0);
+      expect(padding.right, 0);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 5));
+    });
+
     testWidgets('tmux scroll mode drags without visible overlay', (
       tester,
     ) async {
