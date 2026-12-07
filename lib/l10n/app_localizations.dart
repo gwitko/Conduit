@@ -1118,6 +1118,18 @@ abstract class AppLocalizations {
   /// **'Connection timeout'**
   String get hostFormConnectionTimeout;
 
+  /// No description provided for @hostFormSftpOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'SFTP only'**
+  String get hostFormSftpOnly;
+
+  /// No description provided for @hostFormSftpOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the file browser instead of a terminal when connecting.'**
+  String get hostFormSftpOnlyHint;
+
   /// No description provided for @hostFormConnectWithMosh.
   ///
   /// In en, this message translates to:

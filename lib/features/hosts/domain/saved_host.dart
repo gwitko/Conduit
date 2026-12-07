@@ -276,6 +276,7 @@ class SavedHost {
     this.uploadDirectory = '',
     this.uploadCleanupDays,
     this.lastConnectedAt,
+    this.sftpOnly = false,
     this.isLocal = false,
     this.bastion,
     this.bastionHostId = '',
@@ -327,6 +328,7 @@ class SavedHost {
   final int? uploadCleanupDays;
 
   final DateTime? lastConnectedAt;
+  final bool sftpOnly;
   final bool isLocal;
   final SshBastion? bastion;
   final String bastionHostId;
@@ -434,6 +436,7 @@ class SavedHost {
     bool clearUploadCleanupDays = false,
     DateTime? lastConnectedAt,
     bool clearLastConnectedAt = false,
+    bool? sftpOnly,
     bool? isLocal,
     SshBastion? bastion,
     bool clearBastion = false,
@@ -473,6 +476,7 @@ class SavedHost {
       lastConnectedAt: clearLastConnectedAt
           ? null
           : lastConnectedAt ?? this.lastConnectedAt,
+      sftpOnly: sftpOnly ?? this.sftpOnly,
       isLocal: isLocal ?? this.isLocal,
       bastion: clearBastion ? null : bastion ?? this.bastion,
       bastionHostId: bastionHostId ?? this.bastionHostId,
@@ -515,6 +519,7 @@ class SavedHost {
       'uploadDirectory': uploadDirectory,
       'uploadCleanupDays': uploadCleanupDays,
       'lastConnectedAt': lastConnectedAt?.toIso8601String(),
+      'sftpOnly': sftpOnly,
       'isLocal': isLocal,
       if (bastion != null) 'bastion': bastion!.toJson(),
       'bastionHostId': bastionHostId,
@@ -578,6 +583,7 @@ class SavedHost {
       lastConnectedAt: lastConnectedAtRaw == null
           ? null
           : DateTime.tryParse(lastConnectedAtRaw),
+      sftpOnly: json['sftpOnly'] as bool? ?? false,
       isLocal: json['isLocal'] as bool? ?? false,
       bastion: SshBastion.fromJson(json['bastion']),
       bastionHostId: json['bastionHostId'] as String? ?? '',

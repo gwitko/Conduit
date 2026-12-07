@@ -545,6 +545,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostFormConnectionTimeout => '连接超时';
 
   @override
+  String get hostFormSftpOnly => '仅 SFTP';
+
+  @override
+  String get hostFormSftpOnlyHint => '连接时打开文件浏览器，而不是终端。';
+
+  @override
   String get hostFormConnectWithMosh => '使用 Mosh 连接';
 
   @override

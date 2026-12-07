@@ -97,6 +97,12 @@ class HostCard extends StatelessWidget {
                               ? ExpressiveTone.primary
                               : ExpressiveTone.neutral,
                         ),
+                        if (host.sftpOnly)
+                          TonalPill(
+                            icon: Icons.folder_open_outlined,
+                            label: context.l10n.hostFormSftpOnly,
+                            tone: ExpressiveTone.tertiary,
+                          ),
                         for (final tag in host.tags)
                           TonalPill(
                             icon: Icons.tag_rounded,

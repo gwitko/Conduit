@@ -570,6 +570,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostFormConnectionTimeout => 'Connection timeout';
 
   @override
+  String get hostFormSftpOnly => 'SFTP only';
+
+  @override
+  String get hostFormSftpOnlyHint =>
+      'Open the file browser instead of a terminal when connecting.';
+
+  @override
   String get hostFormConnectWithMosh => 'Connect with Mosh';
 
   @override

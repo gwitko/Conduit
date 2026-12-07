@@ -226,6 +226,8 @@
   "hostFormForwardAgent": "Forward SSH agent",
   "hostFormForwardAgentHint": "Let hosts you connect to use this key to authenticate onward. Hardware keys prompt for a touch on each use.",
   "hostFormConnectionTimeout": "Connection timeout",
+  "hostFormSftpOnly": "SFTP only",
+  "hostFormSftpOnlyHint": "Open the file browser instead of a terminal when connecting.",
   "hostFormConnectWithMosh": "Connect with Mosh",
   "hostFormConnectWithMoshHint": "Roaming UDP session over SSH. Requires mosh-server on the host and open UDP ports.",
   "hostFormMoshLocale": "Mosh locale",
