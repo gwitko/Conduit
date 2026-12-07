@@ -35,6 +35,7 @@ import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_dialog.dart';
+import 'package:conduit/features/terminal/presentation/terminal_home_widget.dart';
 import 'package:conduit/features/terminal/presentation/terminal_page.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit/features/terminal/presentation/trusted_keys_page.dart';
@@ -58,6 +59,7 @@ class HostsPage extends StatefulWidget {
     required this.backupService,
     required this.fileExport,
     required this.sshLinkController,
+    this.terminalHomeWidget,
     super.key,
   });
 
@@ -75,6 +77,7 @@ class HostsPage extends StatefulWidget {
   final AppBackupService backupService;
   final FileExport fileExport;
   final SshLinkController sshLinkController;
+  final TerminalHomeWidget? terminalHomeWidget;
 
   @override
   State<HostsPage> createState() => _HostsPageState();
@@ -86,6 +89,7 @@ class _HostsPageState extends State<HostsPage> {
   bool _terminalPageOpen = false;
   bool _showingHostKeyPrompt = false;
   bool _handlingSshLink = false;
+  bool _handlingWidgetOpen = false;
   String _query = '';
   String? _selectedTag;
 
@@ -93,6 +97,7 @@ class _HostsPageState extends State<HostsPage> {
   void initState() {
     super.initState();
     widget.sshLinkController.addListener(_handleSshLinks);
+    widget.terminalHomeWidget?.addListener(_handleWidgetOpens);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_loadHosts());
       unawaited(widget.localShellController.refresh());
@@ -104,6 +109,7 @@ class _HostsPageState extends State<HostsPage> {
   @override
   void dispose() {
     widget.sshLinkController.removeListener(_handleSshLinks);
+    widget.terminalHomeWidget?.removeListener(_handleWidgetOpens);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
     _searchController.dispose();
@@ -118,6 +124,42 @@ class _HostsPageState extends State<HostsPage> {
     if (!mounted) return;
     // A link may have arrived while Conduit was starting or locked.
     await _handleSshLinks();
+    await _handleWidgetOpens();
+  }
+
+  /// Opens the session behind a tap on the terminal widget or a "waiting"
+  /// notification, reconnecting to the saved host if the session is gone.
+  Future<void> _handleWidgetOpens() async {
+    final homeWidget = widget.terminalHomeWidget;
+    if (homeWidget == null || _handlingWidgetOpen || !mounted) return;
+    _handlingWidgetOpen = true;
+    try {
+      await _hostsLoaded.future;
+      while (mounted) {
+        final hostId = homeWidget.takePendingOpen();
+        if (hostId == null) break;
+        _openFromWidget(hostId);
+      }
+    } finally {
+      _handlingWidgetOpen = false;
+    }
+  }
+
+  void _openFromWidget(String hostId) {
+    final workspace = widget.workspaceController;
+    for (final session in workspace.sessions) {
+      if (session.host.id == hostId) {
+        workspace.activate(session);
+        unawaited(_openTerminalWorkspace());
+        return;
+      }
+    }
+    for (final host in widget.hostsController.hosts) {
+      if (host.id == hostId) {
+        unawaited(_connect(host));
+        return;
+      }
+    }
   }
 
   Future<void> _handleSshLinks() async {

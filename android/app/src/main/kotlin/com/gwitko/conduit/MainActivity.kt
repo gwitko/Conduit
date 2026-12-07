@@ -24,6 +24,9 @@ class MainActivity : FlutterFragmentActivity() {
     private var sshLinkChannel: MethodChannel? = null
     private var dartTakesSshLinks = false
     private val pendingSshLinks = mutableListOf<String>()
+    private var terminalWidgetChannel: MethodChannel? = null
+    private var dartTakesWidgetOpens = false
+    private val pendingWidgetOpens = mutableListOf<String>()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -92,13 +95,73 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         sshLinkChannel = sshChannel
+        val widgetChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            TERMINAL_WIDGET_CHANNEL,
+        )
+        widgetChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "update" -> {
+                    @Suppress("UNCHECKED_CAST")
+                    val snapshot = call.arguments as? Map<String, Any?> ?: emptyMap()
+                    TerminalWidgetBridge.update(applicationContext, snapshot)
+                    result.success(null)
+                }
+                "hasWidgets" -> result.success(
+                    TerminalWidgetBridge.hasWidgets(applicationContext),
+                )
+                "notifyWaiting" -> {
+                    TerminalWidgetBridge.notifyWaiting(
+                        applicationContext,
+                        call.argument<String>("hostId") ?: "",
+                        call.argument<String>("title") ?: "Session",
+                        call.argument<String>("line") ?: "",
+                    )
+                    result.success(null)
+                }
+                "cancelWaiting" -> {
+                    TerminalWidgetBridge.cancelWaiting(
+                        applicationContext,
+                        call.argument<String>("hostId") ?: "",
+                    )
+                    result.success(null)
+                }
+                "takePendingOpens" -> {
+                    dartTakesWidgetOpens = true
+                    result.success(pendingWidgetOpens.toList())
+                    pendingWidgetOpens.clear()
+                }
+                else -> result.notImplemented()
+            }
+        }
+        terminalWidgetChannel = widgetChannel
         captureSshLink(intent)
+        captureWidgetOpen(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         captureSshLink(intent)
+        captureWidgetOpen(intent)
+    }
+
+    /**
+     * Hands a tap on the terminal widget or a "waiting" notification to Dart,
+     * or queues it until Dart asks. An empty host id just opens the app.
+     */
+    private fun captureWidgetOpen(intent: Intent?) {
+        if (intent == null || intent.action != TerminalWidgetBridge.ACTION_OPEN_SESSION) return
+        val hostId = intent.getStringExtra(TerminalWidgetBridge.EXTRA_HOST_ID) ?: ""
+        intent.action = null
+        intent.removeExtra(TerminalWidgetBridge.EXTRA_HOST_ID)
+        if (hostId.isEmpty()) return
+        val channel = terminalWidgetChannel
+        if (channel != null && dartTakesWidgetOpens) {
+            channel.invokeMethod("open", hostId)
+        } else {
+            synchronized(pendingWidgetOpens) { pendingWidgetOpens.add(hostId) }
+        }
     }
 
     /**
@@ -169,6 +232,7 @@ class MainActivity : FlutterFragmentActivity() {
         const val FIDO_USB_CHANNEL = "conduit/fido_usb"
         const val LOCAL_SHELL_CHANNEL = "conduit/local_shell"
         const val SSH_LINK_CHANNEL = "conduit/ssh_link"
+        const val TERMINAL_WIDGET_CHANNEL = "conduit/terminal_widget"
         private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 2001
         private const val SHARED_STORAGE_PERMISSION_REQUEST_CODE = 2002
     }

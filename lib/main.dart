@@ -34,6 +34,7 @@ import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/terminal_background_keepalive.dart';
+import 'package:conduit/features/terminal/presentation/terminal_home_widget.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -103,6 +104,7 @@ void main() {
   );
   const fileExport = FilePickerFileExport();
   final sshLinkController = SshLinkController();
+  final terminalHomeWidget = TerminalHomeWidget(workspaceController);
 
   unawaited(themeController.load());
   unawaited(localeController.load());
@@ -123,6 +125,7 @@ void main() {
       backupService: backupService,
       fileExport: fileExport,
       sshLinkController: sshLinkController,
+      terminalHomeWidget: terminalHomeWidget,
     ),
   );
 }
@@ -143,6 +146,7 @@ class ConduitApp extends StatefulWidget {
     required this.backupService,
     required this.fileExport,
     required this.sshLinkController,
+    this.terminalHomeWidget,
     super.key,
   });
 
@@ -160,6 +164,7 @@ class ConduitApp extends StatefulWidget {
   final AppBackupService backupService;
   final FileExport fileExport;
   final SshLinkController sshLinkController;
+  final TerminalHomeWidget? terminalHomeWidget;
 
   @override
   State<ConduitApp> createState() => _ConduitAppState();
@@ -180,6 +185,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
     widget.themeController.addListener(_syncTerminalPreferences);
     _syncTerminalPreferences();
     unawaited(widget.sshLinkController.start());
+    unawaited(widget.terminalHomeWidget?.start());
   }
 
   void _syncTerminalPreferences() {
@@ -321,6 +327,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
                 backupService: widget.backupService,
                 fileExport: widget.fileExport,
                 sshLinkController: widget.sshLinkController,
+                terminalHomeWidget: widget.terminalHomeWidget,
               );
             },
           ),
