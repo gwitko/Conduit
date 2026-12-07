@@ -45,47 +45,11 @@ class _TagPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final accent = colorScheme.primary;
-    final background = selected
-        ? Color.alphaBlend(accent.withValues(alpha: 0.18), colorScheme.surface)
-        : colorScheme.surface;
-    final foreground = selected ? accent : colorScheme.onSurfaceVariant;
-    final border = selected
-        ? accent.withValues(alpha: 0.55)
-        : colorScheme.outlineVariant;
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(999),
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: border, width: selected ? 1.3 : 1),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.tag_rounded, size: 13, color: foreground),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.1,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return FilterChip(
+      label: Text(label),
+      avatar: selected ? null : const Icon(Icons.tag_rounded, size: 18),
+      selected: selected,
+      onSelected: (_) => onTap(),
     );
   }
 }

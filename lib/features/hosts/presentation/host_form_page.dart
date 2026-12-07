@@ -283,18 +283,15 @@ class _HostFormPageState extends State<HostFormPage> {
       child: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(18, 10, 18, 28),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
           children: [
             HostFormHeader(
               title: _isEditing
                   ? context.l10n.hostFormEditTitle
                   : context.l10n.hostFormNewTitle,
-              subtitle: _isEditing
-                  ? context.l10n.hostFormEditSubtitle
-                  : context.l10n.hostFormNewSubtitle,
               onBack: () => Navigator.of(context).pop(),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 12),
             HostConnectionSection(
               nameController: _nameController,
               hostController: _hostController,
@@ -303,7 +300,7 @@ class _HostFormPageState extends State<HostFormPage> {
               requiredValidator: _required,
               portValidator: _validatePort,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostAuthenticationSection(
               authMethod: _authMethod,
               passwordController: _passwordController,
@@ -337,7 +334,7 @@ class _HostFormPageState extends State<HostFormPage> {
               onExternalAuthOfferKeyChanged: (value) =>
                   setState(() => _externalAuthOfferKey = value),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostBastionSection(
               enabled: _bastionEnabled,
               hostController: _bastionHostController,
@@ -365,7 +362,7 @@ class _HostFormPageState extends State<HostFormPage> {
                 () => _showBastionPassphrase = !_showBastionPassphrase,
               ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 24),
             HostAdvancedSection(
               tags: _tags,
               tagController: _tagController,
@@ -412,7 +409,7 @@ class _HostFormPageState extends State<HostFormPage> {
               onConnectSnippetChanged: (snippetId) =>
                   setState(() => _connectSnippetId = snippetId),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -429,7 +426,8 @@ class _HostFormPageState extends State<HostFormPage> {
             Center(
               child: Text(
                 context.l10n.hostFormStoredLocally,
-                style: theme.textTheme.labelSmall?.copyWith(
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),

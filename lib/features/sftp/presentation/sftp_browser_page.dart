@@ -1,5 +1,6 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
@@ -184,13 +185,14 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 120),
           itemCount: entries.length,
-          separatorBuilder: (_, _) => const SizedBox(height: 6),
+          separatorBuilder: (_, _) => const SizedBox(height: 2),
           itemBuilder: (context, index) {
             final entry = entries[index];
             return EntryTile(
               entry: entry,
+              radius: expressiveGroupRadius(index, entries.length),
               onTap: () => _onEntryTap(entry),
               onAction: (action) => _onEntryAction(action, entry),
             );
@@ -344,6 +346,7 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
             ),
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(context.l10n.actionDelete),

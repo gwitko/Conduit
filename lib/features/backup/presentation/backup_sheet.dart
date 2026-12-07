@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -35,18 +36,20 @@ class _BackupSheetState extends State<_BackupSheet> {
     final colorScheme = theme.colorScheme;
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Text(
-                  context.l10n.backupTitle,
-                  style: theme.textTheme.titleLarge,
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    context.l10n.backupTitle,
+                    style: theme.textTheme.headlineSmall,
+                  ),
                 ),
-                const Spacer(),
                 IconButton(
                   tooltip: context.l10n.actionClose,
                   onPressed: _busy ? null : () => Navigator.of(context).pop(),
@@ -54,36 +57,48 @@ class _BackupSheetState extends State<_BackupSheet> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              context.l10n.backupBody,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
+            const SizedBox(height: 4),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                context.l10n.backupBody,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             _BackupActionTile(
               icon: Icons.ios_share_rounded,
+              shape: ExpressiveShapeKind.cookie6,
+              tone: ExpressiveTone.primary,
+              radius: expressiveGroupRadius(0, 3),
               title: context.l10n.backupExportPlain,
               subtitle: context.l10n.backupExportPlainHint,
               onTap: _busy ? null : () => _export(includeSecrets: false),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 2),
             _BackupActionTile(
               icon: Icons.enhanced_encryption_rounded,
+              shape: ExpressiveShapeKind.clover4,
+              tone: ExpressiveTone.tertiary,
+              radius: expressiveGroupRadius(1, 3),
               title: context.l10n.backupExportEncrypted,
               subtitle: context.l10n.backupExportEncryptedHint,
               onTap: _busy ? null : () => _export(includeSecrets: true),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 2),
             _BackupActionTile(
               icon: Icons.restore_rounded,
+              shape: ExpressiveShapeKind.cookie9,
+              tone: ExpressiveTone.secondary,
+              radius: expressiveGroupRadius(2, 3),
               title: context.l10n.backupImport,
               subtitle: context.l10n.backupImportHint,
               onTap: _busy ? null : _import,
             ),
             if (_busy) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               const LinearProgressIndicator(),
             ],
           ],
@@ -206,39 +221,41 @@ class _BackupSheetState extends State<_BackupSheet> {
 class _BackupActionTile extends StatelessWidget {
   const _BackupActionTile({
     required this.icon,
+    required this.shape,
+    required this.tone,
+    required this.radius,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
   final IconData icon;
+  final ExpressiveShapeKind shape;
+  final ExpressiveTone tone;
+  final BorderRadius radius;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
     return Material(
-      color: colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(14),
-      ),
+      color: colorScheme.surfaceContainer,
+      borderRadius: radius,
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        enabled: onTap != null,
-        leading: Icon(icon),
-        title: Text(title),
-        subtitle: Text(
-          subtitle,
-          style: theme.textTheme.bodySmall?.copyWith(
+      child: Opacity(
+        opacity: onTap == null ? 0.6 : 1,
+        child: ExpressiveTile(
+          leading: ShapeAvatar(icon: icon, shape: shape, tone: tone, size: 44),
+          title: Text(title),
+          subtitle: Text(subtitle),
+          trailing: Icon(
+            Icons.chevron_right_rounded,
             color: colorScheme.onSurfaceVariant,
           ),
+          onTap: onTap,
         ),
-        trailing: const Icon(Icons.chevron_right_rounded),
-        onTap: onTap,
       ),
     );
   }
@@ -316,7 +333,9 @@ class _BackupPasswordDialogState extends State<_BackupPasswordDialog> {
             const SizedBox(height: 10),
             Text(
               context.l10n.backupPasswordHint,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ],

@@ -23,7 +23,27 @@ class HostSearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: context.l10n.hostsSearchHint,
-        prefixIcon: const Icon(Icons.search_rounded, size: 20),
+        // M3 search bar: a full pill on the highest container.
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(999)),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(999)),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          borderSide: BorderSide(
+            color: Theme.of(context).colorScheme.primary,
+            width: 2,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        prefixIcon: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12, end: 4),
+          child: Icon(Icons.search_rounded, size: 24),
+        ),
         suffixIcon: hasContent
             ? IconButton(
                 tooltip: context.l10n.actionClear,

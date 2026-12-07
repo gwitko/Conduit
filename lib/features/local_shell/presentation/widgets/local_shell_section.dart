@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_instance.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_state.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
@@ -29,7 +30,7 @@ class LocalShellSection extends StatelessWidget {
         if (controller.isUnsupported) return const SizedBox.shrink();
         final instances = controller.instances;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(18, 0, 18, 24),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -54,7 +55,7 @@ class LocalShellSection extends StatelessWidget {
                     onOpen: () => onOpenInstance(instance),
                     onManage: () => onManageInstance(instance),
                   ),
-                  if (instance != instances.last) const SizedBox(height: 8),
+                  if (instance != instances.last) const SizedBox(height: 3),
                 ],
             ],
           ),
@@ -81,32 +82,22 @@ class _SectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                context.l10n.labelDevice,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 3),
+              Text(context.l10n.labelDevice, style: theme.textTheme.titleLarge),
+              const SizedBox(height: 2),
               Text(
                 context.l10n.localShellHint,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
-                  height: 1.25,
                 ),
               ),
             ],
           ),
         ),
         if (showAdd)
-          IconButton(
+          IconButton.filledTonal(
             tooltip: context.l10n.localShellNew,
-            visualDensity: VisualDensity.compact,
             onPressed: onAdd,
-            icon: Icon(
-              Icons.add_circle_outline_rounded,
-              color: colorScheme.primary,
-            ),
+            icon: const Icon(Icons.add_rounded),
           ),
       ],
     );
@@ -124,7 +115,7 @@ class _CheckingCard extends StatelessWidget {
       child: Row(
         children: [
           const _Avatar(ready: false),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Text(
               context.l10n.localShellChecking,
@@ -155,52 +146,41 @@ class _SetupPromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
-        child: _CardShell(
-          highlighted: false,
-          child: Row(
-            children: [
-              const _Avatar(ready: false),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.l10n.localShellSetUp,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      context.l10n.localShellSetupCaption,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
+    return _CardShell(
+      onTap: onTap,
+      highlighted: false,
+      child: Row(
+        children: [
+          const _Avatar(ready: false),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.localShellSetUp,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  context.l10n.localShellSetupCaption,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right_rounded,
+            color: colorScheme.onSurfaceVariant,
+          ),
+        ],
       ),
     );
   }
@@ -228,57 +208,46 @@ class _InstanceCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final ready = state.isReady;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () {
-          if (ready) {
-            onOpen();
-          } else if (!state.isBusy) {
-            onManage();
-          }
-        },
-        child: _CardShell(
-          highlighted: ready && active,
-          child: Row(
-            children: [
-              _Avatar(ready: ready),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      instance.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _statusLine(context.l10n),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: state.stage == LocalShellStage.failed
-                            ? colorScheme.error
-                            : colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                        height: 1.25,
-                      ),
-                    ),
-                  ],
+    return _CardShell(
+      onTap: () {
+        if (ready) {
+          onOpen();
+        } else if (!state.isBusy) {
+          onManage();
+        }
+      },
+      highlighted: ready && active,
+      child: Row(
+        children: [
+          _Avatar(ready: ready),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  instance.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleMedium,
                 ),
-              ),
-              const SizedBox(width: 8),
-              _trailing(context),
-            ],
+                const SizedBox(height: 2),
+                Text(
+                  _statusLine(context.l10n),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: state.stage == LocalShellStage.failed
+                        ? colorScheme.error
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+          const SizedBox(width: 8),
+          _trailing(context),
+        ],
       ),
     );
   }
@@ -332,26 +301,30 @@ class _InstanceCard extends StatelessWidget {
 }
 
 class _CardShell extends StatelessWidget {
-  const _CardShell({required this.highlighted, required this.child});
+  const _CardShell({
+    required this.highlighted,
+    required this.child,
+    this.onTap,
+  });
 
   final bool highlighted;
   final Widget child;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: highlighted
-              ? colorScheme.primary.withValues(alpha: 0.55)
-              : colorScheme.outlineVariant,
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: highlighted ? scheme.primaryContainer : scheme.surfaceContainer,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+          child: child,
         ),
       ),
-      padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-      child: child,
     );
   }
 }
@@ -363,35 +336,10 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final accent = colorScheme.primary;
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: ready
-              ? [accent, colorScheme.secondary]
-              : [
-                  colorScheme.surfaceContainerHigh,
-                  colorScheme.surfaceContainerHigh,
-                ],
-        ),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: ready
-              ? accent.withValues(alpha: 0.4)
-              : colorScheme.outlineVariant,
-        ),
-      ),
-      child: Icon(
-        Icons.terminal_rounded,
-        size: 18,
-        color: ready ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
-      ),
+    return ShapeAvatar(
+      icon: Icons.terminal_rounded,
+      shape: ExpressiveShapeKind.clover4,
+      tone: ready ? ExpressiveTone.tertiary : ExpressiveTone.neutral,
     );
   }
 }

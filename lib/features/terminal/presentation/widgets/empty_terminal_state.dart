@@ -1,5 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:flutter/material.dart';
 
 class EmptyTerminalState extends StatelessWidget {
@@ -16,20 +16,26 @@ class EmptyTerminalState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ConduitGlyph(size: 48),
-            const SizedBox(height: 16),
+            const ShapeAvatar(
+              icon: Icons.terminal_rounded,
+              shape: ExpressiveShapeKind.cookie6,
+              size: 96,
+            ),
+            const SizedBox(height: 24),
             Text(
               context.l10n.terminalNoSessions,
-              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+              style: theme.textTheme.headlineSmall,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               context.l10n.hostsPickMachine,
-              style: theme.textTheme.bodyMedium?.copyWith(
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 28),
             FilledButton.icon(
               onPressed: onBack,
               icon: const Icon(Icons.arrow_back_rounded),

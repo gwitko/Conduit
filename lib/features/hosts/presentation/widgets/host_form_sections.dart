@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/presentation/widgets/auth_method_picker.dart';
@@ -37,57 +38,59 @@ class HostConnectionSection extends StatelessWidget {
       title: context.l10n.hostFormSectionConnection,
       caption: context.l10n.hostFormConnectionHint,
       children: [
-        TextFormField(
-          controller: nameController,
-          decoration: InputDecoration(
-            labelText: context.l10n.hostFormDisplayName,
-            hintText: 'production-edge-01',
-            prefixIcon: const Icon(Icons.label_important_outline_rounded),
-          ),
-          textInputAction: TextInputAction.next,
-          validator: requiredValidator,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        HostFormFields(
           children: [
-            Expanded(
-              flex: 3,
-              child: TextFormField(
-                controller: hostController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.hostFormHost,
-                  hintText: 'edge.example.com',
-                  prefixIcon: const Icon(Icons.public_rounded),
-                ),
-                keyboardType: TextInputType.url,
-                textInputAction: TextInputAction.next,
-                validator: requiredValidator,
+            TextFormField(
+              controller: nameController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormDisplayName,
+                hintText: 'production-edge-01',
+                prefixIcon: const Icon(Icons.label_important_outline_rounded),
               ),
+              textInputAction: TextInputAction.next,
+              validator: requiredValidator,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextFormField(
-                controller: portController,
-                decoration: InputDecoration(
-                  labelText: context.l10n.hostFormPort,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: TextFormField(
+                    controller: hostController,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.hostFormHost,
+                      hintText: 'edge.example.com',
+                      prefixIcon: const Icon(Icons.public_rounded),
+                    ),
+                    keyboardType: TextInputType.url,
+                    textInputAction: TextInputAction.next,
+                    validator: requiredValidator,
+                  ),
                 ),
-                keyboardType: TextInputType.number,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                textInputAction: TextInputAction.next,
-                validator: portValidator,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextFormField(
+                    controller: portController,
+                    decoration: InputDecoration(
+                      labelText: context.l10n.hostFormPort,
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    textInputAction: TextInputAction.next,
+                    validator: portValidator,
+                  ),
+                ),
+              ],
+            ),
+            TextFormField(
+              controller: usernameController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormUsername,
+                prefixIcon: const Icon(Icons.person_outline_rounded),
               ),
+              textInputAction: TextInputAction.next,
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: usernameController,
-          decoration: InputDecoration(
-            labelText: context.l10n.hostFormUsername,
-            prefixIcon: const Icon(Icons.person_outline_rounded),
-          ),
-          textInputAction: TextInputAction.next,
         ),
       ],
     );
@@ -161,151 +164,155 @@ class HostAuthenticationSection extends StatelessWidget {
       title: context.l10n.hostFormSectionAuthentication,
       caption: context.l10n.hostFormAuthenticationHint,
       children: [
-        AuthMethodPicker(value: authMethod, onChanged: onAuthMethodChanged),
-        const SizedBox(height: 14),
+        Padding(
+          padding: const EdgeInsets.all(6),
+          child: AuthMethodPicker(
+            value: authMethod,
+            onChanged: onAuthMethodChanged,
+          ),
+        ),
         if (authMethod == SshAuthMethod.external) ...[
-          AuthExplainer(method: authMethod),
-          const SizedBox(height: 10),
-          Material(
-            color: Colors.transparent,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.hostFormOfferTempKey),
-              subtitle: Text(context.l10n.hostFormOfferTempKeyHint),
-              value: externalAuthOfferKey,
-              onChanged: onExternalAuthOfferKeyChanged,
-            ),
+          HostFormFields(children: [AuthExplainer(method: authMethod)]),
+          SwitchListTile(
+            title: Text(context.l10n.hostFormOfferTempKey),
+            subtitle: Text(context.l10n.hostFormOfferTempKeyHint),
+            value: externalAuthOfferKey,
+            onChanged: onExternalAuthOfferKeyChanged,
           ),
         ],
         if (authMethod == SshAuthMethod.password)
-          TextFormField(
-            controller: passwordController,
-            decoration: InputDecoration(
-              labelText: context.l10n.labelPassword,
-              helperText: context.l10n.authPasswordDetail,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.key_outlined),
-              suffixIcon: IconButton(
-                tooltip: showPassword
-                    ? context.l10n.actionHide
-                    : context.l10n.actionShow,
-                icon: Icon(
-                  showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+          HostFormFields(
+            children: [
+              TextFormField(
+                controller: passwordController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.labelPassword,
+                  helperText: context.l10n.authPasswordDetail,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.key_outlined),
+                  suffixIcon: IconButton(
+                    tooltip: showPassword
+                        ? context.l10n.actionHide
+                        : context.l10n.actionShow,
+                    icon: Icon(
+                      showPassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: onTogglePasswordVisibility,
+                  ),
                 ),
-                onPressed: onTogglePasswordVisibility,
+                obscureText: !showPassword,
+                validator: authMethod == SshAuthMethod.password
+                    ? requiredValidator
+                    : null,
               ),
-            ),
-            obscureText: !showPassword,
-            validator: authMethod == SshAuthMethod.password
-                ? requiredValidator
-                : null,
+            ],
           ),
-        if (authMethod == SshAuthMethod.hardwareKey) ...[
-          AuthExplainer(method: authMethod),
-          const SizedBox(height: 16),
-          HardwareKeyList(
-            entries: hardwareKeys,
-            inspections: hardwareKeyInspections,
-            errorText: hardwareKeysError,
-            onAdd: onAddHardwareKey,
-            onRename: onRenameHardwareKey,
-            onRemove: onRemoveHardwareKey,
-            onViewPublicKey: onViewHardwareKeyPublicKey,
-          ),
-        ],
-        if (authMethod == SshAuthMethod.privateKey) ...[
-          AuthExplainer(method: authMethod),
-          const SizedBox(height: 16),
-          KeySourceActions(
-            onImportFile: onImportKeyFile,
-            onPaste: onPasteKey,
-            onGenerate: onGenerateKey,
-          ),
-          const SizedBox(height: 14),
-          TextFormField(
-            controller: privateKeyController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormPrivateKey,
-              helperText: context.l10n.hostFormPrivateKeyEmpty,
-              helperMaxLines: 2,
-              alignLabelWithHint: true,
-              prefixIcon: const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Icon(Icons.vpn_key_outlined),
+        if (authMethod == SshAuthMethod.hardwareKey)
+          HostFormFields(
+            spacing: 16,
+            children: [
+              AuthExplainer(method: authMethod),
+              HardwareKeyList(
+                entries: hardwareKeys,
+                inspections: hardwareKeyInspections,
+                errorText: hardwareKeysError,
+                onAdd: onAddHardwareKey,
+                onRename: onRenameHardwareKey,
+                onRemove: onRemoveHardwareKey,
+                onViewPublicKey: onViewHardwareKeyPublicKey,
               ),
-            ),
-            minLines: 5,
-            maxLines: 9,
-            style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
-            validator: keyMaterialValidator,
+            ],
           ),
-          if (keyInspection != null) ...[
-            const SizedBox(height: 12),
-            SshKeySummary(
-              inspection: keyInspection!,
-              onViewPublicKey: onViewPublicKey,
-            ),
-          ],
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: passphraseController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormKeyPassphraseLabel,
-              helperText: context.l10n.appearanceKeyPassphraseHint,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.shield_outlined),
-              suffixIcon: IconButton(
-                tooltip: showPassphrase
-                    ? context.l10n.actionHide
-                    : context.l10n.actionShow,
-                icon: Icon(
-                  showPassphrase
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+        if (authMethod == SshAuthMethod.privateKey)
+          HostFormFields(
+            spacing: 14,
+            children: [
+              AuthExplainer(method: authMethod),
+              KeySourceActions(
+                onImportFile: onImportKeyFile,
+                onPaste: onPasteKey,
+                onGenerate: onGenerateKey,
+              ),
+              TextFormField(
+                controller: privateKeyController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormPrivateKey,
+                  helperText: context.l10n.hostFormPrivateKeyEmpty,
+                  helperMaxLines: 2,
+                  alignLabelWithHint: true,
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(top: 12),
+                    child: Icon(Icons.vpn_key_outlined),
+                  ),
                 ),
-                onPressed: onTogglePassphraseVisibility,
+                minLines: 5,
+                maxLines: 9,
+                style: const TextStyle(fontFamily: 'monospace', fontSize: 12.5),
+                validator: keyMaterialValidator,
               ),
-            ),
-            obscureText: !showPassphrase,
+              if (keyInspection != null)
+                SshKeySummary(
+                  inspection: keyInspection!,
+                  onViewPublicKey: onViewPublicKey,
+                ),
+              TextFormField(
+                controller: passphraseController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormKeyPassphraseLabel,
+                  helperText: context.l10n.appearanceKeyPassphraseHint,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.shield_outlined),
+                  suffixIcon: IconButton(
+                    tooltip: showPassphrase
+                        ? context.l10n.actionHide
+                        : context.l10n.actionShow,
+                    icon: Icon(
+                      showPassphrase
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: onTogglePassphraseVisibility,
+                  ),
+                ),
+                obscureText: !showPassphrase,
+              ),
+            ],
           ),
-        ],
         if (authMethod == SshAuthMethod.privateKey ||
             authMethod == SshAuthMethod.hardwareKey) ...[
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: passwordController,
-            decoration: InputDecoration(
-              labelText: 'Password after key (optional)',
-              helperText:
-                  'Only sent if the server also requires a password after '
-                  'the key, e.g. AuthenticationMethods publickey,password. '
-                  'Leave empty to be asked when connecting.',
-              helperMaxLines: 3,
-              prefixIcon: const Icon(Icons.password_rounded),
-              suffixIcon: IconButton(
-                tooltip: showPassword ? 'Hide' : 'Show',
-                icon: Icon(
-                  showPassword
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
+          HostFormFields(
+            children: [
+              TextFormField(
+                controller: passwordController,
+                decoration: InputDecoration(
+                  labelText: 'Password after key (optional)',
+                  helperText:
+                      'Only sent if the server also requires a password after '
+                      'the key, e.g. AuthenticationMethods publickey,password. '
+                      'Leave empty to be asked when connecting.',
+                  helperMaxLines: 3,
+                  prefixIcon: const Icon(Icons.password_rounded),
+                  suffixIcon: IconButton(
+                    tooltip: showPassword ? 'Hide' : 'Show',
+                    icon: Icon(
+                      showPassword
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                    ),
+                    onPressed: onTogglePasswordVisibility,
+                  ),
                 ),
-                onPressed: onTogglePasswordVisibility,
+                obscureText: !showPassword,
               ),
-            ),
-            obscureText: !showPassword,
+            ],
           ),
-          const SizedBox(height: 10),
-          Material(
-            color: Colors.transparent,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.hostFormForwardAgent),
-              subtitle: Text(context.l10n.hostFormForwardAgentHint),
-              value: forwardAgent,
-              onChanged: onForwardAgentChanged,
-            ),
+          SwitchListTile(
+            title: Text(context.l10n.hostFormForwardAgent),
+            subtitle: Text(context.l10n.hostFormForwardAgentHint),
+            value: forwardAgent,
+            onChanged: onForwardAgentChanged,
           ),
         ],
       ],
@@ -380,183 +387,185 @@ class HostAdvancedSection extends StatelessWidget {
       title: context.l10n.hostFormSectionAdvanced,
       caption: context.l10n.hostFormAdvancedHint,
       children: [
-        TagEditor(
-          tags: tags,
-          controller: tagController,
-          focusNode: tagFocusNode,
-          onAdd: onAddTag,
-          onRemove: onRemoveTag,
+        HostFormFields(
+          children: [
+            TagEditor(
+              tags: tags,
+              controller: tagController,
+              focusNode: tagFocusNode,
+              onAdd: onAddTag,
+              onRemove: onRemoveTag,
+            ),
+            TextFormField(
+              controller: timeoutController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormConnectionTimeout,
+                suffixText: 'sec',
+                prefixIcon: const Icon(Icons.timer_outlined),
+              ),
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              validator: timeoutValidator,
+            ),
+          ],
         ),
-        const SizedBox(height: 12),
-        TextFormField(
-          controller: timeoutController,
-          decoration: InputDecoration(
-            labelText: context.l10n.hostFormConnectionTimeout,
-            suffixText: 'sec',
-            prefixIcon: const Icon(Icons.timer_outlined),
-          ),
-          keyboardType: TextInputType.number,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          validator: timeoutValidator,
-        ),
-        const SizedBox(height: 4),
-        Material(
-          color: Colors.transparent,
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.hostFormConnectWithMosh),
-            subtitle: Text(context.l10n.hostFormConnectWithMoshHint),
-            value: useMosh,
-            onChanged: onUseMoshChanged,
-          ),
+        SwitchListTile(
+          title: Text(context.l10n.hostFormConnectWithMosh),
+          subtitle: Text(context.l10n.hostFormConnectWithMoshHint),
+          value: useMosh,
+          onChanged: onUseMoshChanged,
         ),
         if (useMosh) ...[
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: moshLocaleController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormMoshLocale,
-              helperText: context.l10n.hostFormMoshLocaleHint,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.language_outlined),
-            ),
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: moshPortsController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormMoshPorts,
-              helperText: context.l10n.hostFormMoshPortsHint,
-              helperMaxLines: 2,
-              errorMaxLines: 2,
-              prefixIcon: const Icon(Icons.settings_ethernet_rounded),
-            ),
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'[0-9:]')),
+          HostFormFields(
+            spacing: 16,
+            children: [
+              TextFormField(
+                controller: moshLocaleController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormMoshLocale,
+                  helperText: context.l10n.hostFormMoshLocaleHint,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.language_outlined),
+                ),
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.next,
+              ),
+              TextFormField(
+                controller: moshPortsController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormMoshPorts,
+                  helperText: context.l10n.hostFormMoshPortsHint,
+                  helperMaxLines: 2,
+                  errorMaxLines: 2,
+                  prefixIcon: const Icon(Icons.settings_ethernet_rounded),
+                ),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9:]')),
+                ],
+                validator: moshPortsValidator,
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.next,
+              ),
             ],
-            validator: moshPortsValidator,
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
           ),
-          const SizedBox(height: 16),
-          Material(
-            color: Colors.transparent,
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(context.l10n.hostFormPredictiveEcho),
-              subtitle: Text(context.l10n.hostFormPredictiveEchoHint),
-              value: predictiveEchoEnabled,
-              onChanged: onPredictiveEchoChanged,
-            ),
+          SwitchListTile(
+            title: Text(context.l10n.hostFormPredictiveEcho),
+            subtitle: Text(context.l10n.hostFormPredictiveEchoHint),
+            value: predictiveEchoEnabled,
+            onChanged: onPredictiveEchoChanged,
           ),
         ],
-        const SizedBox(height: 16),
-        Material(
-          color: Colors.transparent,
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(context.l10n.hostFormStartTmux),
-            subtitle: Text(context.l10n.appearanceTmuxSessionHint),
-            value: startTmuxOnConnect,
-            onChanged: onStartTmuxOnConnectChanged,
-          ),
+        SwitchListTile(
+          title: Text(context.l10n.hostFormStartTmux),
+          subtitle: Text(context.l10n.appearanceTmuxSessionHint),
+          value: startTmuxOnConnect,
+          onChanged: onStartTmuxOnConnectChanged,
         ),
-        if (startTmuxOnConnect) ...[
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: tmuxSessionNameController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormTmuxSession,
-              hintText: defaultTmuxSessionName,
-              helperText: context.l10n.appearanceTmuxAutostart,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.view_stream_outlined),
+        if (startTmuxOnConnect)
+          HostFormFields(
+            spacing: 16,
+            children: [
+              TextFormField(
+                controller: tmuxSessionNameController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormTmuxSession,
+                  hintText: defaultTmuxSessionName,
+                  helperText: context.l10n.appearanceTmuxAutostart,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.view_stream_outlined),
+                ),
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.next,
+              ),
+              TextFormField(
+                controller: tmuxStartDirectoryController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormTmuxDirectory,
+                  hintText: '~/projects',
+                  helperText: context.l10n.hostFormTmuxDirectoryHint,
+                  helperMaxLines: 2,
+                  prefixIcon: const Icon(Icons.folder_outlined),
+                ),
+                autocorrect: false,
+                enableSuggestions: false,
+                textInputAction: TextInputAction.next,
+              ),
+            ],
+          ),
+        HostFormFields(
+          children: [
+            DropdownButtonFormField<TmuxPrefixKey>(
+              initialValue: tmuxPrefixKey,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormTmuxPrefix,
+                helperText: context.l10n.appearanceTmuxPrefixHint,
+                helperMaxLines: 2,
+                prefixIcon: const Icon(Icons.keyboard_command_key_rounded),
+              ),
+              items: [
+                for (final key in TmuxPrefixKey.values)
+                  DropdownMenuItem(value: key, child: Text(key.label)),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  onTmuxPrefixKeyChanged(value);
+                }
+              },
             ),
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: tmuxStartDirectoryController,
-            decoration: InputDecoration(
-              labelText: context.l10n.hostFormTmuxDirectory,
-              hintText: '~/projects',
-              helperText: context.l10n.hostFormTmuxDirectoryHint,
-              helperMaxLines: 2,
-              prefixIcon: const Icon(Icons.folder_outlined),
+          ],
+        ),
+        HostFormFields(
+          spacing: 16,
+          children: [
+            TextFormField(
+              controller: uploadDirectoryController,
+              decoration: const InputDecoration(
+                labelText: 'Upload directory',
+                hintText: '~/.conduit/uploads',
+                helperText:
+                    'Where the key-row Upload key stores phone files. Empty uses '
+                    '~/.conduit/uploads with one folder per day.',
+                helperMaxLines: 3,
+                prefixIcon: Icon(Icons.drive_folder_upload_outlined),
+              ),
+              autocorrect: false,
+              enableSuggestions: false,
+              textInputAction: TextInputAction.next,
             ),
-            autocorrect: false,
-            enableSuggestions: false,
-            textInputAction: TextInputAction.next,
-          ),
-        ],
-        const SizedBox(height: 12),
-        DropdownButtonFormField<TmuxPrefixKey>(
-          initialValue: tmuxPrefixKey,
-          decoration: InputDecoration(
-            labelText: context.l10n.hostFormTmuxPrefix,
-            helperText: context.l10n.appearanceTmuxPrefixHint,
-            helperMaxLines: 2,
-            prefixIcon: const Icon(Icons.keyboard_command_key_rounded),
-          ),
-          items: [
-            for (final key in TmuxPrefixKey.values)
-              DropdownMenuItem(value: key, child: Text(key.label)),
+            DropdownButtonFormField<int?>(
+              initialValue: uploadCleanupDays,
+              decoration: const InputDecoration(
+                labelText: 'Delete my uploads after',
+                helperText:
+                    'Only files Conduit itself uploaded are ever deleted, on the '
+                    'next upload to this machine.',
+                helperMaxLines: 3,
+                prefixIcon: Icon(Icons.auto_delete_outlined),
+              ),
+              items: const [
+                DropdownMenuItem<int?>(child: Text('Never')),
+                DropdownMenuItem<int?>(value: 7, child: Text('7 days')),
+                DropdownMenuItem<int?>(value: 30, child: Text('30 days')),
+                DropdownMenuItem<int?>(value: 90, child: Text('90 days')),
+              ],
+              onChanged: onUploadCleanupDaysChanged,
+            ),
           ],
-          onChanged: (value) {
-            if (value != null) {
-              onTmuxPrefixKeyChanged(value);
-            }
-          },
         ),
-        const SizedBox(height: 16),
-        TextFormField(
-          controller: uploadDirectoryController,
-          decoration: const InputDecoration(
-            labelText: 'Upload directory',
-            hintText: '~/.conduit/uploads',
-            helperText:
-                'Where the key-row Upload key stores phone files. Empty uses '
-                '~/.conduit/uploads with one folder per day.',
-            helperMaxLines: 3,
-            prefixIcon: Icon(Icons.drive_folder_upload_outlined),
-          ),
-          autocorrect: false,
-          enableSuggestions: false,
-          textInputAction: TextInputAction.next,
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<int?>(
-          initialValue: uploadCleanupDays,
-          decoration: const InputDecoration(
-            labelText: 'Delete my uploads after',
-            helperText:
-                'Only files Conduit itself uploaded are ever deleted, on the '
-                'next upload to this machine.',
-            helperMaxLines: 3,
-            prefixIcon: Icon(Icons.auto_delete_outlined),
-          ),
-          items: const [
-            DropdownMenuItem<int?>(child: Text('Never')),
-            DropdownMenuItem<int?>(value: 7, child: Text('7 days')),
-            DropdownMenuItem<int?>(value: 30, child: Text('30 days')),
-            DropdownMenuItem<int?>(value: 90, child: Text('90 days')),
+        HostFormFields(
+          children: [
+            SnippetListEditor(
+              title: context.l10n.hostFormHostSnippets,
+              caption: context.l10n.hostFormHostSnippetsHint,
+              snippets: snippets,
+              onChanged: onSnippetsChanged,
+              connectSnippetId: connectSnippetId,
+              onConnectSnippetChanged: onConnectSnippetChanged,
+            ),
           ],
-          onChanged: onUploadCleanupDaysChanged,
-        ),
-        const SizedBox(height: 18),
-        SnippetListEditor(
-          title: context.l10n.hostFormHostSnippets,
-          caption: context.l10n.hostFormHostSnippetsHint,
-          snippets: snippets,
-          onChanged: onSnippetsChanged,
-          connectSnippetId: connectSnippetId,
-          onConnectSnippetChanged: onConnectSnippetChanged,
         ),
       ],
     );
@@ -638,200 +647,192 @@ class HostBastionSection extends StatelessWidget {
       title: 'SSH bastion',
       caption: 'Optional jump host for this machine, like ssh -J.',
       children: [
-        Material(
-          color: Colors.transparent,
-          child: SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Connect through a bastion'),
-            subtitle: const Text(
-              'Reach machines that are only available behind a jump host.',
-            ),
-            value: enabled,
-            onChanged: onEnabledChanged,
+        SwitchListTile(
+          title: const Text('Connect through a bastion'),
+          subtitle: const Text(
+            'Reach machines that are only available behind a jump host.',
           ),
+          value: enabled,
+          onChanged: onEnabledChanged,
         ),
-        if (enabled) ...[
-          const SizedBox(height: 16),
-          DropdownButtonFormField<String>(
-            initialValue: bastionHostId,
-            decoration: const InputDecoration(
-              labelText: 'Bastion source',
-              helperText:
-                  'Reuse a saved machine, or enter a one-off bastion below.',
-              helperMaxLines: 2,
-              prefixIcon: Icon(Icons.alt_route_rounded),
-            ),
-            items: [
-              const DropdownMenuItem(
-                value: '',
-                child: Text('Manual configuration'),
-              ),
-              for (final host in candidates)
-                DropdownMenuItem(
-                  value: host.id,
-                  child: Text(
-                    host.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+        if (enabled)
+          HostFormFields(
+            children: [
+              DropdownButtonFormField<String>(
+                initialValue: bastionHostId,
+                decoration: const InputDecoration(
+                  labelText: 'Bastion source',
+                  helperText:
+                      'Reuse a saved machine, or enter a one-off bastion below.',
+                  helperMaxLines: 2,
+                  prefixIcon: Icon(Icons.alt_route_rounded),
+                ),
+                items: [
+                  const DropdownMenuItem(
+                    value: '',
+                    child: Text('Manual configuration'),
                   ),
-                ),
-              if (bastionHostId.isNotEmpty && _selectedBastion == null)
-                DropdownMenuItem(
-                  value: bastionHostId,
-                  child: const Text('Missing machine'),
-                ),
-            ],
-            onChanged: (value) {
-              if (value != null) {
-                onBastionHostChanged(value);
-              }
-            },
-          ),
-          const SizedBox(height: 12),
-          if (bastionHostId.isNotEmpty)
-            _BastionSourceSummary(
-              host: _selectedBastion,
-              authMethodLabel: _authMethodLabel,
-            )
-          else ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: TextFormField(
-                    controller: hostController,
-                    decoration: const InputDecoration(
-                      labelText: 'Bastion host or IP',
-                      hintText: 'jump.example.com',
-                      prefixIcon: Icon(Icons.public_rounded),
+                  for (final host in candidates)
+                    DropdownMenuItem(
+                      value: host.id,
+                      child: Text(
+                        host.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                    keyboardType: TextInputType.url,
-                    textInputAction: TextInputAction.next,
+                  if (bastionHostId.isNotEmpty && _selectedBastion == null)
+                    DropdownMenuItem(
+                      value: bastionHostId,
+                      child: const Text('Missing machine'),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    onBastionHostChanged(value);
+                  }
+                },
+              ),
+              if (bastionHostId.isNotEmpty)
+                _BastionSourceSummary(
+                  host: _selectedBastion,
+                  authMethodLabel: _authMethodLabel,
+                )
+              else ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 3,
+                      child: TextFormField(
+                        controller: hostController,
+                        decoration: const InputDecoration(
+                          labelText: 'Bastion host or IP',
+                          hintText: 'jump.example.com',
+                          prefixIcon: Icon(Icons.public_rounded),
+                        ),
+                        keyboardType: TextInputType.url,
+                        textInputAction: TextInputAction.next,
+                        validator: requiredValidator,
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextFormField(
+                        controller: portController,
+                        decoration: const InputDecoration(labelText: 'Port'),
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        textInputAction: TextInputAction.next,
+                        validator: portValidator,
+                      ),
+                    ),
+                  ],
+                ),
+                TextFormField(
+                  controller: usernameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Bastion username',
+                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  ),
+                  textInputAction: TextInputAction.next,
+                ),
+                DropdownButtonFormField<SshAuthMethod>(
+                  initialValue: authMethod,
+                  decoration: const InputDecoration(
+                    labelText: 'Bastion authentication',
+                    prefixIcon: Icon(Icons.lock_outline_rounded),
+                  ),
+                  items: [
+                    for (final method in authMethods)
+                      DropdownMenuItem(
+                        value: method,
+                        child: Text(_authMethodLabel(method)),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      onAuthMethodChanged(value);
+                    }
+                  },
+                ),
+                if (authMethod == SshAuthMethod.password) ...[
+                  TextFormField(
+                    controller: passwordController,
+                    decoration: InputDecoration(
+                      labelText: 'Bastion password',
+                      prefixIcon: const Icon(Icons.key_outlined),
+                      suffixIcon: IconButton(
+                        tooltip: showPassword ? 'Hide' : 'Show',
+                        icon: Icon(
+                          showPassword
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: onTogglePasswordVisibility,
+                      ),
+                    ),
+                    obscureText: !showPassword,
                     validator: requiredValidator,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextFormField(
-                    controller: portController,
-                    decoration: const InputDecoration(labelText: 'Port'),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    textInputAction: TextInputAction.next,
-                    validator: portValidator,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: usernameController,
-              decoration: const InputDecoration(
-                labelText: 'Bastion username',
-                prefixIcon: Icon(Icons.person_outline_rounded),
-              ),
-              textInputAction: TextInputAction.next,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<SshAuthMethod>(
-              initialValue: authMethod,
-              decoration: const InputDecoration(
-                labelText: 'Bastion authentication',
-                prefixIcon: Icon(Icons.lock_outline_rounded),
-              ),
-              items: [
-                for (final method in authMethods)
-                  DropdownMenuItem(
-                    value: method,
-                    child: Text(_authMethodLabel(method)),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  onAuthMethodChanged(value);
-                }
-              },
-            ),
-            if (authMethod == SshAuthMethod.password) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: passwordController,
-                decoration: InputDecoration(
-                  labelText: 'Bastion password',
-                  prefixIcon: const Icon(Icons.key_outlined),
-                  suffixIcon: IconButton(
-                    tooltip: showPassword ? 'Hide' : 'Show',
-                    icon: Icon(
-                      showPassword
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                ],
+                if (authMethod == SshAuthMethod.privateKey) ...[
+                  TextFormField(
+                    controller: privateKeyController,
+                    decoration: const InputDecoration(
+                      labelText: 'Bastion private key',
+                      hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
+                      prefixIcon: Icon(Icons.vpn_key_outlined),
+                      alignLabelWithHint: true,
                     ),
-                    onPressed: onTogglePasswordVisibility,
+                    minLines: 3,
+                    maxLines: 6,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    validator: requiredValidator,
                   ),
-                ),
-                obscureText: !showPassword,
-                validator: requiredValidator,
-              ),
-            ],
-            if (authMethod == SshAuthMethod.privateKey) ...[
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: privateKeyController,
-                decoration: const InputDecoration(
-                  labelText: 'Bastion private key',
-                  hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
-                  prefixIcon: Icon(Icons.vpn_key_outlined),
-                  alignLabelWithHint: true,
-                ),
-                minLines: 3,
-                maxLines: 6,
-                autocorrect: false,
-                enableSuggestions: false,
-                validator: requiredValidator,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                controller: passphraseController,
-                decoration: InputDecoration(
-                  labelText: 'Bastion key passphrase',
-                  helperText: 'Optional. Leave empty for unencrypted keys.',
-                  prefixIcon: const Icon(Icons.password_rounded),
-                  suffixIcon: IconButton(
-                    tooltip: showPassphrase ? 'Hide' : 'Show',
-                    icon: Icon(
-                      showPassphrase
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
+                  TextFormField(
+                    controller: passphraseController,
+                    decoration: InputDecoration(
+                      labelText: 'Bastion key passphrase',
+                      helperText: 'Optional. Leave empty for unencrypted keys.',
+                      prefixIcon: const Icon(Icons.password_rounded),
+                      suffixIcon: IconButton(
+                        tooltip: showPassphrase ? 'Hide' : 'Show',
+                        icon: Icon(
+                          showPassphrase
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                        ),
+                        onPressed: onTogglePassphraseVisibility,
+                      ),
                     ),
-                    onPressed: onTogglePassphraseVisibility,
+                    obscureText: !showPassphrase,
+                    autocorrect: false,
+                    enableSuggestions: false,
                   ),
-                ),
-                obscureText: !showPassphrase,
-                autocorrect: false,
-                enableSuggestions: false,
-              ),
-            ],
-            if (authMethod == SshAuthMethod.external) ...[
-              const SizedBox(height: 12),
+                ],
+                if (authMethod == SshAuthMethod.external) ...[
+                  Text(
+                    'The bastion authenticates externally, without a password or '
+                    'key stored in Conduit.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
               Text(
-                'The bastion authenticates externally, without a password or '
-                'key stored in Conduit.',
+                'Mosh cannot tunnel through a bastion; it needs a direct UDP '
+                'path to the host.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-          ],
-          const SizedBox(height: 12),
-          Text(
-            'Mosh cannot tunnel through a bastion; it needs a direct UDP '
-            'path to the host.',
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: colorScheme.onSurfaceVariant,
-            ),
           ),
-        ],
       ],
     );
   }
@@ -852,87 +853,56 @@ class _BastionSourceSummary extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final selected = host;
     if (selected == null) {
-      return Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Color.alphaBlend(
-            colorScheme.error.withValues(alpha: 0.08),
-            colorScheme.surface,
-          ),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: colorScheme.error),
-        ),
+      return const HostFormNotice(
+        icon: Icons.error_outline_rounded,
+        tone: ExpressiveTone.error,
+        message:
+            'The selected bastion machine is no longer available. Pick '
+            'another machine or switch to manual configuration.',
+      );
+    }
+
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.large),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: 18,
-              color: colorScheme.error,
+            const ShapeAvatar(
+              icon: Icons.dns_rounded,
+              size: 40,
+              shape: ExpressiveShapeKind.cookie4,
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                'The selected bastion machine is no longer available. Pick '
-                'another machine or switch to manual configuration.',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  height: 1.25,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(selected.name, style: theme.textTheme.titleMedium),
+                  Text(
+                    selected.endpoint,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFamily: 'monospace',
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Uses this machine\'s saved connection and '
+                    '${authMethodLabel(selected.authMethod).toLowerCase()} '
+                    'settings. Its own bastion, Mosh and tmux options are '
+                    'ignored.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      );
-    }
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.08),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.dns_rounded, size: 18, color: colorScheme.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  selected.name,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  selected.endpoint,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Uses this machine\'s saved connection and '
-                  '${authMethodLabel(selected.authMethod).toLowerCase()} '
-                  'settings. Its own bastion, Mosh and tmux options are '
-                  'ignored.',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                    height: 1.25,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
       ),
     );
   }

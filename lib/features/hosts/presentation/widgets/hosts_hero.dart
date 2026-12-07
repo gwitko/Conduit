@@ -1,5 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:flutter/material.dart';
 
 class HostsHero extends StatelessWidget {
@@ -25,44 +25,63 @@ class HostsHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const ConduitGlyph(size: 30),
-              const Spacer(),
-              _GhostIconButton(
-                tooltip: l10n.languageTitle,
-                icon: Icons.translate_rounded,
-                onPressed: onLanguage,
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: _StatsPill(
+                      hostCount: hostCount,
+                      activeSessionCount: activeSessionCount,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(width: 8),
-              _GhostIconButton(
-                tooltip: l10n.hostsTrustedKeys,
-                icon: Icons.shield_outlined,
-                onPressed: onTrustedKeys,
-              ),
-              const SizedBox(width: 8),
-              _GhostIconButton(
-                tooltip: l10n.appearanceTitle,
-                icon: Icons.palette_outlined,
-                onPressed: onAppearance,
-              ),
-              const SizedBox(width: 8),
-              _GhostIconButton(
-                tooltip: l10n.hostsLock,
-                icon: Icons.lock_outline,
-                onPressed: onLock,
+              // M3 Expressive toolbar: the actions share one tonal pill.
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: theme.colorScheme.surfaceContainerHigh,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ToolbarButton(
+                        tooltip: l10n.languageTitle,
+                        icon: Icons.translate_rounded,
+                        onPressed: onLanguage,
+                      ),
+                      _ToolbarButton(
+                        tooltip: l10n.hostsTrustedKeys,
+                        icon: Icons.shield_outlined,
+                        onPressed: onTrustedKeys,
+                      ),
+                      _ToolbarButton(
+                        tooltip: l10n.appearanceTitle,
+                        icon: Icons.palette_outlined,
+                        onPressed: onAppearance,
+                      ),
+                      _ToolbarButton(
+                        tooltip: l10n.hostsLock,
+                        icon: Icons.lock_outline_rounded,
+                        onPressed: onLock,
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
-          ),
-          const SizedBox(height: 20),
-          _StatsRow(
-            hostCount: hostCount,
-            activeSessionCount: activeSessionCount,
           ),
           if (activeSessionCount > 0) ...[
             const SizedBox(height: 12),
@@ -77,8 +96,9 @@ class HostsHero extends StatelessWidget {
   }
 }
 
-class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.hostCount, required this.activeSessionCount});
+/// The saved and live counts in one tonal pill, sized like the toolbar.
+class _StatsPill extends StatelessWidget {
+  const _StatsPill({required this.hostCount, required this.activeSessionCount});
 
   final int hostCount;
   final int activeSessionCount;
@@ -86,96 +106,84 @@ class _StatsRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Row(
-      children: [
-        Expanded(
-          child: _StatTile(
-            label: l10n.hostsStatSaved,
-            value: '$hostCount',
-            icon: Icons.storage_rounded,
-            accent: false,
-          ),
+    final scheme = Theme.of(context).colorScheme;
+    final live = activeSessionCount > 0;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: scheme.surfaceContainerHigh,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _Count(
+              label: l10n.hostsStatSaved,
+              value: hostCount,
+              icon: Icons.dns_rounded,
+              background: Colors.transparent,
+              foreground: scheme.onSurface,
+            ),
+            const SizedBox(width: 2),
+            _Count(
+              label: l10n.hostsStatLiveSessions,
+              value: activeSessionCount,
+              icon: Icons.bolt_rounded,
+              background: live ? scheme.primary : Colors.transparent,
+              foreground: live ? scheme.onPrimary : scheme.onSurfaceVariant,
+            ),
+          ],
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _StatTile(
-            label: l10n.hostsStatLiveSessions,
-            value: '$activeSessionCount',
-            icon: Icons.bolt_rounded,
-            accent: activeSessionCount > 0,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _StatTile extends StatelessWidget {
-  const _StatTile({
+class _Count extends StatelessWidget {
+  const _Count({
     required this.label,
     required this.value,
     required this.icon,
-    required this.accent,
+    required this.background,
+    required this.foreground,
   });
 
   final String label;
-  final String value;
+  final int value;
   final IconData icon;
-  final bool accent;
+  final Color background;
+  final Color foreground;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final accentColor = colorScheme.primary;
-    final background = accent
-        ? Color.alphaBlend(
-            accentColor.withValues(alpha: 0.12),
-            colorScheme.surface,
-          )
-        : colorScheme.surface;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-      decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: accent
-              ? accentColor.withValues(alpha: 0.4)
-              : colorScheme.outlineVariant,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Tooltip(
+      message: label,
+      child: Semantics(
+        label: '$label: $value',
+        excludeSemantics: true,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: ShapeDecoration(
+            color: background,
+            shape: const StadiumBorder(),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                icon,
-                size: 16,
-                color: accent ? accentColor : colorScheme.onSurfaceVariant,
-              ),
+              Icon(icon, size: 20, color: foreground),
               const SizedBox(width: 6),
               Text(
-                label,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: accent ? accentColor : colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w800,
-                ),
+                '$value',
+                style: theme.textTheme.titleMedium?.copyWith(color: foreground),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: theme.textTheme.displaySmall?.copyWith(
-              color: accent ? accentColor : colorScheme.onSurface,
-              fontSize: 28,
-              height: 1,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -193,57 +201,53 @@ class _ResumeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final accent = colorScheme.primary;
+    final scheme = theme.colorScheme;
     final l10n = context.l10n;
     return Material(
-      color: Colors.transparent,
+      color: scheme.primary,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.extraLarge),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: onOpenSessions,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(
-              accent.withValues(alpha: 0.16),
-              colorScheme.surface,
-            ),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: accent.withValues(alpha: 0.45)),
-          ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 20, 12),
           child: Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(10),
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: scheme.onPrimary.withValues(alpha: 0.16),
+                  shape: const ExpressiveShape(ExpressiveShapeKind.cookie6),
                 ),
-                child: Icon(Icons.tab_rounded, size: 18, color: accent),
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Icon(
+                    Icons.terminal_rounded,
+                    size: 24,
+                    color: scheme.onPrimary,
+                  ),
+                ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       l10n.hostsResumeSessions,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: colorScheme.onSurface,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: scheme.onPrimary,
                       ),
                     ),
                     Text(
                       l10n.hostsActiveSessionCount(activeSessionCount),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onPrimary.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_ios_rounded, size: 14, color: accent),
+              Icon(Icons.arrow_forward_rounded, color: scheme.onPrimary),
             ],
           ),
         ),
@@ -252,8 +256,8 @@ class _ResumeBanner extends StatelessWidget {
   }
 }
 
-class _GhostIconButton extends StatelessWidget {
-  const _GhostIconButton({
+class _ToolbarButton extends StatelessWidget {
+  const _ToolbarButton({
     required this.tooltip,
     required this.icon,
     required this.onPressed,
@@ -265,25 +269,12 @@ class _GhostIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(10),
-          onTap: onPressed,
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Icon(icon, size: 18, color: colorScheme.onSurface),
-          ),
-        ),
-      ),
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, size: 22),
+      color: Theme.of(context).colorScheme.onSurface,
+      visualDensity: VisualDensity.compact,
     );
   }
 }

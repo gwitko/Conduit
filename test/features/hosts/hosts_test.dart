@@ -672,11 +672,14 @@ void main() {
       final addButton = find.text('Add machine');
       // The form is a lazy ListView: widgets are built a little beyond the
       // viewport, so "found" is not "tappable". Scroll until really visible.
-      await tester.scrollUntilVisible(
-        addButton,
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+      for (var i = 0; i < 40 && addButton.evaluate().isEmpty; i++) {
+        listPosition.jumpTo(
+          (listPosition.pixels + 200).clamp(0.0, listPosition.maxScrollExtent),
+        );
+        await tester.pump();
+      }
+      await tester.ensureVisible(addButton);
+      await tester.pumpAndSettle();
       await tester.tap(addButton);
       await tester.pumpAndSettle();
       listPosition.jumpTo(0);
@@ -994,6 +997,8 @@ void main() {
         find.widgetWithText(TextFormField, 'Host or IP'),
         'example.com',
       );
+      await tester.ensureVisible(find.text('Hardware key').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hardware key').first);
       await tester.pumpAndSettle();
 
@@ -1047,6 +1052,8 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.text('Hardware key').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hardware key').first);
       await tester.pumpAndSettle();
       await scrollToAndTap(tester, find.text('Add hardware key'));
@@ -1094,6 +1101,8 @@ void main() {
         ),
       );
 
+      await tester.ensureVisible(find.text('Hardware key').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Hardware key').first);
       await tester.pumpAndSettle();
       await scrollToAndTap(tester, find.text('Add hardware key'));

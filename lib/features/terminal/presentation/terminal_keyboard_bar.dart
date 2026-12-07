@@ -56,13 +56,8 @@ class TerminalKeyboardBar extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller.keyboard,
       builder: (context, _) {
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: palette.canvasFor(brightness),
-            border: Border(
-              top: BorderSide(color: palette.hairlineFor(brightness)),
-            ),
-          ),
+        return ColoredBox(
+          color: Theme.of(context).colorScheme.surfaceContainer,
           child: SafeArea(
             top: false,
             bottom: shouldApplyBottomSafeArea(context),
@@ -105,8 +100,6 @@ class TerminalKeyboardBar extends StatelessWidget {
     }
     return _Key(
       label: item.displayLabel,
-      palette: palette,
-      brightness: brightness,
       onPressed: () => _triggerCustomItem(item),
     );
   }
@@ -115,8 +108,6 @@ class TerminalKeyboardBar extends StatelessWidget {
     return switch (action) {
       TerminalKeyboardAction.control => _ToggleKey(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         selected: controller.keyboard.ctrl,
         onPressed: () {
           controller.keyboard.ctrl = !controller.keyboard.ctrl;
@@ -125,8 +116,6 @@ class TerminalKeyboardBar extends StatelessWidget {
       ),
       TerminalKeyboardAction.alt => _ToggleKey(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         selected: controller.keyboard.alt,
         onPressed: () {
           controller.keyboard.alt = !controller.keyboard.alt;
@@ -135,8 +124,6 @@ class TerminalKeyboardBar extends StatelessWidget {
       ),
       TerminalKeyboardAction.compose => _ToggleKey(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         selected: composeActive,
         onPressed: () => onToggleCompose?.call(),
       ),
@@ -144,8 +131,6 @@ class TerminalKeyboardBar extends StatelessWidget {
         icon: fullscreen
             ? Icons.fullscreen_exit_rounded
             : Icons.fullscreen_rounded,
-        palette: palette,
-        brightness: brightness,
         onPressed: () {
           onToggleFullscreen();
           _focusTerminal();
@@ -153,43 +138,31 @@ class TerminalKeyboardBar extends StatelessWidget {
       ),
       TerminalKeyboardAction.arrowUp => _Key(
         icon: Icons.keyboard_arrow_up_rounded,
-        palette: palette,
-        brightness: brightness,
         repeat: true,
         onPressed: () => _sendKey(TerminalKey.arrowUp),
       ),
       TerminalKeyboardAction.arrowDown => _Key(
         icon: Icons.keyboard_arrow_down_rounded,
-        palette: palette,
-        brightness: brightness,
         repeat: true,
         onPressed: () => _sendKey(TerminalKey.arrowDown),
       ),
       TerminalKeyboardAction.arrowLeft => _Key(
         icon: Icons.keyboard_arrow_left_rounded,
-        palette: palette,
-        brightness: brightness,
         repeat: true,
         onPressed: () => _sendKey(TerminalKey.arrowLeft),
       ),
       TerminalKeyboardAction.arrowRight => _Key(
         icon: Icons.keyboard_arrow_right_rounded,
-        palette: palette,
-        brightness: brightness,
         repeat: true,
         onPressed: () => _sendKey(TerminalKey.arrowRight),
       ),
       TerminalKeyboardAction.paste => _Key(
         icon: Icons.content_paste_rounded,
-        palette: palette,
-        brightness: brightness,
         onPressed: _paste,
       ),
       TerminalKeyboardAction.functionKeys => _MenuKey<TerminalKey>(
         label: 'Fn',
         tooltip: context.l10n.terminalFunctionKeys,
-        palette: palette,
-        brightness: brightness,
         onSelected: _sendKey,
         items: [
           for (final item in _functionKeys)
@@ -198,22 +171,16 @@ class TerminalKeyboardBar extends StatelessWidget {
       ),
       TerminalKeyboardAction.tmuxPrefix => _Key(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         onPressed: _sendTmuxPrefix,
       ),
       TerminalKeyboardAction.tmuxScrollback => _Key(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         selected: tmuxScrollMode,
         onPressed: _toggleTmuxScrollMode,
       ),
       TerminalKeyboardAction.tmuxMenu => _MenuKey<_TmuxAction>(
         label: 'Tmux+',
         tooltip: context.l10n.terminalTmuxActions,
-        palette: palette,
-        brightness: brightness,
         onSelected: _triggerTmuxAction,
         items: [
           for (final action in _TmuxAction.values)
@@ -232,21 +199,15 @@ class TerminalKeyboardBar extends StatelessWidget {
       TerminalKeyboardAction.snippets => _MenuKey<_SnippetMenuItem>(
         label: action.label,
         tooltip: context.l10n.labelSnippets,
-        palette: palette,
-        brightness: brightness,
         onSelected: _triggerSnippetMenuItem,
         items: _snippetMenuItems(context),
       ),
       TerminalKeyboardAction.upload => _Key(
         icon: Icons.upload_file_rounded,
-        palette: palette,
-        brightness: brightness,
         onPressed: onUpload == null ? null : () => onUpload!(),
       ),
       _ => _Key(
         label: action.label,
-        palette: palette,
-        brightness: brightness,
         repeat: _repeatableActions.contains(action),
         onPressed: () => _triggerAction(action),
       ),
@@ -636,10 +597,25 @@ TerminalKey? _controlKeyFor(String? key) {
   };
 }
 
+// Keys are M3 Expressive tonal buttons: a neutral tonal fill at rest, a
+// primary container and a rounder (pill) shape when latched/selected.
+const _keyRadius = 12.0;
+const _keySelectedRadius = _keyHeight / 2;
+
+Color _keyBackground(ColorScheme scheme, {required bool selected}) =>
+    selected ? scheme.primaryContainer : scheme.surfaceContainerHighest;
+
+Color _keyForeground(
+  ColorScheme scheme, {
+  required bool selected,
+  bool enabled = true,
+}) {
+  if (!enabled) return scheme.onSurface.withValues(alpha: 0.38);
+  return selected ? scheme.onPrimaryContainer : scheme.onSurface;
+}
+
 class _Key extends StatelessWidget {
   const _Key({
-    required this.palette,
-    required this.brightness,
     this.onPressed,
     this.label,
     this.icon,
@@ -647,8 +623,6 @@ class _Key extends StatelessWidget {
     this.selected = false,
   });
 
-  final AppPalette palette;
-  final Brightness brightness;
   final String? label;
   final IconData? icon;
   final VoidCallback? onPressed;
@@ -657,21 +631,20 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final isIconKey = icon != null;
     final enabled = onPressed != null;
-    final foreground = enabled
-        ? selected
-              ? palette.accent
-              : palette.foregroundFor(brightness)
-        : palette.mutedForegroundFor(brightness);
-    final background = selected
-        ? Color.alphaBlend(
-            palette.accent.withValues(alpha: 0.22),
-            palette.panelFor(brightness),
-          )
-        : palette.panelFor(brightness);
+    final foreground = _keyForeground(
+      scheme,
+      selected: selected,
+      enabled: enabled,
+    );
     return _KeySurface(
-      color: background,
+      color: enabled
+          ? _keyBackground(scheme, selected: selected)
+          : scheme.onSurface.withValues(alpha: 0.12),
+      selected: selected,
       onPressed: onPressed,
       repeat: repeat,
       child: Container(
@@ -683,25 +656,10 @@ class _Key extends StatelessWidget {
           horizontal: isIconKey ? 0 : _textKeyHorizontalPadding,
         ),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected
-                ? palette.accent.withValues(alpha: 0.7)
-                : enabled
-                ? palette.hairlineFor(brightness)
-                : palette.hairlineFor(brightness).withValues(alpha: 0.55),
-            width: selected ? 1.3 : 1,
-          ),
-        ),
         child: icon == null
             ? Text(
                 label ?? '',
-                style: TextStyle(
-                  color: foreground,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: theme.textTheme.labelLarge?.copyWith(color: foreground),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 softWrap: false,
@@ -718,9 +676,11 @@ class _KeySurface extends StatefulWidget {
     required this.child,
     this.onPressed,
     this.repeat = false,
+    this.selected = false,
   });
 
   final Color color;
+  final bool selected;
   final Widget child;
   final VoidCallback? onPressed;
   final bool repeat;
@@ -820,9 +780,14 @@ class _KeySurfaceState extends State<_KeySurface> {
     final enabled = widget.onPressed != null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
+      // Material animates colour and shape, so latching a key morphs it
+      // into a pill.
       child: Material(
         color: widget.color,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(
+          widget.selected ? _keySelectedRadius : _keyRadius,
+        ),
+        clipBehavior: Clip.antiAlias,
         child: Listener(
           onPointerDown: enabled
               ? (event) => _startPress(event.localPosition)
@@ -832,11 +797,7 @@ class _KeySurfaceState extends State<_KeySurface> {
               : null,
           onPointerUp: enabled ? (_) => _endPress() : null,
           onPointerCancel: enabled ? (_) => _cancelPress() : null,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: enabled ? () {} : null,
-            child: widget.child,
-          ),
+          child: InkWell(onTap: enabled ? () {} : null, child: widget.child),
         ),
       ),
     );
@@ -846,29 +807,21 @@ class _KeySurfaceState extends State<_KeySurface> {
 class _ToggleKey extends StatelessWidget {
   const _ToggleKey({
     required this.label,
-    required this.palette,
-    required this.brightness,
     required this.selected,
     required this.onPressed,
   });
 
   final String label;
-  final AppPalette palette;
-  final Brightness brightness;
   final bool selected;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final accent = palette.accent;
-    final background = selected
-        ? Color.alphaBlend(
-            accent.withValues(alpha: 0.22),
-            palette.panelFor(brightness),
-          )
-        : palette.panelFor(brightness);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return _KeySurface(
-      color: background,
+      color: _keyBackground(scheme, selected: selected),
+      selected: selected,
       onPressed: onPressed,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -878,25 +831,13 @@ class _ToggleKey extends StatelessWidget {
           horizontal: _textKeyHorizontalPadding,
         ),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: selected
-                ? accent.withValues(alpha: 0.7)
-                : palette.hairlineFor(brightness),
-            width: selected ? 1.3 : 1,
-          ),
-        ),
         child: Text(
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           softWrap: false,
-          style: TextStyle(
-            color: selected ? accent : palette.foregroundFor(brightness),
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 0.4,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: _keyForeground(scheme, selected: selected),
           ),
         ),
       ),
@@ -910,41 +851,52 @@ class _MenuKey<T> extends StatelessWidget {
     required this.tooltip,
     required this.items,
     required this.onSelected,
-    required this.palette,
-    required this.brightness,
   });
 
   final String label;
   final String tooltip;
   final List<PopupMenuEntry<T>> items;
   final ValueChanged<T> onSelected;
-  final AppPalette palette;
-  final Brightness brightness;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    // Menu keys use the secondary tonal fill so they read as "opens more".
+    final foreground = scheme.onSecondaryContainer;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: PopupMenuButton<T>(
-        tooltip: tooltip,
-        onSelected: onSelected,
-        itemBuilder: (context) => items,
-        child: Container(
-          height: 36,
-          constraints: const BoxConstraints(minWidth: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 10),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: palette.panelFor(brightness),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: palette.hairlineFor(brightness)),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: palette.foregroundFor(brightness),
-              fontSize: 12.5,
-              fontWeight: FontWeight.w800,
+      child: Material(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(_keyRadius),
+        clipBehavior: Clip.antiAlias,
+        child: PopupMenuButton<T>(
+          tooltip: tooltip,
+          onSelected: onSelected,
+          itemBuilder: (context) => items,
+          child: Container(
+            height: _keyHeight,
+            constraints: const BoxConstraints(minWidth: _iconKeyMinWidth),
+            padding: const EdgeInsets.only(
+              left: _textKeyHorizontalPadding,
+              right: 4,
+            ),
+            alignment: Alignment.center,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: foreground,
+                  ),
+                ),
+                Icon(
+                  Icons.arrow_drop_down_rounded,
+                  size: 18,
+                  color: foreground,
+                ),
+              ],
             ),
           ),
         ),

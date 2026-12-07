@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,12 @@ class _SecurityKeyPickerDialog extends StatelessWidget {
           shrinkWrap: true,
           itemCount: request.labels.length,
           itemBuilder: (context, index) => ListTile(
-            leading: const Icon(Icons.key),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+            leading: const ShapeAvatar(
+              icon: Icons.key_rounded,
+              shape: ExpressiveShapeKind.cookie4,
+              size: 40,
+            ),
             title: Text(request.labels[index]),
             onTap: () => Navigator.of(context).pop(index),
           ),

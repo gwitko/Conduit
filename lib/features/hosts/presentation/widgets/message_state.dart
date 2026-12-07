@@ -1,3 +1,4 @@
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:flutter/material.dart';
 
 class MessageState extends StatelessWidget {
@@ -22,30 +23,22 @@ class MessageState extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(28, 12, 28, 28),
+        padding: const EdgeInsets.fromLTRB(32, 16, 32, 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.alphaBlend(
-                  colorScheme.primary.withValues(alpha: 0.16),
-                  colorScheme.surface,
-                ),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              child: Icon(icon, size: 28, color: colorScheme.primary),
+            ShapeAvatar(
+              icon: icon,
+              size: 112,
+              shape: ExpressiveShapeKind.softBurst,
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 24),
             Text(
               title,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleLarge,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -53,8 +46,8 @@ class MessageState extends StatelessWidget {
                 color: colorScheme.onSurfaceVariant,
               ),
             ),
-            const SizedBox(height: 18),
-            FilledButton(onPressed: onAction, child: Text(actionLabel)),
+            const SizedBox(height: 24),
+            FilledButton.tonal(onPressed: onAction, child: Text(actionLabel)),
           ],
         ),
       ),

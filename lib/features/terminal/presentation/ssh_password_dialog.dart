@@ -37,14 +37,20 @@ class _SshPasswordDialogState extends State<_SshPasswordDialog> {
     final label = request.prompt.trim().replaceFirst(RegExp(r':$'), '');
     final obscure = !request.echo && !_show;
     return AlertDialog(
+      icon: const Icon(Icons.password_rounded),
       title: Text('${request.username}@${request.host}'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (request.instruction.trim().isNotEmpty) ...[
-            Text(request.instruction.trim()),
-            const SizedBox(height: 12),
+            Text(
+              request.instruction.trim(),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 16),
           ],
           TextField(
             controller: _controller,

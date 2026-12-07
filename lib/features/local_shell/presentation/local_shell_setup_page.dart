@@ -1,4 +1,5 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_distro.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:flutter/material.dart';
@@ -78,33 +79,42 @@ class _LocalShellSetupPageState extends State<LocalShellSetupPage> {
       appBar: AppBar(title: Text(context.l10n.localShellNew)),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                context.l10n.localShellSetupTitle,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  context.l10n.localShellSetupTitle,
+                  style: theme.textTheme.headlineSmall,
                 ),
               ),
               const SizedBox(height: 8),
-              Text(
-                context.l10n.localShellSetupBody,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  context.l10n.localShellSetupBody,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
-              const SizedBox(height: 20),
-              for (final distro in widget.controller.catalog) ...[
+              const SizedBox(height: 24),
+              for (final (index, distro)
+                  in widget.controller.catalog.indexed) ...[
+                if (index > 0) const SizedBox(height: 2),
                 _DistroOption(
                   distro: distro,
                   selected: distro.id == _distroId,
+                  radius: expressiveGroupRadius(
+                    index,
+                    widget.controller.catalog.length,
+                  ),
                   onTap: () => _selectDistro(distro.id),
                 ),
-                const SizedBox(height: 8),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: 28),
               TextField(
                 controller: _nameController,
                 onChanged: (_) => _nameEdited = true,
@@ -114,7 +124,7 @@ class _LocalShellSetupPageState extends State<LocalShellSetupPage> {
                   helperText: context.l10n.localShellNameHint,
                 ),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 28),
               FilledButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.download_rounded),
@@ -131,6 +141,7 @@ class _LocalShellSetupPageState extends State<LocalShellSetupPage> {
               const SizedBox(height: 12),
               Text(
                 context.l10n.localShellInstallHint,
+                textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -147,11 +158,13 @@ class _DistroOption extends StatelessWidget {
   const _DistroOption({
     required this.distro,
     required this.selected,
+    required this.radius,
     required this.onTap,
   });
 
   final LocalShellDistro distro;
   final bool selected;
+  final BorderRadius radius;
   final VoidCallback onTap;
 
   @override
@@ -159,34 +172,34 @@ class _DistroOption extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Material(
-      color: Colors.transparent,
+      color: selected
+          ? colorScheme.primaryContainer
+          : colorScheme.surfaceContainer,
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(14),
         onTap: onTap,
-        child: Container(
-          decoration: BoxDecoration(
-            color: selected
-                ? colorScheme.primaryContainer.withValues(alpha: 0.35)
-                : colorScheme.surface,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: selected
-                  ? colorScheme.primary.withValues(alpha: 0.55)
-                  : colorScheme.outlineVariant,
-            ),
-          ),
-          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 18, 12),
           child: Row(
             children: [
+              ShapeAvatar(
+                icon: Icons.terminal_rounded,
+                size: 44,
+                shape: ExpressiveShapeKind.clover4,
+                tone: selected ? ExpressiveTone.solid : ExpressiveTone.neutral,
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       distro.name,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: selected
+                            ? colorScheme.onPrimaryContainer
+                            : colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -196,24 +209,26 @@ class _DistroOption extends StatelessWidget {
                           distro.manifest.downloadSizeBytes,
                         ),
                       ),
-                      style: TextStyle(
-                        color: colorScheme.onSurfaceVariant,
-                        fontSize: 12,
-                        height: 1.25,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: selected
+                            ? colorScheme.onPrimaryContainer
+                            : colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                selected
-                    ? Icons.radio_button_checked_rounded
-                    : Icons.radio_button_off_rounded,
-                size: 20,
-                color: selected
-                    ? colorScheme.primary
-                    : colorScheme.onSurfaceVariant,
-              ),
+              const SizedBox(width: 8),
+              if (selected)
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: colorScheme.onPrimaryContainer,
+                )
+              else
+                Icon(
+                  Icons.radio_button_off_rounded,
+                  color: colorScheme.onSurfaceVariant,
+                ),
             ],
           ),
         ),

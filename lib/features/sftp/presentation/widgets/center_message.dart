@@ -1,3 +1,4 @@
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:flutter/material.dart';
 
 class CenterMessage extends StatelessWidget {
@@ -28,20 +29,8 @@ class CenterMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.alphaBlend(
-                  colorScheme.primary.withValues(alpha: 0.16),
-                  colorScheme.surface,
-                ),
-                border: Border.all(color: colorScheme.outlineVariant),
-              ),
-              child: Icon(icon, size: 32, color: colorScheme.primary),
-            ),
-            const SizedBox(height: 16),
+            ShapeAvatar(icon: icon, size: 88),
+            const SizedBox(height: 20),
             Text(
               title,
               textAlign: TextAlign.center,
@@ -62,7 +51,7 @@ class CenterMessage extends StatelessWidget {
               const CircularProgressIndicator(),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 18),
+              const SizedBox(height: 24),
               FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],

@@ -4,6 +4,8 @@ import 'package:conduit/features/terminal/presentation/terminal_session_controll
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:flutter/material.dart';
 
+/// Open sessions as a row of M3 Expressive pill tabs: the active session is a
+/// tonal primary pill, the others sit on a neutral tonal surface.
 class SessionTabs extends StatelessWidget {
   const SessionTabs({
     required this.workspace,
@@ -22,41 +24,36 @@ class SessionTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 38,
-      decoration: BoxDecoration(
-        color: palette.canvasFor(brightness),
-        border: Border(
-          bottom: BorderSide(color: palette.hairlineFor(brightness)),
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: SizedBox(
+        height: 52,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          itemCount: workspace.sessions.length,
+          separatorBuilder: (context, index) => const SizedBox(width: 6),
+          itemBuilder: (context, index) {
+            final session = workspace.sessions[index];
+            final selected = session == activeSession;
+            return _SessionTab(
+              session: session,
+              selected: selected,
+              onTap: () {
+                workspace.activate(session);
+                onChanged();
+              },
+              onClose: () async {
+                await workspace.close(session);
+                onChanged();
+                if (!context.mounted) return;
+                if (!workspace.hasSessions) {
+                  Navigator.of(context).pop();
+                }
+              },
+            );
+          },
         ),
-      ),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        itemCount: workspace.sessions.length,
-        separatorBuilder: (context, index) => const SizedBox(width: 4),
-        itemBuilder: (context, index) {
-          final session = workspace.sessions[index];
-          final selected = session == activeSession;
-          return _SessionTab(
-            session: session,
-            selected: selected,
-            palette: palette,
-            brightness: brightness,
-            onTap: () {
-              workspace.activate(session);
-              onChanged();
-            },
-            onClose: () async {
-              await workspace.close(session);
-              onChanged();
-              if (!context.mounted) return;
-              if (!workspace.hasSessions) {
-                Navigator.of(context).pop();
-              }
-            },
-          );
-        },
       ),
     );
   }
@@ -66,77 +63,65 @@ class _SessionTab extends StatelessWidget {
   const _SessionTab({
     required this.session,
     required this.selected,
-    required this.palette,
-    required this.brightness,
     required this.onTap,
     required this.onClose,
   });
 
   final TerminalSessionController session;
   final bool selected;
-  final AppPalette palette;
-  final Brightness brightness;
   final VoidCallback onTap;
   final VoidCallback onClose;
 
   @override
   Widget build(BuildContext context) {
-    final foreground = palette.foregroundFor(brightness);
-    final muted = palette.mutedForegroundFor(brightness);
-    final accent = palette.accent;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final background = selected
-        ? Color.alphaBlend(
-            accent.withValues(alpha: 0.14),
-            palette.panelFor(brightness),
-          )
-        : palette.panelFor(brightness);
-    final border = selected
-        ? accent.withValues(alpha: 0.55)
-        : palette.hairlineFor(brightness);
+        ? scheme.primaryContainer
+        : scheme.surfaceContainerHigh;
+    final foreground = selected
+        ? scheme.onPrimaryContainer
+        : scheme.onSurfaceVariant;
 
+    // The active tab is a full pill; inactive ones are softer rounded
+    // rectangles, so selection reads through shape as well as colour.
     return Material(
-      color: Colors.transparent,
+      color: background,
+      borderRadius: BorderRadius.circular(selected ? 20 : 12),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
+        child: SizedBox(
           width: 190,
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: border),
-          ),
-          padding: const EdgeInsets.only(left: 10),
-          child: Row(
-            children: [
-              _StatusDot(status: session.status),
-              const SizedBox(width: 7),
-              Expanded(
-                child: Text(
-                  session.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w700,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 14, right: 2),
+            child: Row(
+              children: [
+                _StatusDot(status: session.status),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    session.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: selected ? foreground : scheme.onSurface,
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                width: 26,
-                height: 26,
-                child: IconButton(
-                  tooltip: context.l10n.actionClose,
-                  iconSize: 14,
-                  padding: EdgeInsets.zero,
-                  color: muted,
-                  onPressed: onClose,
-                  icon: const Icon(Icons.close_rounded),
+                SizedBox.square(
+                  dimension: 32,
+                  child: IconButton(
+                    tooltip: context.l10n.actionClose,
+                    iconSize: 16,
+                    padding: EdgeInsets.zero,
+                    color: foreground,
+                    onPressed: onClose,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -151,17 +136,19 @@ class _StatusDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     final color = switch (status) {
-      TerminalConnectionStatus.connected => const Color(0xFF22C55E),
-      TerminalConnectionStatus.connecting => const Color(0xFFEAB308),
-      TerminalConnectionStatus.failed => Theme.of(context).colorScheme.error,
+      TerminalConnectionStatus.connected => scheme.tertiary,
+      TerminalConnectionStatus.connecting => scheme.secondary,
+      TerminalConnectionStatus.failed => scheme.error,
       TerminalConnectionStatus.idle ||
-      TerminalConnectionStatus.disconnected => const Color(0xFF64748B),
+      TerminalConnectionStatus.disconnected => scheme.outline,
     };
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    return SizedBox.square(
+      dimension: 8,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+      ),
     );
   }
 }

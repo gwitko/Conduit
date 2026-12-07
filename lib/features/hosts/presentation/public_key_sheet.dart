@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
@@ -50,41 +50,48 @@ class _PublicKeySheet extends StatelessWidget {
           bottom: shouldApplyBottomSafeArea(context),
           child: ListView(
             controller: scrollController,
-            padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+            padding: const EdgeInsets.fromLTRB(24, 4, 24, 32),
             children: [
               Row(
                 children: [
-                  Text(
-                    freshlyGenerated
-                        ? context.l10n.publicKeyCreatedTitle
-                        : context.l10n.publicKeyTitle,
-                    style: theme.textTheme.headlineSmall,
+                  ShapeAvatar(
+                    icon: freshlyGenerated
+                        ? Icons.auto_awesome_rounded
+                        : Icons.key_rounded,
+                    shape: ExpressiveShapeKind.clover4,
+                    tone: ExpressiveTone.tertiary,
                   ),
-                  const Spacer(),
-                  const ConduitGlyph(size: 24),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Text(
+                      freshlyGenerated
+                          ? context.l10n.publicKeyCreatedTitle
+                          : context.l10n.publicKeyTitle,
+                      style: theme.textTheme.headlineSmall,
+                    ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 12),
               Text(
                 freshlyGenerated
                     ? context.l10n.publicKeyCreatedBody(details.algorithm.label)
                     : context.l10n.publicKeyInstructions,
-                style: theme.textTheme.bodySmall?.copyWith(
+                style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
-                  height: 1.3,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               _PublicKeyBox(publicKey: details.publicKeyOpenSsh),
               const SizedBox(height: 10),
               Text(
                 details.fingerprintSha256,
-                style: theme.textTheme.labelSmall?.copyWith(
+                style: theme.textTheme.bodySmall?.copyWith(
                   fontFamily: 'monospace',
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
@@ -96,7 +103,7 @@ class _PublicKeySheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: OutlinedButton.icon(
+                    child: FilledButton.tonalIcon(
                       onPressed: () => _save(context),
                       icon: const Icon(Icons.save_alt_rounded, size: 18),
                       label: Text(context.l10n.publicKeySave),
@@ -158,22 +165,20 @@ class _PublicKeyBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: SelectableText(
-        publicKey,
-        style: const TextStyle(
-          fontFamily: 'monospace',
-          fontSize: 12.5,
-          height: 1.35,
+    final colorScheme = Theme.of(context).colorScheme;
+    return Material(
+      color: colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.large),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: SelectableText(
+          publicKey,
+          style: TextStyle(
+            fontFamily: 'monospace',
+            fontSize: 12.5,
+            height: 1.35,
+            color: colorScheme.onSurface,
+          ),
         ),
       ),
     );
@@ -185,31 +190,30 @@ class _PrivateKeyNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(
-          colorScheme.primary.withValues(alpha: 0.08),
-          colorScheme.surface,
-        ),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: colorScheme.outlineVariant),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.shield_outlined, size: 18, color: colorScheme.primary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              context.l10n.publicKeyPrivateNote,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colorScheme.onSurfaceVariant,
-                height: 1.25,
+    return Material(
+      color: colorScheme.secondaryContainer,
+      borderRadius: BorderRadius.circular(ExpressiveRadii.large),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.shield_outlined,
+              size: 20,
+              color: colorScheme.onSecondaryContainer,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                context.l10n.publicKeyPrivateNote,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSecondaryContainer,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
