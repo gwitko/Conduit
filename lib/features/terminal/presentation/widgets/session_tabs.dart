@@ -47,7 +47,8 @@ class SessionTabs extends StatelessWidget {
                 await workspace.close(session);
                 onChanged();
                 if (!context.mounted) return;
-                if (!workspace.hasSessions) {
+                if (!workspace.hasSessions &&
+                    (ModalRoute.of(context)?.isCurrent ?? false)) {
                   Navigator.of(context).pop();
                 }
               },

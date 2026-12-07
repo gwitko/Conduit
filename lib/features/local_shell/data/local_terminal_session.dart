@@ -21,9 +21,14 @@ class LocalTerminalSession implements SshTerminalSession {
   Future<void> get done => _process.exitCode.then((_) {});
 
   @override
+  bool get exitedCleanly => true;
+
+  @override
   Future<void> send(List<int> data) async {
     if (_closed) {
-      throw AppFailure(AppLocalizationsHolder.current.localShellErrorSessionClosed);
+      throw AppFailure(
+        AppLocalizationsHolder.current.localShellErrorSessionClosed,
+      );
     }
     _process.write(data is Uint8List ? data : Uint8List.fromList(data));
   }

@@ -16,6 +16,7 @@ class TerminalWorkspaceController extends ChangeNotifier {
   final List<TerminalSessionController> _sessions = [];
   int _activeIndex = 0;
   TerminalEnterSequence _enterSequence = TerminalEnterSequence.cr;
+  bool _closeOnExit = false;
 
   List<TerminalSessionController> get sessions => List.unmodifiable(_sessions);
 
@@ -45,6 +46,10 @@ class TerminalWorkspaceController extends ChangeNotifier {
     }
   }
 
+  /// Close a tab by itself when its shell exits (`exit`, Ctrl-D). Dropped
+  /// connections keep their tab so the output stays readable.
+  void setCloseOnExit(bool enabled) => _closeOnExit = enabled;
+
   TerminalSessionController open(SavedHost host) {
     final existingIndex = _sessions.indexWhere(
       (session) => session.host.id == host.id,
@@ -55,12 +60,16 @@ class TerminalWorkspaceController extends ChangeNotifier {
       return _sessions[existingIndex];
     }
 
-    final session = TerminalSessionController(
+    late final TerminalSessionController session;
+    session = TerminalSessionController(
       host: host,
       repository: _repository,
       connectivity: _connectivity,
       predictiveEchoEnabled: host.predictiveEchoEnabled,
       enterSequence: _enterSequence,
+      onShellExit: () {
+        if (_closeOnExit) unawaited(close(session));
+      },
     );
     session.addListener(notifyListeners);
     _sessions.add(session);

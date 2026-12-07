@@ -461,6 +461,17 @@ class _TerminalAppearanceControls extends StatelessWidget {
               value: controller.terminalMouseInput,
               onChanged: controller.setTerminalMouseInput,
             ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              secondary: const _SettingIcon(
+                Icons.logout_rounded,
+                shape: ExpressiveShapeKind.cookie4,
+              ),
+              title: Text(context.l10n.appearanceCloseTabOnExit),
+              subtitle: Text(context.l10n.appearanceCloseTabOnExitHint),
+              value: controller.closeTabOnExit,
+              onChanged: controller.setCloseTabOnExit,
+            ),
           ],
         ),
         const SizedBox(height: 24),

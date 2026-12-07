@@ -258,6 +258,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Forward terminal taps as mouse clicks when apps enable mouse tracking.';
 
   @override
+  String get appearanceCloseTabOnExit => 'Close tab when the shell exits';
+
+  @override
+  String get appearanceCloseTabOnExitHint =>
+      'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.';
+
+  @override
   String get appearanceGlobalSnippets => 'Global snippets';
 
   @override

@@ -43,7 +43,9 @@ class DartSshTerminalRepository implements SshTerminalRepository {
     } catch (error) {
       client?.close();
       throw AppFailure(
-        AppLocalizationsHolder.current.terminalErrorConnectFailed('${host.host}:${host.port}'),
+        AppLocalizationsHolder.current.terminalErrorConnectFailed(
+          '${host.host}:${host.port}',
+        ),
         describeSshConnectionError(error),
       );
     }
@@ -66,10 +68,16 @@ class DartSshTerminalSession implements SshTerminalSession {
   @override
   Future<void> get done => shell.done;
 
+  /// The server reports an exit status only when the remote shell exits.
+  @override
+  bool get exitedCleanly => !_closed && shell.exitCode != null;
+
   @override
   Future<void> send(List<int> data) async {
     if (_closed) {
-      throw AppFailure(AppLocalizationsHolder.current.terminalErrorSessionClosed);
+      throw AppFailure(
+        AppLocalizationsHolder.current.terminalErrorSessionClosed,
+      );
     }
 
     shell.write(Uint8List.fromList(data));

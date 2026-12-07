@@ -81,6 +81,8 @@
   "appearanceEnterSends": "回车即发送",
   "appearanceSendMouseTaps": "发送鼠标点按",
   "appearanceSendMouseTapsHint": "当应用启用鼠标跟踪时，把终端中的点击转发为鼠标点击。",
+  "appearanceCloseTabOnExit": "Shell 退出时关闭标签页",
+  "appearanceCloseTabOnExitHint": "输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。",
   "appearanceGlobalSnippets": "全局片段",
   "appearanceGlobalSnippetsHint": "在所有设备的「片段」按键行菜单中显示。",
   "appearanceAddRow": "添加一行",

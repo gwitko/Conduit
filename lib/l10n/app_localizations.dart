@@ -584,6 +584,18 @@ abstract class AppLocalizations {
   /// **'Forward terminal taps as mouse clicks when apps enable mouse tracking.'**
   String get appearanceSendMouseTapsHint;
 
+  /// No description provided for @appearanceCloseTabOnExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Close tab when the shell exits'**
+  String get appearanceCloseTabOnExit;
+
+  /// No description provided for @appearanceCloseTabOnExitHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.'**
+  String get appearanceCloseTabOnExitHint;
+
   /// No description provided for @appearanceGlobalSnippets.
   ///
   /// In en, this message translates to:

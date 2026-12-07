@@ -122,6 +122,18 @@ class _TerminalPageState extends State<TerminalPage> {
 
   void _handleWorkspaceChanged() {
     final active = widget.workspace.activeSession;
+    if (active == null && _focusedSession != null) {
+      // The last tab closed by itself (its shell exited): go back to the
+      // machine list, as closing it by hand does.
+      _focusedSession = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || widget.workspace.hasSessions) return;
+        if (ModalRoute.of(context)?.isCurrent ?? false) {
+          Navigator.of(context).pop();
+        }
+      });
+      return;
+    }
     if (active == null || active == _focusedSession) return;
     _focusedSession = active;
     if (_tmuxScrollMode) {

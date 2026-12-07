@@ -16,6 +16,7 @@ class ThemePreferences {
     this.terminalSnippets = const [],
     this.showLocalShell = true,
     this.terminalMouseInput = false,
+    this.closeTabOnExit = false,
     this.terminalEnterSequence = TerminalEnterSequence.cr,
   });
 
@@ -27,6 +28,7 @@ class ThemePreferences {
   final List<TerminalSnippet> terminalSnippets;
   final bool showLocalShell;
   final bool terminalMouseInput;
+  final bool closeTabOnExit;
   final TerminalEnterSequence terminalEnterSequence;
 }
 
@@ -45,6 +47,7 @@ class ThemePreferencesRepository {
   static const _terminalSnippetsKey = 'conduit.terminal_snippets.v1';
   static const _showLocalShellKey = 'conduit.show_local_shell.v1';
   static const _terminalMouseInputKey = 'conduit.terminal_mouse_input.v1';
+  static const _closeTabOnExitKey = 'conduit.close_tab_on_exit.v1';
   static const _terminalEnterSequenceKey = 'conduit.terminal_enter_sequence.v1';
 
   final FlutterSecureStorage _storage;
@@ -65,6 +68,7 @@ class ThemePreferencesRepository {
     );
     final rawTerminalSnippets = await _storage.read(key: _terminalSnippetsKey);
     final rawShowLocalShell = await _storage.read(key: _showLocalShellKey);
+    final rawCloseTabOnExit = await _storage.read(key: _closeTabOnExitKey);
     final rawTerminalMouseInput = await _storage.read(
       key: _terminalMouseInputKey,
     );
@@ -100,6 +104,7 @@ class ThemePreferencesRepository {
       terminalSnippets: _parseTerminalSnippets(rawTerminalSnippets),
       showLocalShell: rawShowLocalShell == null || rawShowLocalShell == 'true',
       terminalMouseInput: rawTerminalMouseInput == 'true',
+      closeTabOnExit: rawCloseTabOnExit == 'true',
       terminalEnterSequence: TerminalEnterSequence.values.firstWhere(
         (sequence) => sequence.name == rawTerminalEnterSequence,
         orElse: () => TerminalEnterSequence.cr,
@@ -149,6 +154,10 @@ class ThemePreferencesRepository {
     await _storage.write(
       key: _terminalMouseInputKey,
       value: preferences.terminalMouseInput.toString(),
+    );
+    await _storage.write(
+      key: _closeTabOnExitKey,
+      value: preferences.closeTabOnExit.toString(),
     );
     await _storage.write(
       key: _terminalEnterSequenceKey,

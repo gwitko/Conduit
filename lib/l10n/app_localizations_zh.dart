@@ -252,6 +252,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceSendMouseTapsHint => '当应用启用鼠标跟踪时，把终端中的点击转发为鼠标点击。';
 
   @override
+  String get appearanceCloseTabOnExit => 'Shell 退出时关闭标签页';
+
+  @override
+  String get appearanceCloseTabOnExitHint =>
+      '输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。';
+
+  @override
   String get appearanceGlobalSnippets => '全局片段';
 
   @override

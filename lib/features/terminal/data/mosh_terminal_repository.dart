@@ -61,7 +61,9 @@ class MoshTerminalRepository implements SshTerminalRepository {
     } catch (error) {
       client?.close();
       throw AppFailure(
-        AppLocalizationsHolder.current.terminalErrorMoshStartFailed('${host.host}:${host.port}'),
+        AppLocalizationsHolder.current.terminalErrorMoshStartFailed(
+          '${host.host}:${host.port}',
+        ),
         error,
       );
     }
@@ -90,7 +92,9 @@ class MoshTerminalRepository implements SshTerminalRepository {
       ]).timeout(Duration(seconds: host.connectionTimeoutSeconds));
     } on TimeoutException {
       session.close();
-      throw AppFailure(AppLocalizationsHolder.current.terminalErrorMoshStartupTimeout);
+      throw AppFailure(
+        AppLocalizationsHolder.current.terminalErrorMoshStartupTimeout,
+      );
     }
 
     return MoshServerConfig.parse(output.toString(), host: host.host.trim());
@@ -124,6 +128,10 @@ class MoshTerminalSession
   @override
   Future<void> get done => _session.done;
 
+  /// dart_mosh does not report why a session ended, so keep the tab.
+  @override
+  bool get exitedCleanly => false;
+
   @override
   Stream<int> get echoAcks => _session.echoAcks;
 
@@ -138,7 +146,9 @@ class MoshTerminalSession
   @override
   int sendWithInputState(List<int> data) {
     if (_closed) {
-      throw AppFailure(AppLocalizationsHolder.current.terminalErrorMoshSessionClosed);
+      throw AppFailure(
+        AppLocalizationsHolder.current.terminalErrorMoshSessionClosed,
+      );
     }
     return _session.send(data);
   }

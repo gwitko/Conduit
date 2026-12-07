@@ -88,8 +88,7 @@ class AlwaysAuthenticates implements AppAuthenticator {
   @override
   Future<AppAuthenticationResult> authenticate(
     AppAuthenticationPrompt prompt,
-  ) async =>
-      AppAuthenticationResult.success;
+  ) async => AppAuthenticationResult.success;
 
   @override
   Future<bool> canAuthenticate() async => true;
@@ -99,8 +98,7 @@ class UnavailableAuthenticator implements AppAuthenticator {
   @override
   Future<AppAuthenticationResult> authenticate(
     AppAuthenticationPrompt prompt,
-  ) async =>
-      AppAuthenticationResult.unavailable;
+  ) async => AppAuthenticationResult.unavailable;
 
   @override
   Future<bool> canAuthenticate() async => false;
@@ -235,6 +233,9 @@ class PendingTerminalRepository implements SshTerminalRepository {
 
 class FakeTerminalSession implements SshTerminalSession {
   @override
+  bool get exitedCleanly => false;
+
+  @override
   Future<void> get done => Completer<void>().future;
 
   @override
@@ -254,6 +255,9 @@ class FakeTerminalSession implements SshTerminalSession {
 }
 
 class TrackableTerminalSession implements SshTerminalSession {
+  @override
+  bool get exitedCleanly => false;
+
   TrackableTerminalSession({this.completeAfterSends});
 
   final int? completeAfterSends;
@@ -309,6 +313,9 @@ class ImmediateTerminalRepository implements SshTerminalRepository {
 
 class FakeRoamingTerminalSession
     implements SshTerminalSession, RoamingTerminalSession {
+  @override
+  bool get exitedCleanly => false;
+
   final Completer<void> _done = Completer<void>();
   int rehomeCount = 0;
 
@@ -342,6 +349,9 @@ class FakeRoamingTerminalSession
 
 class FakePredictiveTerminalSession
     implements SshTerminalSession, PredictiveTerminalSession {
+  @override
+  bool get exitedCleanly => false;
+
   FakePredictiveTerminalSession({
     this.smoothedRtt = const Duration(milliseconds: 180),
   });
