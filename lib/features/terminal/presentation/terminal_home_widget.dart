@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
+import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_widget_screen.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
@@ -11,16 +12,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-
-/// Activity of a session as the home-screen widget shows it.
-enum TerminalWidgetState {
-  none,
-  connecting,
-  working,
-  waiting,
-  idle,
-  disconnected,
-}
 
 /// Tracks whether a session's screen is busy or has gone quiet.
 ///
@@ -98,7 +89,8 @@ class TerminalActivityTracker {
 class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   TerminalHomeWidget(
     this._workspace,
-    this._theme, [
+    this._theme,
+    this._hosts, [
     this._channel = const MethodChannel(channelName),
   ]);
 
@@ -107,6 +99,8 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
 
   final TerminalWorkspaceController _workspace;
   final ThemeController _theme;
+  final HostsController _hosts;
+  String? _lastHosts;
   TerminalWidgetScreen? _screen;
   final MethodChannel _channel;
   final Map<TerminalSessionController, TerminalActivityTracker> _trackers = {};
@@ -128,7 +122,9 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _channel.setMethodCallHandler(_handleCall);
     _workspace.addListener(_syncSessions);
+    _hosts.addListener(_pushHosts);
     _syncSessions();
+    _pushHosts();
     _timer = Timer.periodic(_tick, (_) => _sampleAll());
     try {
       final opens =
@@ -224,39 +220,45 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   /// Sends the active session's screen to the widget when it has changed.
   void _push() {
     if (!_started) return;
-    final session = _workspace.activeSession;
     final theme = _terminalTheme();
-    final Map<String, Object?> snapshot;
-    if (session == null) {
-      snapshot = {
-        'hostId': null,
-        'title': 'Conduit',
-        'state': TerminalWidgetState.none.name,
-        'font': _fontName(),
-        'bg': theme.background.toARGB32(),
-        'fg': theme.foreground.toARGB32(),
-        'lines': const <String>[],
-      };
-    } else {
-      var screen = _screen;
-      if (screen == null || !identical(screen.theme, theme)) {
-        screen = _screen = TerminalWidgetScreen(theme);
-      }
-      snapshot = {
-        'hostId': session.host.id,
-        'title': session.title,
-        'state': _stateOf(session).name,
-        'cols': session.terminal.viewWidth,
-        'bg': theme.background.toARGB32(),
-        'fg': theme.foreground.toARGB32(),
-        'font': _fontName(),
-        'lines': screen.encode(session.terminal),
-      };
+    var screen = _screen;
+    if (screen == null || !identical(screen.theme, theme)) {
+      screen = _screen = TerminalWidgetScreen(theme);
     }
-    final key = snapshot.toString();
+    // Every open session, so each widget can show the host it is bound to.
+    final seen = <String>{};
+    final sessions = <Map<String, Object?>>[];
+    for (final session in _workspace.sessions) {
+      if (!seen.add(session.host.id)) continue;
+      sessions.add({
+        'hostId': session.host.id,
+        'cols': session.terminal.viewWidth,
+        'lines': screen.encode(session.terminal),
+      });
+    }
+    final frame = <String, Object?>{
+      'active': _workspace.activeSession?.host.id,
+      'bg': theme.background.toARGB32(),
+      'fg': theme.foreground.toARGB32(),
+      'font': _fontName(),
+      'sessions': sessions,
+    };
+    final key = frame.toString();
     if (key == _lastPushed) return;
     _lastPushed = key;
-    _invoke('update', snapshot);
+    _invoke('update', frame);
+  }
+
+  /// Hands the saved hosts' ids and names to the widget's host picker.
+  void _pushHosts() {
+    if (!_started) return;
+    final hosts = [
+      for (final host in _hosts.hosts) {'id': host.id, 'name': host.name},
+    ];
+    final key = hosts.toString();
+    if (key == _lastHosts) return;
+    _lastHosts = key;
+    _invoke('setHosts', hosts);
   }
 
   String _fontName() =>
@@ -273,22 +275,6 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
         WidgetsBinding.instance.platformDispatcher.platformBrightness,
     };
     return _theme.palette.terminalThemeFor(brightness);
-  }
-
-  TerminalWidgetState _stateOf(TerminalSessionController session) {
-    switch (session.status) {
-      case TerminalConnectionStatus.idle:
-      case TerminalConnectionStatus.connecting:
-        return TerminalWidgetState.connecting;
-      case TerminalConnectionStatus.disconnected:
-      case TerminalConnectionStatus.failed:
-        return TerminalWidgetState.disconnected;
-      case TerminalConnectionStatus.connected:
-        final tracker = _trackers[session];
-        if (tracker?.working ?? false) return TerminalWidgetState.working;
-        if (tracker?.waiting ?? false) return TerminalWidgetState.waiting;
-        return TerminalWidgetState.idle;
-    }
   }
 
   void _invoke(String method, Object? arguments) {
@@ -331,6 +317,7 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
       _workspace.removeListener(_syncSessions);
+      _hosts.removeListener(_pushHosts);
     }
     super.dispose();
   }

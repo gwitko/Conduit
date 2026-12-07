@@ -11,4 +11,6 @@
     android:previewLayout="@layout/terminal_widget_preview"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
+    android:configure="com.gwitko.conduit.TerminalWidgetConfigureActivity"
+    android:widgetFeatures="reconfigurable"
     android:widgetCategory="home_screen" />

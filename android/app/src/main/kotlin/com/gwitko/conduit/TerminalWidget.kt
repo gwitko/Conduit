@@ -17,6 +17,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.fonts.Font
 import android.graphics.fonts.FontFamily
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
@@ -25,6 +26,8 @@ import android.widget.RemoteViews
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.roundToInt
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * Home-screen widget that mirrors the screen of the Conduit session that was
@@ -48,20 +51,29 @@ class TerminalWidgetProvider : AppWidgetProvider() {
     ) {
         TerminalWidgetBridge.renderAll(context, intArrayOf(appWidgetId))
     }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        for (id in appWidgetIds) TerminalWidgetBridge.unbind(context, id)
+    }
 }
 
 /** One run of cells sharing a style, starting at terminal column [col]. */
 private class Run(val col: Int, val text: String, val fg: Int, val bg: Int, val attrs: Int)
 
-private class Snapshot(
-    val hostId: String?,
-    val title: String,
-    val state: String,
+/** The screen of one open session. */
+private class SessionScreen(
+    val hostId: String,
     val columns: Int,
+    val lines: List<List<Run>>,
+)
+
+/** Everything Dart sent in its latest update. */
+private class Frame(
+    val activeHostId: String?,
     val background: Int,
     val foreground: Int,
     val nerdFont: Boolean,
-    val lines: List<List<Run>>,
+    val sessions: Map<String, SessionScreen>,
 )
 
 object TerminalWidgetBridge {
@@ -91,27 +103,70 @@ object TerminalWidgetBridge {
     // empty widget still matches the app after a reboot.
     private const val PREFS = "terminal_widget_theme"
 
+    // Which host each widget shows, and the saved hosts' ids and names for
+    // the picker. An empty host id means "follow the active tab".
+    private const val BINDINGS = "terminal_widget_bindings"
+    private const val KEY_HOSTS = "hosts"
+
     /**
-     * Latest snapshot, held in memory only so terminal output never reaches
-     * disk. After the process dies the session is gone too, and the widget
-     * falls back to "No open session".
+     * Latest frame, held in memory only so terminal output never reaches
+     * disk. After the process dies the sessions are gone too, and widgets
+     * fall back to their empty state.
      */
     @Volatile
-    private var latest: Snapshot? = null
+    private var latest: Frame? = null
 
     private var nerdTypeface: Typeface? = null
 
-    /** Stores the latest snapshot and redraws every placed widget. */
+    /** Stores the latest frame and redraws every placed widget. */
     fun update(context: Context, raw: Map<String, Any?>) {
-        val snapshot = parse(raw)
-        latest = snapshot
+        val frame = parse(raw)
+        latest = frame
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt("bg", snapshot.background)
-            .putInt("fg", snapshot.foreground)
-            .putBoolean("nerd", snapshot.nerdFont)
+            .putInt("bg", frame.background)
+            .putInt("fg", frame.foreground)
+            .putBoolean("nerd", frame.nerdFont)
             .apply()
         renderAll(context, null)
     }
+
+    /** Remembers the saved hosts so the picker can list them. */
+    fun setHosts(context: Context, hosts: List<*>) {
+        val json = JSONArray()
+        for (host in hosts) {
+            val map = host as? Map<*, *> ?: continue
+            val id = map["id"] as? String ?: continue
+            json.put(JSONObject().put("id", id).put("name", map["name"] as? String ?: id))
+        }
+        bindings(context).edit().putString(KEY_HOSTS, json.toString()).apply()
+        renderAll(context, null)
+    }
+
+    /** Saved hosts as (id, name), in the app's order. */
+    fun hosts(context: Context): List<Pair<String, String>> {
+        val raw = bindings(context).getString(KEY_HOSTS, null) ?: return emptyList()
+        val json = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
+        return (0 until json.length()).mapNotNull { index ->
+            val item = json.optJSONObject(index) ?: return@mapNotNull null
+            item.optString("id").takeIf { it.isNotEmpty() }?.let { it to item.optString("name", it) }
+        }
+    }
+
+    /** Binds a widget to a host, or to the active tab when [hostId] is empty. */
+    fun bind(context: Context, widgetId: Int, hostId: String) {
+        bindings(context).edit().putString("w$widgetId", hostId).apply()
+        renderAll(context, intArrayOf(widgetId))
+    }
+
+    fun unbind(context: Context, widgetId: Int) {
+        bindings(context).edit().remove("w$widgetId").apply()
+    }
+
+    private fun boundHostId(context: Context, widgetId: Int): String? =
+        bindings(context).getString("w$widgetId", null)?.takeIf { it.isNotEmpty() }
+
+    private fun bindings(context: Context) =
+        context.getSharedPreferences(BINDINGS, Context.MODE_PRIVATE)
 
     fun hasWidgets(context: Context): Boolean = widgetIds(context).isNotEmpty()
 
@@ -119,17 +174,25 @@ object TerminalWidgetBridge {
         val manager = AppWidgetManager.getInstance(context)
         val targets = ids ?: widgetIds(context)
         if (targets.isEmpty()) return
-        val snapshot = latest
+        val frame = latest
+        val names = hosts(context).toMap()
         for (id in targets) {
+            val bound = boundHostId(context, id)
+            val hostId = bound ?: frame?.activeHostId
+            val screen = hostId?.let { frame?.sessions?.get(it) }
+            val (title, hint) = when {
+                bound != null -> (names[bound] ?: "Host removed") to "Tap to connect"
+                else -> "No open session" to "Tap to open Conduit"
+            }
             val (width, height) = widgetSizePx(context, manager, id)
             val views = RemoteViews(context.packageName, R.layout.terminal_widget)
             views.setImageViewBitmap(
                 R.id.terminal_widget_image,
-                draw(context, snapshot, width, height),
+                draw(context, frame, screen, title, hint, width, height),
             )
             views.setOnClickPendingIntent(
                 R.id.terminal_widget_image,
-                openSessionIntent(context, snapshot?.hostId),
+                openSessionIntent(context, hostId),
             )
             manager.updateAppWidget(id, views)
         }
@@ -174,6 +237,9 @@ object TerminalWidgetBridge {
     private fun openSessionIntent(context: Context, hostId: String?): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             action = ACTION_OPEN_SESSION
+            // Extras do not make PendingIntents distinct; the data does, so
+            // widgets for different hosts never share one.
+            data = Uri.parse("conduit-widget://open/${Uri.encode(hostId ?: "")}")
             if (hostId != null) putExtra(EXTRA_HOST_ID, hostId)
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
@@ -185,8 +251,28 @@ object TerminalWidgetBridge {
         )
     }
 
-    private fun parse(raw: Map<String, Any?>): Snapshot {
-        val lines = (raw["lines"] as? List<*>).orEmpty().map { line ->
+    private fun parse(raw: Map<String, Any?>): Frame {
+        val sessions = (raw["sessions"] as? List<*>).orEmpty().mapNotNull { item ->
+            val session = item as? Map<*, *> ?: return@mapNotNull null
+            val hostId = session["hostId"] as? String ?: return@mapNotNull null
+            SessionScreen(
+                hostId = hostId,
+                columns = (session["cols"] as? Number)?.toInt() ?: 80,
+                lines = parseLines(session["lines"] as? List<*>),
+            )
+        }
+        return Frame(
+            activeHostId = (raw["active"] as? String)?.takeIf { it.isNotEmpty() },
+            // ARGB values above 0x7FFFFFFF arrive as Long, so read any Number.
+            background = (raw["bg"] as? Number)?.toInt() ?: DEFAULT_BACKGROUND,
+            foreground = (raw["fg"] as? Number)?.toInt() ?: DEFAULT_FOREGROUND,
+            nerdFont = raw["font"] == "nerd",
+            sessions = sessions.associateBy { it.hostId },
+        )
+    }
+
+    private fun parseLines(lines: List<*>?): List<List<Run>> =
+        lines.orEmpty().map { line ->
             val map = line as? Map<*, *> ?: return@map emptyList<Run>()
             val texts = (map["t"] as? List<*>).orEmpty()
             val styles = map["s"] as? IntArray ?: IntArray(0)
@@ -196,18 +282,6 @@ object TerminalWidgetBridge {
                 Run(styles[base], text, styles[base + 1], styles[base + 2], styles[base + 3])
             }
         }
-        return Snapshot(
-            hostId = (raw["hostId"] as? String)?.takeIf { it.isNotEmpty() },
-            title = raw["title"] as? String ?: "Conduit",
-            state = raw["state"] as? String ?: "none",
-            // ARGB values above 0x7FFFFFFF arrive as Long, so read any Number.
-            columns = (raw["cols"] as? Number)?.toInt() ?: 80,
-            background = (raw["bg"] as? Number)?.toInt() ?: DEFAULT_BACKGROUND,
-            foreground = (raw["fg"] as? Number)?.toInt() ?: DEFAULT_FOREGROUND,
-            nerdFont = raw["font"] == "nerd",
-            lines = lines,
-        )
-    }
 
     /** The widget's size in pixels, as the launcher lays it out in portrait. */
     private fun widgetSizePx(
@@ -237,13 +311,22 @@ object TerminalWidgetBridge {
         return (widthDp * density).roundToInt() to (heightDp * density).roundToInt()
     }
 
-    private fun draw(context: Context, snapshot: Snapshot?, width: Int, height: Int): Bitmap {
+    private fun draw(
+        context: Context,
+        frame: Frame?,
+        screen: SessionScreen?,
+        emptyTitle: String,
+        emptyHint: String,
+        width: Int,
+        height: Int,
+    ): Bitmap {
         val bitmap = Bitmap.createBitmap(max(width, 1), max(height, 1), Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val dp = context.resources.displayMetrics.density
         val savedTheme = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val background = snapshot?.background ?: savedTheme.getInt("bg", DEFAULT_BACKGROUND)
-        val foreground = snapshot?.foreground ?: savedTheme.getInt("fg", DEFAULT_FOREGROUND)
+        val background = frame?.background ?: savedTheme.getInt("bg", DEFAULT_BACKGROUND)
+        val foreground = frame?.foreground ?: savedTheme.getInt("fg", DEFAULT_FOREGROUND)
+        val nerdFont = frame?.nerdFont ?: savedTheme.getBoolean("nerd", true)
 
         val clip = Path().apply {
             addRoundRect(
@@ -261,23 +344,23 @@ object TerminalWidgetBridge {
         val areaWidth = width - 2 * pad
         val areaHeight = height - top - pad
 
-        if (snapshot == null || snapshot.state == "none") {
-            drawEmpty(context, canvas, width, height, foreground)
+        if (screen == null) {
+            drawEmpty(context, canvas, width, height, foreground, emptyTitle, emptyHint)
             return bitmap
         }
 
         // Size the font so the terminal's full width fits the widget exactly.
-        val columns = max(snapshot.columns, 20)
+        val columns = max(screen.columns, 20)
         val cellWidth = areaWidth / columns
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-            typeface = terminalTypeface(context, snapshot.nerdFont)
+            typeface = terminalTypeface(context, nerdFont)
             textSize = 100f
         }
         paint.textSize = 100f * cellWidth / paint.measureText("M")
         val metrics = paint.fontMetrics
         val lineHeight = metrics.descent - metrics.ascent
         val rowsThatFit = max(floor(areaHeight / lineHeight).toInt(), 1)
-        val visible = snapshot.lines.takeLast(rowsThatFit)
+        val visible = screen.lines.takeLast(rowsThatFit)
 
         val fill = Paint()
         visible.forEachIndexed { row, runs ->
@@ -314,6 +397,8 @@ object TerminalWidgetBridge {
         width: Int,
         height: Int,
         foreground: Int,
+        title: String,
+        hint: String,
     ) {
         val dp = context.resources.displayMetrics.density
         // Scale with the widget, within readable bounds.
@@ -334,7 +419,6 @@ object TerminalWidgetBridge {
         val cx = width / 2f
         var y = (height - (titleHeight + gap + hintHeight)) / 2f
 
-        val title = "No open session"
         canvas.drawText(
             title,
             cx - titlePaint.measureText(title) / 2f,
@@ -342,7 +426,6 @@ object TerminalWidgetBridge {
             titlePaint,
         )
         y += titleHeight + gap
-        val hint = "Tap to open Conduit"
         canvas.drawText(
             hint,
             cx - hintPaint.measureText(hint) / 2f,

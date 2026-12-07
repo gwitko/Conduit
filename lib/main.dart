@@ -107,6 +107,7 @@ void main() {
   final terminalHomeWidget = TerminalHomeWidget(
     workspaceController,
     themeController,
+    hostsController,
   );
 
   unawaited(themeController.load());

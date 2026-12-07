@@ -107,6 +107,13 @@ class MainActivity : FlutterFragmentActivity() {
                     TerminalWidgetBridge.update(applicationContext, snapshot)
                     result.success(null)
                 }
+                "setHosts" -> {
+                    TerminalWidgetBridge.setHosts(
+                        applicationContext,
+                        call.arguments as? List<*> ?: emptyList<Any>(),
+                    )
+                    result.success(null)
+                }
                 "hasWidgets" -> result.success(
                     TerminalWidgetBridge.hasWidgets(applicationContext),
                 )
