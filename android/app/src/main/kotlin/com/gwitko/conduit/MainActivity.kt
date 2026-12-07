@@ -142,6 +142,27 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         terminalWidgetChannel = widgetChannel
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            APP_INFO_CHANNEL,
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                // Store builds must not link to outside payments, tips included.
+                "supportLinks" -> result.success(BuildConfig.FLAVOR == "full")
+                "openUrl" -> {
+                    val url = call.arguments as? String
+                    if (url == null || !url.startsWith("https://")) {
+                        result.success(false)
+                    } else {
+                        val opened = runCatching {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        }.isSuccess
+                        result.success(opened)
+                    }
+                }
+                else -> result.notImplemented()
+            }
+        }
         captureSshLink(intent)
         captureWidgetOpen(intent)
     }
@@ -240,6 +261,7 @@ class MainActivity : FlutterFragmentActivity() {
         const val LOCAL_SHELL_CHANNEL = "conduit/local_shell"
         const val SSH_LINK_CHANNEL = "conduit/ssh_link"
         const val TERMINAL_WIDGET_CHANNEL = "conduit/terminal_widget"
+        const val APP_INFO_CHANNEL = "conduit/app_info"
         private const val NOTIFICATION_PERMISSION_REQUEST_CODE = 2001
         private const val SHARED_STORAGE_PERMISSION_REQUEST_CODE = 2002
     }

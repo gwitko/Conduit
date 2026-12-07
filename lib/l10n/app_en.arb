@@ -1114,5 +1114,15 @@
       }
     }
   },
-  "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying..."
+  "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying...",
+  "supportTitle": "You made it through all {count} themes",
+  "@supportTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supportSubtitle": "Conduit is free and made by one person. If it earns a spot on your phone, a coffee keeps it going.",
+  "supportButton": "Support on Ko-fi"
 }
