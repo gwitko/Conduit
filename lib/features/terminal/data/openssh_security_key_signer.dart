@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cbor/cbor.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:dartssh2/dartssh2.dart';
 import 'package:fido2/fido2_client.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import '../domain/security_key_interaction.dart';
@@ -253,19 +255,21 @@ class OpenSshSecurityKeySigner {
             AppLocalizationsHolder.current.securityKeyNotHoldLabel(entry.label),
           );
           throw SSHSecurityKeyNotPresentError(
-            AppLocalizationsHolder.current.securityKeyNotOnPresented(entry.label),
+            AppLocalizationsHolder.current.securityKeyNotOnPresented(
+              entry.label,
+            ),
           );
         }
         onStatus?.call(
-          AppLocalizationsHolder.current.securityKeyHoldsKeyPresentInstead(entry.label),
+          AppLocalizationsHolder.current.securityKeyHoldsKeyPresentInstead(
+            entry.label,
+          ),
         );
         continue;
       } catch (error) {
         if (!nfcRetried && _shouldRetryNfc(device, error)) {
           nfcRetried = true;
-          onStatus?.call(
-            AppLocalizationsHolder.current.securityKeyNfcRetrying,
-          );
+          onStatus?.call(AppLocalizationsHolder.current.securityKeyNfcRetrying);
           continue;
         }
         rethrow;
@@ -295,18 +299,26 @@ class OpenSshSecurityKeySigner {
     }
     final index = selection.index;
     if (index == null || index < 0 || index >= session.entries.length) {
-      onStatus?.call(AppLocalizationsHolder.current.securityKeySelectionCancelled);
-      throw StateError(AppLocalizationsHolder.current.securityKeySelectionCancelled);
+      onStatus?.call(
+        AppLocalizationsHolder.current.securityKeySelectionCancelled,
+      );
+      throw StateError(
+        AppLocalizationsHolder.current.securityKeySelectionCancelled,
+      );
     }
     final entry = session.entries[index];
     session.selectedEntry = entry;
-    onStatus?.call(AppLocalizationsHolder.current.securityKeyUsing(entry.label));
+    onStatus?.call(
+      AppLocalizationsHolder.current.securityKeyUsing(entry.label),
+    );
     return entry;
   }
 
   String _waitingMessage(_SecurityKeySession session) {
     return session.entries.length > 1
-        ? AppLocalizationsHolder.current.securityKeyWaitingForAny('${session.entries.length}')
+        ? AppLocalizationsHolder.current.securityKeyWaitingForAny(
+            '${session.entries.length}',
+          )
         : AppLocalizationsHolder.current.securityKeyWaitingForKey;
   }
 
@@ -368,12 +380,7 @@ class OpenSshSecurityKeySigner {
     final request = GetAssertionRequest(
       rpId: keyPair.application,
       clientDataHash: clientDataHash,
-      allowList: [
-        PublicKeyCredentialDescriptor(
-          type: 'public-key',
-          id: keyPair.keyHandle,
-        ),
-      ],
+      allowList: [CanonicalCredentialDescriptor(keyPair.keyHandle)],
       options: {'up': false},
       pinAuth: pinAuth,
       pinProtocol: pinProtocol,
@@ -430,11 +437,11 @@ class OpenSshSecurityKeySigner {
           AppLocalizationsHolder.current.securityKeySwitchingTo(present.label),
         );
       } else if (session.allOthersKnownAbsent(entry)) {
-        onStatus?.call(
-          AppLocalizationsHolder.current.securityKeyHoldsNoSaved,
-        );
+        onStatus?.call(AppLocalizationsHolder.current.securityKeyHoldsNoSaved);
       } else {
-        onStatus?.call(AppLocalizationsHolder.current.securityKeyNotOnThisKey(entry.label));
+        onStatus?.call(
+          AppLocalizationsHolder.current.securityKeyNotOnThisKey(entry.label),
+        );
       }
     }
     return SSHSecurityKeyNotPresentError(
@@ -468,12 +475,7 @@ class OpenSshSecurityKeySigner {
     return GetAssertionRequest(
       rpId: keyPair.application,
       clientDataHash: clientDataHash,
-      allowList: [
-        PublicKeyCredentialDescriptor(
-          type: 'public-key',
-          id: keyPair.keyHandle,
-        ),
-      ],
+      allowList: [CanonicalCredentialDescriptor(keyPair.keyHandle)],
       options: {'up': true},
       pinAuth: pinAuth?.authParam,
       pinProtocol: pinAuth?.protocolVersion,
@@ -488,7 +490,9 @@ class OpenSshSecurityKeySigner {
     onStatus?.call(AppLocalizationsHolder.current.securityKeyPinRequiredShort);
     final pin = await pinRequest(retriesRemaining: retriesRemaining);
     if (pin == null || pin.isEmpty) {
-      throw StateError(AppLocalizationsHolder.current.securityKeyPinEntryCancelled);
+      throw StateError(
+        AppLocalizationsHolder.current.securityKeyPinEntryCancelled,
+      );
     }
     return pin;
   }
@@ -548,10 +552,14 @@ class OpenSshSecurityKeySigner {
 
     for (var attempt = 0; attempt < 3; attempt++) {
       final retriesRemaining = await _pinRetries(clientPin);
-      onStatus?.call(AppLocalizationsHolder.current.securityKeyPinRequiredShort);
+      onStatus?.call(
+        AppLocalizationsHolder.current.securityKeyPinRequiredShort,
+      );
       final pin = await pinRequest(retriesRemaining: retriesRemaining);
       if (pin == null || pin.isEmpty) {
-        throw StateError(AppLocalizationsHolder.current.securityKeyPinEntryCancelled);
+        throw StateError(
+          AppLocalizationsHolder.current.securityKeyPinEntryCancelled,
+        );
       }
 
       try {
@@ -587,7 +595,9 @@ class OpenSshSecurityKeySigner {
     if (protocols.contains(1)) {
       return PinProtocolV1();
     }
-    throw StateError(AppLocalizationsHolder.current.securityKeyPinProtocolUnsupported);
+    throw StateError(
+      AppLocalizationsHolder.current.securityKeyPinProtocolUnsupported,
+    );
   }
 
   static String _interactionMessage(CtapDevice device) {
@@ -614,7 +624,9 @@ class OpenSshSecurityKeySigner {
 
   static (int, int) _parseAuthenticatorData(List<int> authData) {
     if (authData.length < 37) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyAuthenticatorDataShort);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyAuthenticatorDataShort,
+      );
     }
     final flags = authData[32];
     final counter = ByteData.sublistView(
@@ -633,7 +645,9 @@ class OpenSshSecurityKeySigner {
     final r = reader.readInteger();
     final s = reader.readInteger();
     if (reader.offset != sequenceEnd || sequenceEnd != signature.length) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyMalformedSignature,
+      );
     }
     return (r, s);
   }
@@ -753,14 +767,18 @@ class _DerReader {
 
   void expect(int byte) {
     if (offset >= _bytes.length || _bytes[offset] != byte) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyMalformedSignature,
+      );
     }
     offset++;
   }
 
   int readLength() {
     if (offset >= _bytes.length) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyMalformedSignature,
+      );
     }
     final first = _bytes[offset++];
     if (first & 0x80 == 0) {
@@ -768,12 +786,16 @@ class _DerReader {
     }
     final lengthBytes = first & 0x7f;
     if (lengthBytes == 0 || lengthBytes > 4) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyMalformedSignature,
+      );
     }
     var length = 0;
     for (var i = 0; i < lengthBytes; i++) {
       if (offset >= _bytes.length) {
-        throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+        throw FormatException(
+          AppLocalizationsHolder.current.securityKeyMalformedSignature,
+        );
       }
       length = (length << 8) | _bytes[offset++];
     }
@@ -784,7 +806,9 @@ class _DerReader {
     expect(0x02);
     final length = readLength();
     if (length <= 0 || offset + length > _bytes.length) {
-      throw FormatException(AppLocalizationsHolder.current.securityKeyMalformedSignature);
+      throw FormatException(
+        AppLocalizationsHolder.current.securityKeyMalformedSignature,
+      );
     }
     final valueBytes = _bytes.sublist(offset, offset + length);
     offset += length;
@@ -795,4 +819,22 @@ class _DerReader {
     }
     return value;
   }
+}
+
+/// A credential descriptor in CTAP2 canonical CBOR (#157).
+///
+/// The fido2 package writes `{"type", "id"}`, but canonical order sorts the
+/// shorter key first: `{"id", "type"}`, as libfido2 sends it. YubiKeys and
+/// Nitrokeys accept either order; SoloKey 2 rejects the other with
+/// `CTAP2_ERR_INVALID_CBOR`.
+@visibleForTesting
+class CanonicalCredentialDescriptor extends PublicKeyCredentialDescriptor {
+  CanonicalCredentialDescriptor(List<int> id)
+    : super(type: 'public-key', id: id);
+
+  @override
+  CborValue toCbor() => CborMap({
+    CborString('id'): CborBytes(id),
+    CborString('type'): CborString(type),
+  });
 }
