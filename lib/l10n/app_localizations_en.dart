@@ -202,6 +202,33 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the PIN for your hardware security key.';
 
   @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionGeneral => 'General';
+
+  @override
+  String get settingsSectionSecurity => 'Security';
+
+  @override
+  String get settingsSectionData => 'Data';
+
+  @override
+  String get settingsSectionAbout => 'About';
+
+  @override
+  String get settingsAppearanceHint => 'Theme, palette and home screen';
+
+  @override
+  String get settingsTerminalHint => 'Font, extra keys, mouse and tabs';
+
+  @override
+  String get settingsKeysHint => 'SSH keys, security keys and new devices';
+
+  @override
+  String get settingsTrustedKeysHint => 'Host keys and certificate authorities';
+
+  @override
   String get languageTitle => 'Language';
 
   @override

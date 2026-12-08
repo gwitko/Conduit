@@ -482,6 +482,60 @@ abstract class AppLocalizations {
   /// **'Enter the PIN for your hardware security key.'**
   String get securityKeyPinBody;
 
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsSectionGeneral;
+
+  /// No description provided for @settingsSectionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSectionSecurity;
+
+  /// No description provided for @settingsSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Data'**
+  String get settingsSectionData;
+
+  /// No description provided for @settingsSectionAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get settingsSectionAbout;
+
+  /// No description provided for @settingsAppearanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme, palette and home screen'**
+  String get settingsAppearanceHint;
+
+  /// No description provided for @settingsTerminalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Font, extra keys, mouse and tabs'**
+  String get settingsTerminalHint;
+
+  /// No description provided for @settingsKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH keys, security keys and new devices'**
+  String get settingsKeysHint;
+
+  /// No description provided for @settingsTrustedKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Host keys and certificate authorities'**
+  String get settingsTrustedKeysHint;
+
   /// No description provided for @languageTitle.
   ///
   /// In en, this message translates to:

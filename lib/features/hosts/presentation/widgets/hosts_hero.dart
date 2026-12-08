@@ -6,26 +6,16 @@ class HostsHero extends StatelessWidget {
   const HostsHero({
     required this.hostCount,
     required this.activeSessionCount,
-    required this.onLanguage,
-    required this.onAppearance,
-    required this.onTrustedKeys,
+    required this.onSettings,
     required this.onLock,
-    required this.onAbout,
-    this.onKeys,
     required this.onOpenSessions,
     super.key,
   });
 
   final int hostCount;
   final int activeSessionCount;
-  final VoidCallback onLanguage;
-  final VoidCallback onAppearance;
-  final VoidCallback onTrustedKeys;
+  final VoidCallback onSettings;
   final VoidCallback onLock;
-  final VoidCallback onAbout;
-
-  /// Opens the keychain (#158); null hides the button.
-  final VoidCallback? onKeys;
   final VoidCallback? onOpenSessions;
 
   @override
@@ -64,35 +54,14 @@ class HostsHero extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _ToolbarButton(
-                        tooltip: l10n.languageTitle,
-                        icon: Icons.translate_rounded,
-                        onPressed: onLanguage,
-                      ),
-                      _ToolbarButton(
-                        tooltip: l10n.hostsTrustedKeys,
-                        icon: Icons.shield_outlined,
-                        onPressed: onTrustedKeys,
-                      ),
-                      if (onKeys != null)
-                        _ToolbarButton(
-                          tooltip: l10n.keysTitle,
-                          icon: Icons.key_rounded,
-                          onPressed: onKeys!,
-                        ),
-                      _ToolbarButton(
-                        tooltip: l10n.appearanceTitle,
-                        icon: Icons.palette_outlined,
-                        onPressed: onAppearance,
-                      ),
-                      _ToolbarButton(
                         tooltip: l10n.hostsLock,
                         icon: Icons.lock_outline_rounded,
                         onPressed: onLock,
                       ),
                       _ToolbarButton(
-                        tooltip: l10n.aboutTitle,
-                        icon: Icons.info_outline_rounded,
-                        onPressed: onAbout,
+                        tooltip: l10n.settingsTitle,
+                        icon: Icons.settings_outlined,
+                        onPressed: onSettings,
                       ),
                     ],
                   ),

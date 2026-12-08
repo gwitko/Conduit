@@ -50,8 +50,24 @@ Future<String> conduitDebugInfo() async {
   ].join('\n');
 }
 
+/// About Conduit as a page, opened from Settings.
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.aboutTitle)),
+      body: const _AboutSheet(asPage: true),
+    );
+  }
+}
+
 class _AboutSheet extends StatefulWidget {
-  const _AboutSheet();
+  const _AboutSheet({this.asPage = false});
+
+  /// Inside [AboutPage], whose app bar carries the title.
+  final bool asPage;
 
   @override
   State<_AboutSheet> createState() => _AboutSheetState();
@@ -83,6 +99,7 @@ class _AboutSheetState extends State<_AboutSheet> {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     return SafeArea(
+      top: !widget.asPage,
       bottom: shouldApplyBottomSafeArea(context),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -163,14 +180,16 @@ class _AboutSheetState extends State<_AboutSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.aboutTitle,
-                    style: theme.textTheme.headlineSmall,
+                if (!widget.asPage) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.aboutTitle,
+                      style: theme.textTheme.headlineSmall,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 4),
+                  const SizedBox(height: 4),
+                ],
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   child: Text(

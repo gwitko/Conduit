@@ -2,12 +2,9 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/l10n/locale_controller.dart';
-import 'package:conduit/core/presentation/about_sheet.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
-import 'package:conduit/core/presentation/language_sheet.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
-import 'package:conduit/core/presentation/theme_sheet.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
@@ -31,6 +28,7 @@ import 'package:conduit/features/local_shell/presentation/local_shell_controller
 import 'package:conduit/features/local_shell/presentation/local_shell_instance_page.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_setup_page.dart';
 import 'package:conduit/features/local_shell/presentation/widgets/local_shell_section.dart';
+import 'package:conduit/features/settings/presentation/settings_page.dart';
 import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
@@ -298,21 +296,8 @@ class _HostsPageState extends State<HostsPage> {
                         hostCount: widget.hostsController.hosts.length,
                         activeSessionCount:
                             widget.workspaceController.sessions.length,
-                        onLanguage: () => showLanguageSheet(
-                          context: context,
-                          controller: widget.localeController,
-                        ),
-                        onAppearance: () => showThemeSheet(
-                          context: context,
-                          controller: widget.themeController,
-                          backupService: widget.backupService,
-                        ),
-                        onTrustedKeys: _openTrustedKeys,
-                        onKeys: widget.keychainController == null
-                            ? null
-                            : _openKeys,
+                        onSettings: _openSettings,
                         onLock: _lock,
-                        onAbout: () => showAboutConduitSheet(context: context),
                         onOpenSessions: widget.workspaceController.hasSessions
                             ? _openTerminalWorkspace
                             : null,
@@ -693,6 +678,20 @@ class _HostsPageState extends State<HostsPage> {
           keychain: keychain,
           hosts: widget.hostsController,
           installer: widget.authorizedKeysInstaller,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(
+          themeController: widget.themeController,
+          localeController: widget.localeController,
+          backupService: widget.backupService,
+          onTrustedKeys: _openTrustedKeys,
+          onKeys: widget.keychainController == null ? null : _openKeys,
         ),
       ),
     );

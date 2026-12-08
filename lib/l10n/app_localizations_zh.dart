@@ -201,6 +201,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get securityKeyPinBody => '请输入硬件安全密钥的 PIN 码。';
 
   @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get settingsSectionGeneral => '通用';
+
+  @override
+  String get settingsSectionSecurity => '安全';
+
+  @override
+  String get settingsSectionData => '数据';
+
+  @override
+  String get settingsSectionAbout => '关于';
+
+  @override
+  String get settingsAppearanceHint => '主题、配色和主屏幕';
+
+  @override
+  String get settingsTerminalHint => '字体、附加键、鼠标和标签页';
+
+  @override
+  String get settingsKeysHint => 'SSH 密钥、安全密钥和新设备';
+
+  @override
+  String get settingsTrustedKeysHint => '主机密钥和证书颁发机构';
+
+  @override
   String get languageTitle => '语言';
 
   @override

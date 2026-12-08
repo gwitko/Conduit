@@ -106,31 +106,119 @@ class _ThemeSheet extends StatelessWidget {
                   ExpressiveSectionHeader(
                     title: context.l10n.appearanceSectionPalette,
                   ),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 8,
-                          mainAxisSpacing: 8,
-                          childAspectRatio: 1.2,
-                        ),
-                    itemCount: AppPalette.values.length,
-                    itemBuilder: (context, index) {
-                      final palette = AppPalette.values[index];
-                      return _PaletteCard(
-                        palette: palette,
-                        selected: controller.palette == palette,
-                        onTap: () => controller.setPalette(palette),
-                      );
-                    },
-                  ),
+                  _PaletteGrid(controller: controller),
                   _SupportCard(palette: controller.palette),
                 ],
               ),
             );
           },
+        );
+      },
+    );
+  }
+}
+
+/// One settings page: a back arrow, the title, and [children] in a list
+/// that rebuilds when [controller] changes.
+class _ThemeSettingsPage extends StatelessWidget {
+  const _ThemeSettingsPage({
+    required this.title,
+    required this.controller,
+    required this.children,
+  });
+
+  final String title;
+  final ThemeController controller;
+  final List<Widget> Function(BuildContext context) children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: SafeArea(
+        top: false,
+        bottom: shouldApplyBottomSafeArea(context),
+        child: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+            children: children(context),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Theme mode, palette and the home screen, opened from Settings.
+class AppearancePage extends StatelessWidget {
+  const AppearancePage({required this.controller, super.key});
+
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ThemeSettingsPage(
+      title: context.l10n.appearanceTitle,
+      controller: controller,
+      children: (context) => [
+        ExpressiveSectionHeader(title: context.l10n.appearanceSectionMode),
+        _ModeSelector(controller: controller),
+        if (defaultTargetPlatform == TargetPlatform.android) ...[
+          const SizedBox(height: _sectionGap),
+          ExpressiveSectionHeader(title: context.l10n.appearanceSectionHome),
+          _HomeAppearanceControls(controller: controller),
+        ],
+        const SizedBox(height: _sectionGap),
+        ExpressiveSectionHeader(title: context.l10n.appearanceSectionPalette),
+        _PaletteGrid(controller: controller),
+        _SupportCard(palette: controller.palette),
+      ],
+    );
+  }
+}
+
+/// Font, extra key rows, mouse and tab behaviour, opened from Settings.
+class TerminalSettingsPage extends StatelessWidget {
+  const TerminalSettingsPage({required this.controller, super.key});
+
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return _ThemeSettingsPage(
+      title: context.l10n.appearanceSectionTerminal,
+      controller: controller,
+      children: (context) => [
+        _TerminalAppearanceControls(controller: controller),
+      ],
+    );
+  }
+}
+
+class _PaletteGrid extends StatelessWidget {
+  const _PaletteGrid({required this.controller});
+
+  final ThemeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 1.2,
+      ),
+      itemCount: AppPalette.values.length,
+      itemBuilder: (context, index) {
+        final palette = AppPalette.values[index];
+        return _PaletteCard(
+          palette: palette,
+          selected: controller.palette == palette,
+          onTap: () => controller.setPalette(palette),
         );
       },
     );
