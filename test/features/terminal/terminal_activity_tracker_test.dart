@@ -37,14 +37,25 @@ void main() {
       expect(tracker.sample(2, at(120)), isFalse);
     });
 
-    test('bell from a working session means waiting', () {
+    test('a bell means waiting, even from a quiet session (#130)', () {
       final tracker = TerminalActivityTracker()..reset(0);
-      expect(tracker.bell(), isFalse);
-      for (var i = 1; i <= 3; i++) {
+      expect(tracker.bell(at(1)), isTrue);
+      expect(tracker.waiting, isTrue);
+      for (var i = 2; i <= 4; i++) {
         tracker.sample(i, at(i));
       }
-      expect(tracker.bell(), isTrue);
+      expect(tracker.working, isTrue);
+      expect(tracker.bell(at(60)), isTrue);
+      expect(tracker.working, isFalse);
       expect(tracker.waiting, isTrue);
+    });
+
+    test('a burst of bells notifies once', () {
+      final tracker = TerminalActivityTracker()..reset(0);
+      expect(tracker.bell(at(1)), isTrue);
+      expect(tracker.bell(at(2)), isFalse);
+      expect(tracker.bell(at(20)), isFalse);
+      expect(tracker.bell(at(60)), isTrue);
     });
 
     test('new work after waiting clears waiting', () {

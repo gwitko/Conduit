@@ -24,6 +24,7 @@ class TerminalActivityTracker {
     this.busyWindow = const Duration(seconds: 10),
     this.busyChanges = 3,
     this.quietAfter = const Duration(seconds: 15),
+    this.bellCooldown = const Duration(seconds: 30),
   });
 
   /// Window in which [busyChanges] screen changes mark the session working.
@@ -33,11 +34,15 @@ class TerminalActivityTracker {
   /// How long a working session must stay unchanged to count as waiting.
   final Duration quietAfter;
 
+  /// Bells closer together than this notify once (a bell loop, `yes \a`).
+  final Duration bellCooldown;
+
   final List<DateTime> _changes = [];
   int? _lastHash;
   DateTime? _lastChange;
   bool _working = false;
   bool _waiting = false;
+  DateTime? _lastBell;
 
   bool get working => _working;
   bool get waiting => _waiting;
@@ -75,9 +80,13 @@ class TerminalActivityTracker {
     return false;
   }
 
-  /// A bell from a working session means it wants attention now.
-  bool bell() {
-    if (!_working) return false;
+  /// A bell means the session wants attention now, for example
+  /// `long-task; printf '\a'` (#130), even when it printed nothing while
+  /// it ran. Returns false for bells within [bellCooldown] of the last.
+  bool bell(DateTime now) {
+    final last = _lastBell;
+    _lastBell = now;
+    if (last != null && now.difference(last) < bellCooldown) return false;
     _working = false;
     _waiting = true;
     _changes.clear();
@@ -211,7 +220,9 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
       final previousBell = session.terminal.onBell;
       session.terminal.onBell = () {
         previousBell?.call();
-        if (!_inForeground && tracker.bell()) _notifyWaiting(session);
+        if (!_inForeground && tracker.bell(DateTime.now())) {
+          _notifyWaiting(session);
+        }
       };
     }
     _push();
