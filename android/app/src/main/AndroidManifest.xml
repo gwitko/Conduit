@@ -71,6 +71,9 @@
             android:name=".BackgroundConnectionService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <receiver
+            android:name=".KeepaliveNotificationReceiver"
+            android:exported="false" />
     </application>
     <queries>
         <intent>
