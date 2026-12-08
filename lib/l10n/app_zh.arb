@@ -396,7 +396,7 @@
   "hostCardCopyAddress": "复制地址",
   "hostCardViewPublicKey": "查看公钥",
   "hostKeyPassphraseMismatch": "口令与该密钥不匹配。",
-  "hostsSearchHint": "搜索设备、主机、标签…",
+  "hostsSearchHint": "搜索设备",
   "hostFormTagsHint": "production, edge, eu-west…  回车添加",
   "hostFormAddTag": "添加标签",
   "publicKeyCreatedBody": "新的 {algorithm} 密钥已保存在本机。把下方公钥添加到服务器后即可连接。",

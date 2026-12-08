@@ -1135,7 +1135,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostKeyPassphraseMismatch => '口令与该密钥不匹配。';
 
   @override
-  String get hostsSearchHint => '搜索设备、主机、标签…';
+  String get hostsSearchHint => '搜索设备';
 
   @override
   String get hostFormTagsHint => 'production, edge, eu-west…  回车添加';

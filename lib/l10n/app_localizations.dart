@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search machines, hosts, tags…'**
+  /// **'Search machines'**
   String get hostsSearchHint;
 
   /// No description provided for @hostFormTagsHint.

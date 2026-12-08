@@ -897,49 +897,59 @@ class _MachineSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Column(
+    // Laid out like the Device header above it: title and hint on the
+    // left, one tonal action on the right.
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Flexible(
-              child: Text(
-                context.l10n.hostsSavedMachines,
-                style: theme.textTheme.titleLarge,
-              ),
-            ),
-            if (count > 0) ...[
-              const SizedBox(width: 10),
-              // The count as a small tonal badge beside the heading.
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: colorScheme.secondaryContainer,
-                  shape: const StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    '$count',
-                    style: theme.textTheme.labelLarge?.copyWith(
-                      color: colorScheme.onSecondaryContainer,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      context.l10n.hostsSavedMachines,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleLarge,
                     ),
                   ),
+                  if (count > 0) ...[
+                    const SizedBox(width: 10),
+                    DecoratedBox(
+                      decoration: ShapeDecoration(
+                        color: colorScheme.secondaryContainer,
+                        shape: const StadiumBorder(),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          '$count',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(
+                context.l10n.hostsSavedMachinesHint,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
-            const Spacer(),
-            ?trailing,
-          ],
-        ),
-        Text(
-          context.l10n.hostsSavedMachinesHint,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
           ),
         ),
+        ?trailing,
       ],
     );
   }
@@ -957,6 +967,11 @@ class _HostSortMenu extends StatelessWidget {
       tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
+      // The same tonal circle as the Device header's add button.
+      style: IconButton.styleFrom(
+        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
+        foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
+      ),
       icon: const Icon(Icons.sort_rounded),
       itemBuilder: (context) => [
         for (final mode in HostListSortMode.values)

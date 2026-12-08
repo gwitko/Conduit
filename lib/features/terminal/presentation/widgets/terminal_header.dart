@@ -10,6 +10,7 @@ class TerminalHeader extends StatelessWidget {
     required this.brightness,
     required this.onBack,
     required this.onReconnect,
+    required this.tabs,
     this.onEditKeys,
     super.key,
   });
@@ -19,6 +20,10 @@ class TerminalHeader extends StatelessWidget {
   final Brightness brightness;
   final VoidCallback onBack;
   final VoidCallback onReconnect;
+
+  /// The open sessions, where a title would be: the active tab names the
+  /// session, so the header needs no title row of its own.
+  final Widget tabs;
 
   /// Opens the key row editor; null hides the button.
   final VoidCallback? onEditKeys;
@@ -30,7 +35,7 @@ class TerminalHeader extends StatelessWidget {
     return ColoredBox(
       color: scheme.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
+        padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
         child: Row(
           children: [
             IconButton(
@@ -39,30 +44,7 @@ class TerminalHeader extends StatelessWidget {
               icon: const Icon(Icons.arrow_back_rounded),
               onPressed: onBack,
             ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    session.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  Text(
-                    session.host.endpoint,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      fontFamily: 'monospace',
-                      color: scheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            Expanded(child: tabs),
             const SizedBox(width: 8),
             // One tonal toolbar for the header actions, like the home
             // screen's Lock and Settings pill.

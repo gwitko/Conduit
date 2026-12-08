@@ -496,7 +496,7 @@
   "hostCardCopyAddress": "Copy address",
   "hostCardViewPublicKey": "View public key",
   "hostKeyPassphraseMismatch": "That passphrase did not match this key.",
-  "hostsSearchHint": "Search machines, hosts, tags…",
+  "hostsSearchHint": "Search machines",
   "hostFormTagsHint": "production, edge, eu-west…  press enter to add",
   "hostFormAddTag": "Add tag",
   "publicKeyCreatedBody": "A new {algorithm} key is saved on this device. Add the public key below to the server, then connect.",

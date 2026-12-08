@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'That passphrase did not match this key.';
 
   @override
-  String get hostsSearchHint => 'Search machines, hosts, tags…';
+  String get hostsSearchHint => 'Search machines';
 
   @override
   String get hostFormTagsHint =>

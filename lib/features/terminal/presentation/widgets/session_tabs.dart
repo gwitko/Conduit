@@ -24,13 +24,23 @@ class SessionTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: Theme.of(context).colorScheme.surface,
-      child: SizedBox(
-        height: 44,
+    return SizedBox(
+      height: 40,
+      child: ShaderMask(
+        // Fade the ends so tabs scrolled past the edge read as more.
+        shaderCallback: (bounds) => const LinearGradient(
+          colors: [
+            Color(0x00000000),
+            Color(0xFF000000),
+            Color(0xFF000000),
+            Color(0x00000000),
+          ],
+          stops: [0, 0.03, 0.95, 1],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
           itemCount: workspace.sessions.length,
           separatorBuilder: (context, index) => const SizedBox(width: 6),
           itemBuilder: (context, index) {
@@ -42,6 +52,7 @@ class SessionTabs extends StatelessWidget {
                 .where((other) => other.host.id == session.host.id)
                 .length;
             return _SessionTab(
+              key: ValueKey(session),
               session: session,
               title: repeat == 0
                   ? session.title
@@ -75,6 +86,7 @@ class _SessionTab extends StatelessWidget {
     required this.selected,
     required this.onTap,
     required this.onClose,
+    super.key,
   });
 
   final TerminalSessionController session;
@@ -96,7 +108,7 @@ class _SessionTab extends StatelessWidget {
 
     // The active tab is a full pill; inactive ones are softer rounded
     // rectangles, so selection reads through shape as well as colour.
-    return Material(
+    final tab = Material(
       color: background,
       borderRadius: BorderRadius.circular(selected ? 20 : 12),
       clipBehavior: Clip.antiAlias,
@@ -138,6 +150,12 @@ class _SessionTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+    // The endpoint used to be a header subtitle; it is a long press away.
+    return Tooltip(
+      message: session.host.endpoint,
+      triggerMode: TooltipTriggerMode.longPress,
+      child: tab,
     );
   }
 }

@@ -375,6 +375,13 @@ class _TerminalPageState extends State<TerminalPage> {
                         palette: palette,
                         brightness: brightness,
                         onBack: () => Navigator.of(context).pop(),
+                        tabs: SessionTabs(
+                          workspace: widget.workspace,
+                          activeSession: activeSession,
+                          palette: palette,
+                          brightness: brightness,
+                          onChanged: _focusNode.requestFocus,
+                        ),
                         onEditKeys: () => showTerminalKeyRowsEditor(
                           context,
                           widget.themeController,
@@ -384,13 +391,6 @@ class _TerminalPageState extends State<TerminalPage> {
                           await activeSession.connect();
                           _focusNode.requestFocus();
                         },
-                      ),
-                      SessionTabs(
-                        workspace: widget.workspace,
-                        activeSession: activeSession,
-                        palette: palette,
-                        brightness: brightness,
-                        onChanged: _focusNode.requestFocus,
                       ),
                     ],
                     Expanded(
