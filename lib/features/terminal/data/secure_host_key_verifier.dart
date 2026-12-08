@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -8,6 +9,7 @@ class SecureHostKeyVerifier implements HostKeyVerifier {
   SecureHostKeyVerifier(this._storage, this._prompt);
 
   static const _trustedKeysKey = 'conduit.trusted_host_keys.v1';
+  static const _certAuthoritiesKey = 'conduit.cert_authorities.v1';
   static const _sha256AsciiHexFingerprintPrefix = 'MD5:53:48:41:32:35:36:3a';
 
   final FlutterSecureStorage _storage;
@@ -106,6 +108,33 @@ class SecureHostKeyVerifier implements HostKeyVerifier {
     final records = await loadTrustedKeys();
     records.removeWhere((record) => record.key == key);
     await _save(records);
+  }
+
+  @override
+  Future<List<CertAuthority>> loadCertAuthorities() async {
+    final raw = await _storage.read(key: _certAuthoritiesKey);
+    if (raw == null || raw.isEmpty) return [];
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return [];
+    final authorities = <CertAuthority>[];
+    for (final line in decoded.whereType<String>()) {
+      try {
+        authorities.add(CertAuthority.parse(line));
+      } on FormatException {
+        // Skip a line this version can't read.
+      }
+    }
+    return authorities;
+  }
+
+  @override
+  Future<void> saveCertAuthorities(List<CertAuthority> authorities) {
+    return _storage.write(
+      key: _certAuthoritiesKey,
+      value: jsonEncode([
+        for (final authority in authorities.toSet()) authority.line,
+      ]),
+    );
   }
 
   Future<void> _save(List<HostKeyRecord> records) {

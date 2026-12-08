@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/open_url.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
@@ -12,6 +13,7 @@ import 'package:conduit/features/sftp/presentation/sftp_browser_controller.dart'
     show SftpUploadFile;
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
+import 'package:conduit/features/terminal/domain/terminal_inline_image.dart';
 import 'package:conduit/features/terminal/presentation/security_key_picker_dialog.dart';
 import 'package:conduit/features/terminal/presentation/security_key_pin_dialog.dart';
 import 'package:conduit/features/terminal/presentation/ssh_password_dialog.dart';
@@ -20,6 +22,7 @@ import 'package:conduit/features/terminal/presentation/terminal_session_controll
 import 'package:conduit/features/terminal/presentation/terminal_upload_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit/features/terminal/presentation/widgets/empty_terminal_state.dart';
+import 'package:conduit/features/terminal/presentation/widgets/inline_image_viewer.dart';
 import 'package:conduit/features/terminal/presentation/widgets/session_tabs.dart';
 import 'package:conduit/features/terminal/presentation/widgets/terminal_header.dart';
 import 'package:conduit/features/terminal/presentation/widgets/terminal_surface.dart';
@@ -57,6 +60,11 @@ class TerminalPage extends StatefulWidget {
 class _TerminalPageState extends State<TerminalPage> {
   final _focusNode = FocusNode();
   TerminalSessionController? _focusedSession;
+  StreamSubscription<TerminalInlineImage>? _imageSubscription;
+  StreamSubscription<String>? _bannerLinkSubscription;
+
+  /// The image in the open inline image viewer, or null when it is closed.
+  ValueNotifier<TerminalInlineImage>? _viewerImage;
   bool _fullscreen = false;
   bool _tmuxScrollMode = false;
   bool _composeMode = false;
@@ -79,6 +87,7 @@ class _TerminalPageState extends State<TerminalPage> {
     widget.workspace.addListener(_handleWorkspaceChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _focusedSession = widget.workspace.activeSession;
+      _watchInlineImages(_focusedSession);
       _focusNode.requestFocus();
     });
   }
@@ -93,6 +102,8 @@ class _TerminalPageState extends State<TerminalPage> {
       _promptSecurityKeySelection,
     );
     widget.workspace.removeListener(_handleWorkspaceChanged);
+    unawaited(_imageSubscription?.cancel());
+    unawaited(_bannerLinkSubscription?.cancel());
     _focusNode.dispose();
     super.dispose();
   }
@@ -126,6 +137,7 @@ class _TerminalPageState extends State<TerminalPage> {
       // The last tab closed by itself (its shell exited): go back to the
       // machine list, as closing it by hand does.
       _focusedSession = null;
+      _watchInlineImages(null);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.workspace.hasSessions) return;
         if (ModalRoute.of(context)?.isCurrent ?? false) {
@@ -136,12 +148,69 @@ class _TerminalPageState extends State<TerminalPage> {
     }
     if (active == null || active == _focusedSession) return;
     _focusedSession = active;
+    _watchInlineImages(active);
     if (_tmuxScrollMode) {
       setState(() => _tmuxScrollMode = false);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
     });
+  }
+
+  /// Shows images the active session receives (#170).
+  void _watchInlineImages(TerminalSessionController? session) {
+    unawaited(_imageSubscription?.cancel());
+    _imageSubscription = session?.inlineImages.listen(_showInlineImage);
+    unawaited(_bannerLinkSubscription?.cancel());
+    _bannerLinkSubscription = session?.bannerLinks.listen(
+      (link) => _offerBannerLink(session.host.name, link),
+    );
+  }
+
+  /// Offers the link in a login banner, e.g. Tailscale SSH's sign-in page,
+  /// which the server waits on before letting the login finish (#152).
+  void _offerBannerLink(String host, String link) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.terminalBannerLink(host)),
+          duration: const Duration(minutes: 5),
+          showCloseIcon: true,
+          action: SnackBarAction(
+            label: context.l10n.actionOpen,
+            onPressed: () async {
+              final opened = await openOrCopyUrl(link);
+              if (!opened && mounted) {
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(content: Text(context.l10n.terminalLinkCopied)),
+                );
+              }
+            },
+          ),
+        ),
+      );
+  }
+
+  void _showInlineImage(TerminalInlineImage image) {
+    final open = _viewerImage;
+    if (open != null) {
+      open.value = image;
+      return;
+    }
+    // Don't cover another dialog or sheet.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final current = ValueNotifier(image);
+    _viewerImage = current;
+    unawaited(
+      showInlineImageViewer(context, current).whenComplete(() {
+        _viewerImage = null;
+        current.dispose();
+        if (mounted) _focusNode.requestFocus();
+      }),
+    );
   }
 
   void _toggleFullscreen() {
@@ -302,7 +371,7 @@ class _TerminalPageState extends State<TerminalPage> {
                           children: [
                             for (final session in widget.workspace.sessions)
                               TerminalSurface(
-                                key: ValueKey(session.host.id),
+                                key: ObjectKey(session),
                                 session: session,
                                 palette: palette,
                                 brightness: brightness,

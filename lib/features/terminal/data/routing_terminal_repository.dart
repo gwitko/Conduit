@@ -18,12 +18,18 @@ class RoutingTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     final repository = host.isLocal
         ? local
         : host.useMosh
         ? mosh
         : ssh;
-    return repository.connect(host, columns: columns, rows: rows);
+    return repository.connect(
+      host,
+      columns: columns,
+      rows: rows,
+      onBanner: onBanner,
+    );
   }
 }

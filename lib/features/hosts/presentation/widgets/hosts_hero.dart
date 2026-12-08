@@ -11,6 +11,7 @@ class HostsHero extends StatelessWidget {
     required this.onTrustedKeys,
     required this.onLock,
     required this.onAbout,
+    this.onKeys,
     required this.onOpenSessions,
     super.key,
   });
@@ -22,6 +23,9 @@ class HostsHero extends StatelessWidget {
   final VoidCallback onTrustedKeys;
   final VoidCallback onLock;
   final VoidCallback onAbout;
+
+  /// Opens the keychain (#158); null hides the button.
+  final VoidCallback? onKeys;
   final VoidCallback? onOpenSessions;
 
   @override
@@ -69,6 +73,12 @@ class HostsHero extends StatelessWidget {
                         icon: Icons.shield_outlined,
                         onPressed: onTrustedKeys,
                       ),
+                      if (onKeys != null)
+                        _ToolbarButton(
+                          tooltip: l10n.keysTitle,
+                          icon: Icons.key_rounded,
+                          onPressed: onKeys!,
+                        ),
                       _ToolbarButton(
                         tooltip: l10n.appearanceTitle,
                         icon: Icons.palette_outlined,

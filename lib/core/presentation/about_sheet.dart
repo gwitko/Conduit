@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/expressive.dart';
+import 'package:conduit/core/presentation/open_url.dart';
 import 'package:conduit/core/presentation/support_link.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_theme.dart';
@@ -49,21 +50,6 @@ Future<String> conduitDebugInfo() async {
   ].join('\n');
 }
 
-/// Opens [url] in the browser where the platform supports it, otherwise
-/// copies it. Returns true when it was opened.
-Future<bool> _openOrCopy(String url) async {
-  try {
-    final opened = await _channel.invokeMethod<bool>('openUrl', url);
-    if (opened ?? false) return true;
-  } on MissingPluginException {
-    // No native handler (iOS): copy instead.
-  } on PlatformException {
-    // No browser installed: copy instead.
-  }
-  await Clipboard.setData(ClipboardData(text: url));
-  return false;
-}
-
 class _AboutSheet extends StatefulWidget {
   const _AboutSheet();
 
@@ -81,7 +67,7 @@ class _AboutSheetState extends State<_AboutSheet> {
   }
 
   Future<void> _open(String url) async {
-    final opened = await _openOrCopy(url);
+    final opened = await openOrCopyUrl(url);
     if (!opened && mounted) _snack(context.l10n.aboutLinkCopied);
   }
 

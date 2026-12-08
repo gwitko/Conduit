@@ -108,6 +108,17 @@ class HostsController extends ChangeNotifier {
     await _save(updatedHosts);
   }
 
+  /// Saves several changed machines at once, keeping their positions.
+  Future<void> upsertAll(List<SavedHost> hosts) async {
+    if (hosts.isEmpty) return;
+    final byId = {for (final host in hosts) host.id: host};
+    final updated = [
+      for (final host in _hosts) byId.remove(host.id) ?? host,
+      ...byId.values,
+    ];
+    await _save(updated);
+  }
+
   Future<void> mergeImported({
     required List<SavedHost> hosts,
     required HostListSortMode sortMode,

@@ -83,6 +83,9 @@ enum TerminalKeyboardAction {
   snippets,
   compose,
   upload,
+
+  /// Hides or shows the on-screen keyboard (#161).
+  keyboard,
 }
 
 enum TerminalKeyboardItemKind { builtIn, customText, customControl }
@@ -177,6 +180,7 @@ const defaultTerminalKeyboardActions = [
   TerminalKeyboardAction.snippets,
   TerminalKeyboardAction.upload,
   TerminalKeyboardAction.fullscreen,
+  TerminalKeyboardAction.keyboard,
 ];
 
 const legacyDefaultTerminalKeyboardActions = [
@@ -271,6 +275,7 @@ const defaultTerminalKeyboardItems = [
   TerminalKeyboardItem.builtIn(TerminalKeyboardAction.snippets),
   TerminalKeyboardItem.builtIn(TerminalKeyboardAction.upload),
   TerminalKeyboardItem.builtIn(TerminalKeyboardAction.fullscreen),
+  TerminalKeyboardItem.builtIn(TerminalKeyboardAction.keyboard),
 ];
 
 const tmuxTerminalKeyboardItems = [
@@ -392,6 +397,7 @@ extension TerminalKeyboardActionDetails on TerminalKeyboardAction {
     TerminalKeyboardAction.tmuxMenu => 'Tmux+',
     TerminalKeyboardAction.snippets => 'Snip',
     TerminalKeyboardAction.compose => 'Compose',
+    TerminalKeyboardAction.keyboard => 'Keyboard',
     TerminalKeyboardAction.upload => 'Upload',
   };
 }

@@ -13,9 +13,12 @@ import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart'
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_hosts_repository.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/presentation/host_form_page.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
+import 'package:conduit/features/hosts/presentation/keys_page.dart';
 import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/connection_fab.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
@@ -32,6 +35,7 @@ import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
 import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
+import 'package:conduit/features/terminal/data/authorized_keys_installer.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
@@ -62,6 +66,8 @@ class HostsPage extends StatefulWidget {
     required this.fileExport,
     required this.sshLinkController,
     this.terminalHomeWidget,
+    this.keychainController,
+    this.authorizedKeysInstaller,
     super.key,
   });
 
@@ -81,6 +87,10 @@ class HostsPage extends StatefulWidget {
   final SshLinkController sshLinkController;
   final TerminalHomeWidget? terminalHomeWidget;
 
+  /// The shared keychain (#158); without it the Keys page is hidden.
+  final KeychainController? keychainController;
+  final AuthorizedKeysInstaller? authorizedKeysInstaller;
+
   @override
   State<HostsPage> createState() => _HostsPageState();
 }
@@ -99,7 +109,8 @@ class _HostsPageState extends State<HostsPage> {
   void initState() {
     super.initState();
     widget.sshLinkController.addListener(_handleSshLinks);
-    widget.terminalHomeWidget?.addListener(_handleWidgetOpens);
+    widget.terminalHomeWidget?.addListener(_handleHomeWidgetChanged);
+    _canPinShortcut = widget.terminalHomeWidget?.canPinShortcut ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_loadHosts());
       unawaited(widget.localShellController.refresh());
@@ -111,7 +122,7 @@ class _HostsPageState extends State<HostsPage> {
   @override
   void dispose() {
     widget.sshLinkController.removeListener(_handleSshLinks);
-    widget.terminalHomeWidget?.removeListener(_handleWidgetOpens);
+    widget.terminalHomeWidget?.removeListener(_handleHomeWidgetChanged);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
     _searchController.dispose();
@@ -127,6 +138,16 @@ class _HostsPageState extends State<HostsPage> {
     // A link may have arrived while Conduit was starting or locked.
     await _handleSshLinks();
     await _handleWidgetOpens();
+  }
+
+  bool _canPinShortcut = false;
+
+  void _handleHomeWidgetChanged() {
+    final canPin = widget.terminalHomeWidget?.canPinShortcut ?? false;
+    if (canPin != _canPinShortcut && mounted) {
+      setState(() => _canPinShortcut = canPin);
+    }
+    unawaited(_handleWidgetOpens());
   }
 
   /// Opens the session behind a tap on the terminal widget or a "waiting"
@@ -287,6 +308,9 @@ class _HostsPageState extends State<HostsPage> {
                           backupService: widget.backupService,
                         ),
                         onTrustedKeys: _openTrustedKeys,
+                        onKeys: widget.keychainController == null
+                            ? null
+                            : _openKeys,
                         onLock: _lock,
                         onAbout: () => showAboutConduitSheet(context: context),
                         onOpenSessions: widget.workspaceController.hasSessions
@@ -504,6 +528,7 @@ class _HostsPageState extends State<HostsPage> {
         });
       },
       dragHandle: dragHandle,
+      canAddToHomeScreen: _canPinShortcut,
     );
   }
 
@@ -659,6 +684,20 @@ class _HostsPageState extends State<HostsPage> {
     }
   }
 
+  Future<void> _openKeys() async {
+    final keychain = widget.keychainController;
+    if (keychain == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KeysPage(
+          keychain: keychain,
+          hosts: widget.hostsController,
+          installer: widget.authorizedKeysInstaller,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openTrustedKeys() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -706,6 +745,23 @@ class _HostsPageState extends State<HostsPage> {
 
   Future<void> _openForm([SavedHost? host]) => _pushHostForm(host: host);
 
+  /// Adds a key to the keychain from the machine form; false if it failed.
+  Future<bool> _saveKey(SavedKey key) async {
+    final keychain = widget.keychainController;
+    if (keychain == null) return false;
+    try {
+      await keychain.save(key);
+      return true;
+    } on Object catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${context.l10n.keysSaveFailed}: $error')),
+        );
+      }
+      return false;
+    }
+  }
+
   Future<void> _pushHostForm({
     SavedHost? host,
     SshTarget? initialTarget,
@@ -720,6 +776,8 @@ class _HostsPageState extends State<HostsPage> {
           initialTarget: initialTarget,
           themeController: widget.themeController,
           bastionCandidates: bastionCandidates,
+          savedKeys: widget.keychainController?.keys ?? const [],
+          onSaveKey: widget.keychainController == null ? null : _saveKey,
         ),
       ),
     );
@@ -730,6 +788,10 @@ class _HostsPageState extends State<HostsPage> {
 
   Future<void> _handleHostAction(HostAction action, SavedHost host) async {
     switch (action) {
+      case HostAction.newTab:
+        await widget.hostsController.markConnected(host);
+        widget.workspaceController.open(host, newTab: true);
+        await _openTerminalWorkspace();
       case HostAction.files:
         await _openFiles(host);
       case HostAction.edit:
@@ -744,6 +806,14 @@ class _HostsPageState extends State<HostsPage> {
             content: Text(context.l10n.hostsCopiedEndpoint(host.endpoint)),
           ),
         );
+      case HostAction.addToHomeScreen:
+        final pinned =
+            await widget.terminalHomeWidget?.pinShortcut(host) ?? false;
+        if (!pinned && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.hostsShortcutUnsupported)),
+          );
+        }
       case HostAction.delete:
         await _confirmDelete(host);
     }

@@ -324,7 +324,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceTmuxPrefixHint => '供 Tmux 与 Tmux+ 按键行按钮使用。';
 
   @override
-  String get appearanceTmuxSessionHint => '附加到指定名称的 tmux 会话；不存在则创建。';
+  String get appearanceTmuxSessionHint => '附加到 tmux、zellij 或 Herdr 会话；不存在则创建。';
 
   @override
   String get appearanceTmuxAutostart => 'Conduit 会附加到该会话；不存在则创建。';
@@ -610,25 +610,243 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get sshErrorSavedKeyMissing => '这台机器没有密钥。它使用的已保存密钥可能已从“密钥”中删除。';
+
+  @override
+  String get keysTitle => '密钥';
+
+  @override
+  String get keysAuthorizeTitle => '允许其他设备登录';
+
+  @override
+  String get keysAuthorizeHint => '将其公钥添加到你的机器的 authorized_keys。';
+
+  @override
+  String get authorizeKeyBody =>
+      '在新设备上打开它的密钥并点按“显示二维码”。用任意二维码扫描器在此扫描(或直接复制密钥),粘贴到下方,然后选择它可以登录的机器。';
+
+  @override
+  String get authorizeKeyField => '公钥';
+
+  @override
+  String get authorizeKeyInvalid => '请粘贴 OpenSSH 公钥,例如 ssh-ed25519 AAAA…';
+
+  @override
+  String get authorizeKeyMachines => '机器';
+
+  @override
+  String authorizeKeyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '添加到 $count 台机器',
+      zero: '添加到机器',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authorizeKeyAdded => '已添加到 authorized_keys';
+
+  @override
+  String get authorizeKeyPresent => 'authorized_keys 中已存在';
+
+  @override
+  String get publicKeyShowQr => '显示二维码';
+
+  @override
+  String get publicKeyQrHint => '在已能访问你的机器的设备上,打开“密钥”→“允许其他设备登录”,并在那里粘贴此密钥。';
+
+  @override
+  String get keysAdd => '添加密钥';
+
+  @override
+  String get keysCaption => '密钥只需保存一次，即可用于多台机器。在这里编辑它，就能一次性在所有机器上更换。';
+
+  @override
+  String get keysImportTitle => '把机器上的密钥移到这里';
+
+  @override
+  String keysImportHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 台机器各自保存了密钥。相同的密钥会合并为一条。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysEmpty => '还没有保存的密钥。';
+
+  @override
+  String get keysAddPrivate => '私钥';
+
+  @override
+  String get keysAddPrivateHint => '导入文件、粘贴，或生成新的 Ed25519 密钥';
+
+  @override
+  String get keysAddHardware => '安全密钥';
+
+  @override
+  String get keysAddHardwareHint => 'FIDO 密钥，例如 YubiKey（ed25519-sk、ecdsa-sk）';
+
+  @override
+  String get keysDefaultHardwareName => '安全密钥';
+
+  @override
+  String get keysMachines => '机器';
+
+  @override
+  String keysUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 台机器在用',
+      zero: '尚未使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysPublicKey => '公钥';
+
+  @override
+  String get keysEdit => '编辑密钥';
+
+  @override
+  String get keysEditHint => '重命名，或替换密钥以在所有机器上更换';
+
+  @override
+  String keysMachinesTitle(String name) {
+    return '使用 $name 的机器';
+  }
+
+  @override
+  String get keysNoKeyMachines => '还没有机器使用密钥认证。请先在机器设置中选择“私钥”。';
+
+  @override
+  String get keysNoHardwareMachines => '还没有机器使用安全密钥认证。请先在机器设置中选择“安全密钥”。';
+
+  @override
+  String keysDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get keysDeleteUnused => '没有机器使用这个密钥。';
+
+  @override
+  String keysDeleteUsed(String machines) {
+    return '它将从这些机器上移除：$machines。这些机器需要其他密钥才能连接。';
+  }
+
+  @override
+  String keysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已从机器保存 $count 个密钥',
+      zero: '机器现在使用已保存的密钥',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysSaveFailed => '无法更新密钥';
+
+  @override
+  String get keysEncrypted => '加密的密钥';
+
+  @override
+  String get keysNeedsPassphrase => '这个密钥已加密，请输入密码。';
+
+  @override
+  String get keysWrongPassphrase => '密钥密码错误。';
+
+  @override
+  String get keysName => '名称';
+
+  @override
+  String get keysNameHint => '例如：笔记本密钥';
+
+  @override
+  String get keysRotateHint => '替换密钥会在所有使用它的机器上生效。';
+
+  @override
+  String get hostFormSavedKeys => '已保存的密钥';
+
+  @override
+  String get hostFormSavedKeysHint => '来自“密钥”，与下面的密钥一起使用。';
+
+  @override
+  String get hostFormSavedKeysNone => '没有这类已保存的密钥。可在“密钥”中添加。';
+
+  @override
+  String get hostFormSaveToKeys => '保存到密钥';
+
+  @override
+  String get hostFormSavedToKeys => '已保存到密钥。这台机器现在从那里使用它。';
+
+  @override
+  String get hostCardAddToHomeScreen => '添加到主屏幕';
+
+  @override
+  String get hostsShortcutUnsupported => '你的启动器不支持主屏幕快捷方式';
+
+  @override
+  String get hostFormWakeOnLan => '网络唤醒';
+
+  @override
+  String get hostFormWakeOnLanHint =>
+      '可选，填 MAC 地址。Conduit 会在连接前唤醒这台机器，并最多等待 90 秒让它启动。需要时可加广播地址：aa:bb:cc:dd:ee:ff 192.168.1.255';
+
+  @override
+  String get hostFormPortForwards => '端口转发';
+
+  @override
+  String get hostFormPortForwardsHint =>
+      '每行一条，写法同 ssh。L 8080:localhost:80 把本机 8080 端口转到服务器上的 localhost:80；R 9000:localhost:3000 把服务器 9000 端口转到本机的 localhost:3000；D 1080 启动 SOCKS 代理。终端打开时生效，Mosh 不支持。';
+
+  @override
+  String get inlineImageTitle => '图片';
+
+  @override
+  String get inlineImageSaved => '图片已保存';
+
+  @override
+  String get inlineImageSaveFailed => '无法保存图片';
+
+  @override
+  String get inlineImageUnsupported => '无法显示这种图片格式。支持 PNG、JPEG、GIF 和 WebP。';
+
+  @override
+  String get hostFormMoshCommand => 'mosh-server 命令';
+
+  @override
+  String get hostFormMoshCommandHint =>
+      '可选。运行这条完整命令代替内置命令，并忽略上面的区域设置和端口。它必须输出 MOSH CONNECT 行。';
+
+  @override
   String get hostFormPredictiveEcho => '预测回显（实验性）';
 
   @override
   String get hostFormPredictiveEchoHint => '在 Mosh 延迟较高时显示本地输入预览。';
 
   @override
-  String get hostFormStartTmux => '连接时启动 tmux';
+  String get hostFormStartTmux => '连接时启动会话';
 
   @override
-  String get hostFormTmuxSession => 'Tmux 会话名';
+  String get hostFormTmuxSession => '会话名';
 
   @override
-  String get hostFormTmuxDirectory => 'Tmux 启动目录';
+  String get hostFormTmuxDirectory => '启动目录';
 
   @override
   String get hostFormTmuxPrefix => 'Tmux 前缀';
 
   @override
-  String get hostFormTmuxDirectoryHint => '仅在新建 tmux 会话时使用；已存在的 tmux 会话保留原目录。';
+  String get hostFormTmuxDirectoryHint => '仅在新建会话时使用；已存在的会话保留原目录。';
 
   @override
   String get hostFormHostSnippets => '主机片段';
@@ -681,6 +899,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get hostCardDuplicate => '复制一份';
+
+  @override
+  String get hostCardNewTab => '新标签页';
 
   @override
   String get hostCardCopyAddress => '复制地址';
@@ -838,6 +1059,28 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trustedKeysEmptyTitle => '还没有已信任的密钥';
+
+  @override
+  String get trustedKeysHostKeys => '主机密钥';
+
+  @override
+  String get certAuthoritiesTitle => '证书颁发机构';
+
+  @override
+  String get certAuthoritiesHint => '证书由这些机构签名的主机将直接受信任,无需确认。';
+
+  @override
+  String get certAuthoritiesAdd => '添加证书颁发机构';
+
+  @override
+  String get certAuthoritiesAddBody =>
+      '粘贴 known_hosts 中的 @cert-authority 行,每行一个。';
+
+  @override
+  String get certAuthoritiesRemoveTitle => '移除证书颁发机构?';
+
+  @override
+  String get certAuthoritiesRemoveBody => '由它签名的主机将再次要求你信任其自身的密钥。';
 
   @override
   String get trustedKeysForgetTitle => '忘记已信任的密钥？';
@@ -1568,6 +1811,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String terminalConnecting(String endpoint) {
     return '正在连接到 $endpoint…';
   }
+
+  @override
+  String terminalBannerLink(String host) {
+    return '$host 发送了一个链接';
+  }
+
+  @override
+  String get actionOpen => '打开';
+
+  @override
+  String get terminalLinkCopied => '链接已复制';
 
   @override
   String get terminalShellExited => 'Shell 已退出。';

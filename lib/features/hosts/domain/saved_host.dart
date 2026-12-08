@@ -1,8 +1,20 @@
+import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 
 enum SshAuthMethod { password, privateKey, hardwareKey, external }
 
 enum TmuxPrefixKey { controlB, controlA }
+
+/// The terminal multiplexer started on connect (#139, #140).
+enum SessionManager {
+  tmux('tmux'),
+  zellij('zellij'),
+  herdr('Herdr');
+
+  const SessionManager(this.label);
+
+  final String label;
+}
 
 const defaultTmuxPrefixKey = TmuxPrefixKey.controlB;
 const defaultTmuxSessionName = 'conduit';
@@ -155,7 +167,8 @@ class SshBastion {
       return false;
     }
     return switch (authMethod) {
-      SshAuthMethod.password => password.isNotEmpty,
+      // Some test and embedded servers have no password (#155).
+      SshAuthMethod.password => true,
       SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
       SshAuthMethod.hardwareKey => privateKey.trim().isNotEmpty,
       SshAuthMethod.external => true,
@@ -266,8 +279,13 @@ class SavedHost {
     this.useMosh = false,
     this.moshLocale = 'C.UTF-8',
     this.moshPorts = '',
+    this.moshCommand = '',
+    this.portForwards = const [],
+    this.wakeOnLan = '',
+    this.keyIds = const [],
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
+    this.sessionManager = SessionManager.tmux,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
     this.tmuxSessionName = defaultTmuxSessionName,
     this.tmuxStartDirectory = '',
@@ -311,8 +329,27 @@ class SavedHost {
   final bool useMosh;
   final String moshLocale;
   final String moshPorts;
+
+  /// Full command that starts mosh-server, replacing the built-in one (and
+  /// with it [moshLocale] and [moshPorts]). Empty uses the built-in command.
+  final String moshCommand;
+
+  /// Port forwards opened with each SSH terminal session (not Mosh).
+  final List<PortForward> portForwards;
+
+  /// Wake-on-LAN target (`MAC [broadcast[:port]]`) woken before direct
+  /// connections. Empty disables it.
+  final String wakeOnLan;
+
+  /// Keychain keys this machine authenticates with, in addition to any key
+  /// stored on the machine itself (#158).
+  final List<String> keyIds;
   final bool predictiveEchoEnabled;
+
+  /// Whether to start or attach to a [sessionManager] session on connect.
+  /// (Named for tmux, the only choice when it was added.)
   final bool startTmuxOnConnect;
+  final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
   final String tmuxSessionName;
   final String tmuxStartDirectory;
@@ -345,12 +382,14 @@ class SavedHost {
       connectionTimeoutSeconds >= 3 &&
       connectionTimeoutSeconds <= 120 &&
       (switch (authMethod) {
-        SshAuthMethod.password => password.isNotEmpty,
-        SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
+        // Some test and embedded servers have no password (#155).
+        SshAuthMethod.password => true,
+        SshAuthMethod.privateKey =>
+          privateKey.trim().isNotEmpty || keyIds.isNotEmpty,
         SshAuthMethod.hardwareKey =>
           hardwareKeys.isNotEmpty
               ? hardwareKeys.every((key) => key.isValid)
-              : privateKey.trim().isNotEmpty,
+              : privateKey.trim().isNotEmpty || keyIds.isNotEmpty,
         SshAuthMethod.external => true,
       }) &&
       (bastionHostId.trim().isNotEmpty ||
@@ -424,8 +463,13 @@ class SavedHost {
     bool? useMosh,
     String? moshLocale,
     String? moshPorts,
+    String? moshCommand,
+    List<PortForward>? portForwards,
+    String? wakeOnLan,
+    List<String>? keyIds,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
+    SessionManager? sessionManager,
     TmuxPrefixKey? tmuxPrefixKey,
     String? tmuxSessionName,
     String? tmuxStartDirectory,
@@ -461,9 +505,14 @@ class SavedHost {
       useMosh: useMosh ?? this.useMosh,
       moshLocale: moshLocale ?? this.moshLocale,
       moshPorts: moshPorts ?? this.moshPorts,
+      moshCommand: moshCommand ?? this.moshCommand,
+      portForwards: portForwards ?? this.portForwards,
+      wakeOnLan: wakeOnLan ?? this.wakeOnLan,
+      keyIds: keyIds ?? this.keyIds,
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
+      sessionManager: sessionManager ?? this.sessionManager,
       tmuxPrefixKey: tmuxPrefixKey ?? this.tmuxPrefixKey,
       tmuxSessionName: tmuxSessionName ?? this.tmuxSessionName,
       tmuxStartDirectory: tmuxStartDirectory ?? this.tmuxStartDirectory,
@@ -509,8 +558,13 @@ class SavedHost {
       'useMosh': useMosh,
       'moshLocale': moshLocale,
       'moshPorts': moshPorts,
+      'moshCommand': moshCommand,
+      'portForwards': [for (final forward in portForwards) forward.toJson()],
+      'wakeOnLan': wakeOnLan,
+      'keyIds': keyIds,
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
+      'sessionManager': sessionManager.name,
       'tmuxPrefixKey': tmuxPrefixKey.name,
       'tmuxSessionName': tmuxSessionName,
       'tmuxStartDirectory': tmuxStartDirectory,
@@ -559,8 +613,22 @@ class SavedHost {
           ? (json['moshLocale'] as String).trim()
           : 'C.UTF-8',
       moshPorts: _parseMoshPorts(json),
+      moshCommand: (json['moshCommand'] as String?)?.trim() ?? '',
+      wakeOnLan: (json['wakeOnLan'] as String?)?.trim() ?? '',
+      keyIds: [
+        for (final id in json['keyIds'] as List? ?? const [])
+          if (id is String && id.isNotEmpty) id,
+      ],
+      portForwards: [
+        for (final entry in json['portForwards'] as List? ?? const [])
+          ?PortForward.fromJson(entry),
+      ],
       predictiveEchoEnabled: json['predictiveEchoEnabled'] as bool? ?? false,
       startTmuxOnConnect: _parseStartTmuxOnConnect(json),
+      sessionManager: SessionManager.values.firstWhere(
+        (manager) => manager.name == json['sessionManager'],
+        orElse: () => SessionManager.tmux,
+      ),
       tmuxPrefixKey: TmuxPrefixKey.values.firstWhere(
         (key) => key.name == json['tmuxPrefixKey'],
         orElse: () => defaultTmuxPrefixKey,

@@ -12,6 +12,7 @@ import 'package:conduit/features/terminal/domain/roaming_terminal_session.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
+import 'package:conduit/features/terminal/domain/terminal_inline_image.dart';
 import 'package:conduit/features/terminal/domain/terminal_string_sequence_filter.dart';
 import 'package:conduit/features/terminal/presentation/terminal_keyboard_controller.dart';
 import 'package:conduit_vt/conduit_vt.dart';
@@ -52,6 +53,7 @@ class TerminalSessionController extends ChangeNotifier {
   final _predictiveEcho = PredictiveEcho();
   final _terminalPaintNotifier = ChangeNotifier();
   final Stopwatch _inputClock = Stopwatch()..start();
+  final _inlineImages = StreamController<TerminalInlineImage>.broadcast();
 
   TerminalConnectionStatus _status = TerminalConnectionStatus.idle;
   SshTerminalSession? _session;
@@ -83,6 +85,15 @@ class TerminalSessionController extends ChangeNotifier {
   bool get predictiveEchoEnabled => _predictiveEchoEnabled;
   TerminalEnterSequence get enterSequence => _enterSequence;
   Listenable get terminalPaintListenable => _terminalPaintNotifier;
+
+  /// Images the remote program sent with the iTerm2 inline image sequence.
+  Stream<TerminalInlineImage> get inlineImages => _inlineImages.stream;
+
+  final _bannerLinks = StreamController<String>.broadcast();
+
+  /// https links in the server's login banner, such as Tailscale SSH's
+  /// sign-in page, which holds the login until it is visited (#152).
+  Stream<String> get bannerLinks => _bannerLinks.stream;
 
   List<TerminalCellOverlay> get overlays {
     if (!_predictiveEchoEnabled) {
@@ -147,6 +158,17 @@ class TerminalSessionController extends ChangeNotifier {
     notifyListeners();
 
     StreamSubscription<String>? securityKeySubscription;
+    final banners = <String>[];
+    void showBanner(String banner) {
+      if (_disposed || generation != _connectionGeneration) return;
+      final text = terminalBannerText(banner);
+      if (text.isEmpty) return;
+      banners.add(text);
+      terminal.write(text);
+      final link = terminalBannerLink(banner);
+      if (link != null) _bannerLinks.add(link);
+    }
+
     try {
       securityKeySubscription = SecurityKeyInteraction.instance.messages.listen(
         (message) => terminal.write('$message\r\n'),
@@ -155,6 +177,7 @@ class TerminalSessionController extends ChangeNotifier {
         host,
         columns: terminal.viewWidth,
         rows: terminal.viewHeight,
+        onBanner: showBanner,
       );
       if (_disposed || generation != _connectionGeneration || _disconnecting) {
         unawaited(session.close());
@@ -164,6 +187,8 @@ class TerminalSessionController extends ChangeNotifier {
 
       terminal.buffer.clear();
       terminal.buffer.setCursor(0, 0);
+      // Keep the banner above the shell, as ssh does.
+      banners.forEach(terminal.write);
       if (kDebugMode) {
         debugPrint(
           '[term ${host.name}] connect size -> '
@@ -381,18 +406,28 @@ class TerminalSessionController extends ChangeNotifier {
     if (!host.startTmuxOnConnect) {
       return null;
     }
-    final sessionName = host.tmuxSessionName.trim().isEmpty
-        ? defaultTmuxSessionName
-        : host.tmuxSessionName.trim();
-    final command = StringBuffer(
-      'tmux new-session -A -s ${_shellQuote(sessionName)}',
-    );
+    final name = host.tmuxSessionName.trim();
+    final sessionName = name.isEmpty ? defaultTmuxSessionName : name;
     final startDirectory = host.tmuxStartDirectory.trim();
-    if (startDirectory.isNotEmpty) {
-      command.write(' -c ${_shellQuote(startDirectory)}');
-    }
-    command.write(_enterSequence.value);
-    return command.toString();
+    // tmux takes the directory itself; the others start where the shell is.
+    // A leading ~ stays unquoted so the shell expands it.
+    final cdTarget = startDirectory == '~'
+        ? '~'
+        : startDirectory.startsWith('~/')
+        ? '~/${_shellQuote(startDirectory.substring(2))}'
+        : _shellQuote(startDirectory);
+    final cd = startDirectory.isEmpty ? '' : 'cd $cdTarget && ';
+    final command = switch (host.sessionManager) {
+      SessionManager.tmux =>
+        'tmux new-session -A -s ${_shellQuote(sessionName)}'
+            '${startDirectory.isEmpty ? '' : ' -c ${_shellQuote(startDirectory)}'}',
+      SessionManager.zellij =>
+        '${cd}zellij attach --create ${_shellQuote(sessionName)}',
+      // Herdr has its own default session; name one only when asked to.
+      SessionManager.herdr =>
+        '${cd}herdr${name.isEmpty ? '' : ' --session ${_shellQuote(name)}'}',
+    };
+    return '$command${_enterSequence.value}';
   }
 
   static final _unquotedPath = RegExp(r'^[A-Za-z0-9_~./:=+-]+$');
@@ -412,6 +447,10 @@ class TerminalSessionController extends ChangeNotifier {
       _resizeTimer = Timer(const Duration(milliseconds: 250), _flushResize);
     };
     terminal.onOutput = _sendTerminalOutput;
+    terminal.onPrivateOSC = (code, args) {
+      final image = TerminalInlineImage.tryParseOsc(code, args);
+      if (image != null && !_disposed) _inlineImages.add(image);
+    };
   }
 
   void _sendTerminalOutput(String data) {
@@ -571,6 +610,8 @@ class TerminalSessionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_inlineImages.close());
+    unawaited(_bannerLinks.close());
     _connectionGeneration += 1;
     _resizeTimer?.cancel();
     unawaited(_stdoutSubscription?.cancel());
@@ -587,4 +628,27 @@ class TerminalSessionController extends ChangeNotifier {
     _terminalPaintNotifier.dispose();
     super.dispose();
   }
+}
+
+/// A login banner as terminal text: control characters other than tabs and
+/// line breaks removed (a banner must not drive the terminal), line breaks
+/// as CRLF, ending in one. Empty when there is nothing to show.
+@visibleForTesting
+String terminalBannerText(String banner) {
+  final lines = banner
+      .replaceAll(RegExp(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]'), '')
+      .split('\n');
+  while (lines.isNotEmpty && lines.last.trim().isEmpty) {
+    lines.removeLast();
+  }
+  if (lines.isEmpty) return '';
+  return '${lines.join('\r\n')}\r\n';
+}
+
+/// The first https link in [banner], without trailing punctuation.
+@visibleForTesting
+String? terminalBannerLink(String banner) {
+  final match = RegExp(r'https://[^\s<>"\x27]+').firstMatch(banner);
+  if (match == null) return null;
+  return match.group(0)!.replaceFirst(RegExp(r'[.,;:!?)\]]+$'), '');
 }

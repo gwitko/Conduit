@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/sftp/domain/sftp_entry.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
@@ -12,13 +13,19 @@ import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:dartssh2/dartssh2.dart';
 
 class DartSshSftpRepository implements SftpRepository {
-  const DartSshSftpRepository(this._hostKeyVerifier, {this.resolveBastionHost});
+  const DartSshSftpRepository(
+    this._hostKeyVerifier, {
+    this.resolveBastionHost,
+    this.resolveKey,
+  });
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+  final SavedKeyResolver? resolveKey;
   SshClientFactory get _clientFactory => SshClientFactory(
     _hostKeyVerifier,
     resolveBastionHost: resolveBastionHost,
+    resolveKey: resolveKey,
   );
 
   @override
@@ -32,7 +39,9 @@ class DartSshSftpRepository implements SftpRepository {
     } catch (error) {
       client?.close();
       throw AppFailure(
-        AppLocalizationsHolder.current.sftpErrorOpenFailed('${host.host}:${host.port}'),
+        AppLocalizationsHolder.current.sftpErrorOpenFailed(
+          '${host.host}:${host.port}',
+        ),
         describeSshConnectionError(error),
       );
     }

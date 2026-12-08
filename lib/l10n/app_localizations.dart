@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceTmuxSessionHint.
   ///
   /// In en, this message translates to:
-  /// **'Attach to the named tmux session, or create it if needed.'**
+  /// **'Attach to a tmux, zellij or Herdr session, or create it.'**
   String get appearanceTmuxSessionHint;
 
   /// No description provided for @appearanceTmuxAutostart.
@@ -1238,6 +1238,360 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @sshErrorSavedKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine has no key. Its saved key may have been deleted from Keys.'**
+  String get sshErrorSavedKeyMissing;
+
+  /// No description provided for @keysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get keysTitle;
+
+  /// No description provided for @keysAuthorizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let another device in'**
+  String get keysAuthorizeTitle;
+
+  /// No description provided for @keysAuthorizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add its public key to your machines\' authorized_keys.'**
+  String get keysAuthorizeHint;
+
+  /// No description provided for @authorizeKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new device, open its key and tap Show QR code. Scan it here with any QR scanner (or copy the key over), paste it below, and pick the machines it may log in to.'**
+  String get authorizeKeyBody;
+
+  /// No description provided for @authorizeKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get authorizeKeyField;
+
+  /// No description provided for @authorizeKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an OpenSSH public key, like ssh-ed25519 AAAA…'**
+  String get authorizeKeyInvalid;
+
+  /// No description provided for @authorizeKeyMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get authorizeKeyMachines;
+
+  /// No description provided for @authorizeKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add to machines} =1{Add to 1 machine} other{Add to {count} machines}}'**
+  String authorizeKeyAdd(int count);
+
+  /// No description provided for @authorizeKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to authorized_keys'**
+  String get authorizeKeyAdded;
+
+  /// No description provided for @authorizeKeyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in authorized_keys'**
+  String get authorizeKeyPresent;
+
+  /// No description provided for @publicKeyShowQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get publicKeyShowQr;
+
+  /// No description provided for @publicKeyQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.'**
+  String get publicKeyQrHint;
+
+  /// No description provided for @keysAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get keysAdd;
+
+  /// No description provided for @keysCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.'**
+  String get keysCaption;
+
+  /// No description provided for @keysImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my machines\' keys here'**
+  String get keysImportTitle;
+
+  /// No description provided for @keysImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 machine stores its own key. Identical keys become one entry.} other{{count} machines store their own keys. Identical keys become one entry.}}'**
+  String keysImportHint(int count);
+
+  /// No description provided for @keysEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved keys yet.'**
+  String get keysEmpty;
+
+  /// No description provided for @keysAddPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key'**
+  String get keysAddPrivate;
+
+  /// No description provided for @keysAddPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file, paste, or generate a new Ed25519 key'**
+  String get keysAddPrivateHint;
+
+  /// No description provided for @keysAddHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Security key'**
+  String get keysAddHardware;
+
+  /// No description provided for @keysAddHardwareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A FIDO key such as a YubiKey (ed25519-sk, ecdsa-sk)'**
+  String get keysAddHardwareHint;
+
+  /// No description provided for @keysDefaultHardwareName.
+  ///
+  /// In en, this message translates to:
+  /// **'Security key'**
+  String get keysDefaultHardwareName;
+
+  /// No description provided for @keysMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get keysMachines;
+
+  /// No description provided for @keysUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not used yet} =1{Used by 1 machine} other{Used by {count} machines}}'**
+  String keysUsedBy(int count);
+
+  /// No description provided for @keysPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get keysPublicKey;
+
+  /// No description provided for @keysEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit key'**
+  String get keysEdit;
+
+  /// No description provided for @keysEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename, or replace it to rotate the key on every machine'**
+  String get keysEditHint;
+
+  /// No description provided for @keysMachinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines using {name}'**
+  String keysMachinesTitle(String name);
+
+  /// No description provided for @keysNoKeyMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses key authentication yet. Choose Private key in a machine\'s settings first.'**
+  String get keysNoKeyMachines;
+
+  /// No description provided for @keysNoHardwareMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses security key authentication yet. Choose Security key in a machine\'s settings first.'**
+  String get keysNoHardwareMachines;
+
+  /// No description provided for @keysDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String keysDeleteTitle(String name);
+
+  /// No description provided for @keysDeleteUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses this key.'**
+  String get keysDeleteUnused;
+
+  /// No description provided for @keysDeleteUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from: {machines}. Those machines need another key to connect.'**
+  String keysDeleteUsed(String machines);
+
+  /// No description provided for @keysImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Machines now use their saved keys} =1{Saved 1 key from your machines} other{Saved {count} keys from your machines}}'**
+  String keysImported(int count);
+
+  /// No description provided for @keysSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update keys'**
+  String get keysSaveFailed;
+
+  /// No description provided for @keysEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted key'**
+  String get keysEncrypted;
+
+  /// No description provided for @keysNeedsPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is encrypted. Enter its passphrase.'**
+  String get keysNeedsPassphrase;
+
+  /// No description provided for @keysWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase for this key.'**
+  String get keysWrongPassphrase;
+
+  /// No description provided for @keysName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get keysName;
+
+  /// No description provided for @keysNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Laptop key'**
+  String get keysNameHint;
+
+  /// No description provided for @keysRotateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing the key changes it on every machine that uses it.'**
+  String get keysRotateHint;
+
+  /// No description provided for @hostFormSavedKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved keys'**
+  String get hostFormSavedKeys;
+
+  /// No description provided for @hostFormSavedKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys from Keys, used in addition to any key below.'**
+  String get hostFormSavedKeysHint;
+
+  /// No description provided for @hostFormSavedKeysNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved keys of this kind. Add them in Keys.'**
+  String get hostFormSavedKeysNone;
+
+  /// No description provided for @hostFormSaveToKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Keys'**
+  String get hostFormSaveToKeys;
+
+  /// No description provided for @hostFormSavedToKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Keys. This machine now uses it from there.'**
+  String get hostFormSavedToKeys;
+
+  /// No description provided for @hostCardAddToHomeScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get hostCardAddToHomeScreen;
+
+  /// No description provided for @hostsShortcutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Your launcher doesn\'t support home screen shortcuts'**
+  String get hostsShortcutUnsupported;
+
+  /// No description provided for @hostFormWakeOnLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake-on-LAN'**
+  String get hostFormWakeOnLan;
+
+  /// No description provided for @hostFormWakeOnLanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional MAC address. Conduit wakes the machine before connecting and waits up to 90 seconds for it to boot. Add a broadcast address if needed: aa:bb:cc:dd:ee:ff 192.168.1.255'**
+  String get hostFormWakeOnLanHint;
+
+  /// No description provided for @hostFormPortForwards.
+  ///
+  /// In en, this message translates to:
+  /// **'Port forwards'**
+  String get hostFormPortForwards;
+
+  /// No description provided for @hostFormPortForwardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, as with ssh. L 8080:localhost:80 opens port 8080 on this phone to localhost:80 on the server. R 9000:localhost:3000 opens port 9000 on the server to localhost:3000 on the phone. D 1080 starts a SOCKS proxy. Active while a terminal is open, not with Mosh.'**
+  String get hostFormPortForwardsHint;
+
+  /// No description provided for @inlineImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get inlineImageTitle;
+
+  /// No description provided for @inlineImageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved'**
+  String get inlineImageSaved;
+
+  /// No description provided for @inlineImageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image'**
+  String get inlineImageSaveFailed;
+
+  /// No description provided for @inlineImageUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This image format can\'t be shown. PNG, JPEG, GIF and WebP work.'**
+  String get inlineImageUnsupported;
+
+  /// No description provided for @hostFormMoshCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'mosh-server command'**
+  String get hostFormMoshCommand;
+
+  /// No description provided for @hostFormMoshCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Runs this full command instead of the built-in one, ignoring locale and ports above. It must print the MOSH CONNECT line.'**
+  String get hostFormMoshCommandHint;
+
   /// No description provided for @hostFormPredictiveEcho.
   ///
   /// In en, this message translates to:
@@ -1253,19 +1607,19 @@ abstract class AppLocalizations {
   /// No description provided for @hostFormStartTmux.
   ///
   /// In en, this message translates to:
-  /// **'Start tmux on connect'**
+  /// **'Start a session on connect'**
   String get hostFormStartTmux;
 
   /// No description provided for @hostFormTmuxSession.
   ///
   /// In en, this message translates to:
-  /// **'Tmux session name'**
+  /// **'Session name'**
   String get hostFormTmuxSession;
 
   /// No description provided for @hostFormTmuxDirectory.
   ///
   /// In en, this message translates to:
-  /// **'Tmux start directory'**
+  /// **'Start directory'**
   String get hostFormTmuxDirectory;
 
   /// No description provided for @hostFormTmuxPrefix.
@@ -1277,7 +1631,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostFormTmuxDirectoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Used when a new tmux session is created. An existing tmux session keeps its directory.'**
+  /// **'Used when a new session is created. An existing session keeps its directory.'**
   String get hostFormTmuxDirectoryHint;
 
   /// No description provided for @hostFormHostSnippets.
@@ -1375,6 +1729,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Duplicate'**
   String get hostCardDuplicate;
+
+  /// No description provided for @hostCardNewTab.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get hostCardNewTab;
 
   /// No description provided for @hostCardCopyAddress.
   ///
@@ -1681,6 +2041,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No trusted keys yet'**
   String get trustedKeysEmptyTitle;
+
+  /// No description provided for @trustedKeysHostKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Host keys'**
+  String get trustedKeysHostKeys;
+
+  /// No description provided for @certAuthoritiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate authorities'**
+  String get certAuthoritiesTitle;
+
+  /// No description provided for @certAuthoritiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts with a certificate signed by one of these are trusted without asking.'**
+  String get certAuthoritiesHint;
+
+  /// No description provided for @certAuthoritiesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add certificate authority'**
+  String get certAuthoritiesAdd;
+
+  /// No description provided for @certAuthoritiesAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste @cert-authority lines from known_hosts, one per line.'**
+  String get certAuthoritiesAddBody;
+
+  /// No description provided for @certAuthoritiesRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove certificate authority?'**
+  String get certAuthoritiesRemoveTitle;
+
+  /// No description provided for @certAuthoritiesRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts it signed will ask you to trust their own key again.'**
+  String get certAuthoritiesRemoveBody;
 
   /// No description provided for @trustedKeysForgetTitle.
   ///
@@ -2887,6 +3289,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Connecting to {endpoint}...'**
   String terminalConnecting(String endpoint);
+
+  /// No description provided for @terminalBannerLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sent a link'**
+  String terminalBannerLink(String host);
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get actionOpen;
+
+  /// No description provided for @terminalLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get terminalLinkCopied;
 
   /// No description provided for @terminalShellExited.
   ///

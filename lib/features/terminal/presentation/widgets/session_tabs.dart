@@ -36,8 +36,16 @@ class SessionTabs extends StatelessWidget {
           itemBuilder: (context, index) {
             final session = workspace.sessions[index];
             final selected = session == activeSession;
+            // Number repeat tabs to the same machine: "web", "web 2".
+            final repeat = workspace.sessions
+                .take(index)
+                .where((other) => other.host.id == session.host.id)
+                .length;
             return _SessionTab(
               session: session,
+              title: repeat == 0
+                  ? session.title
+                  : '${session.title} ${repeat + 1}',
               selected: selected,
               onTap: () {
                 workspace.activate(session);
@@ -63,12 +71,14 @@ class SessionTabs extends StatelessWidget {
 class _SessionTab extends StatelessWidget {
   const _SessionTab({
     required this.session,
+    required this.title,
     required this.selected,
     required this.onTap,
     required this.onClose,
   });
 
   final TerminalSessionController session;
+  final String title;
   final bool selected;
   final VoidCallback onTap;
   final VoidCallback onClose;
@@ -102,7 +112,7 @@ class _SessionTab extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    session.title,
+                    title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: theme.textTheme.labelLarge?.copyWith(

@@ -33,6 +33,7 @@ void main() {
             TerminalKeyboardAction.enter,
             TerminalKeyboardAction.snippets,
             TerminalKeyboardAction.upload,
+            TerminalKeyboardAction.keyboard,
           ],
         );
       },
@@ -55,6 +56,7 @@ void main() {
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.enter),
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.snippets),
             TerminalKeyboardItem.builtIn(TerminalKeyboardAction.upload),
+            TerminalKeyboardItem.builtIn(TerminalKeyboardAction.keyboard),
           ],
         ),
       ]);

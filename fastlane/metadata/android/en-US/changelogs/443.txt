@@ -1,0 +1,5 @@
+Security: post-quantum key exchange; OpenSSH host certificates.
+Keys: shared keychain; show keys as QR codes and let new devices in.
+Machines: port forwarding, Wake-on-LAN, home screen shortcuts, zellij or Herdr on connect, custom mosh-server command, empty passwords, more tabs per machine.
+Terminal: inline images, login banners with links (Tailscale), keyboard toggle key, bell notifications.
+Fixes: SoloKey 2, vim mouse scrolling over Mosh and tmux.

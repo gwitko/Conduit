@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
+import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_widget_screen.dart';
@@ -23,6 +24,7 @@ class TerminalActivityTracker {
     this.busyWindow = const Duration(seconds: 10),
     this.busyChanges = 3,
     this.quietAfter = const Duration(seconds: 15),
+    this.bellCooldown = const Duration(seconds: 30),
   });
 
   /// Window in which [busyChanges] screen changes mark the session working.
@@ -32,11 +34,15 @@ class TerminalActivityTracker {
   /// How long a working session must stay unchanged to count as waiting.
   final Duration quietAfter;
 
+  /// Bells closer together than this notify once (a bell loop, `yes \a`).
+  final Duration bellCooldown;
+
   final List<DateTime> _changes = [];
   int? _lastHash;
   DateTime? _lastChange;
   bool _working = false;
   bool _waiting = false;
+  DateTime? _lastBell;
 
   bool get working => _working;
   bool get waiting => _waiting;
@@ -74,9 +80,13 @@ class TerminalActivityTracker {
     return false;
   }
 
-  /// A bell from a working session means it wants attention now.
-  bool bell() {
-    if (!_working) return false;
+  /// A bell means the session wants attention now, for example
+  /// `long-task; printf '\a'` (#130), even when it printed nothing while
+  /// it ran. Returns false for bells within [bellCooldown] of the last.
+  bool bell(DateTime now) {
+    final last = _lastBell;
+    _lastBell = now;
+    if (last != null && now.difference(last) < bellCooldown) return false;
     _working = false;
     _waiting = true;
     _changes.clear();
@@ -112,6 +122,27 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get hasPendingOpen => _pendingOpens.isNotEmpty;
 
+  bool _canPinShortcut = false;
+
+  /// Whether the launcher can pin a shortcut to one machine (#163).
+  bool get canPinShortcut => _canPinShortcut;
+
+  /// Asks the launcher to pin a home screen shortcut that opens [host].
+  /// Returns false when the launcher refused or can't.
+  Future<bool> pinShortcut(SavedHost host) async {
+    try {
+      return await _channel.invokeMethod<bool>('pinShortcut', {
+            'hostId': host.id,
+            'name': host.name,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// Removes and returns the host id of the oldest widget or notification tap.
   String? takePendingOpen() =>
       _pendingOpens.isEmpty ? null : _pendingOpens.removeAt(0);
@@ -127,10 +158,13 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     _pushHosts();
     _timer = Timer.periodic(_tick, (_) => _sampleAll());
     try {
+      _canPinShortcut =
+          await _channel.invokeMethod<bool>('canPinShortcut') ?? false;
       final opens =
           await _channel.invokeListMethod<String>('takePendingOpens') ??
           const <String>[];
       opens.forEach(_enqueueOpen);
+      notifyListeners();
     } on MissingPluginException {
       // Not running on Android.
     } on PlatformException {
@@ -186,7 +220,9 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
       final previousBell = session.terminal.onBell;
       session.terminal.onBell = () {
         previousBell?.call();
-        if (!_inForeground && tracker.bell()) _notifyWaiting(session);
+        if (!_inForeground && tracker.bell(DateTime.now())) {
+          _notifyWaiting(session);
+        }
       };
     }
     _push();

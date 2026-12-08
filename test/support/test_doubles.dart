@@ -13,6 +13,7 @@ import 'package:conduit/features/sftp/domain/sftp_entry.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/network_connectivity.dart';
@@ -197,6 +198,7 @@ class NoNetworkTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     throw StateError('This test does not open network connections.');
   }
@@ -208,6 +210,7 @@ class CompletingTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     return FakeTerminalSession();
   }
@@ -222,6 +225,7 @@ class PendingTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     return _completer.future;
   }
@@ -297,16 +301,21 @@ class TrackableTerminalSession implements SshTerminalSession {
 }
 
 class ImmediateTerminalRepository implements SshTerminalRepository {
-  ImmediateTerminalRepository(this._session);
+  ImmediateTerminalRepository(this._session, {this.banners = const []});
 
   final SshTerminalSession _session;
+
+  /// Login banners the "server" sends before the session opens.
+  final List<String> banners;
 
   @override
   Future<SshTerminalSession> connect(
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
+    banners.forEach(onBanner ?? (_) {});
     return _session;
   }
 }
@@ -450,6 +459,12 @@ class NoopVerifier implements HostKeyVerifier {
 
   @override
   Future<void> removeTrustedKey(String host, int port) async {}
+
+  @override
+  Future<List<CertAuthority>> loadCertAuthorities() async => const [];
+
+  @override
+  Future<void> saveCertAuthorities(List<CertAuthority> authorities) async {}
 
   @override
   Future<bool> verify({

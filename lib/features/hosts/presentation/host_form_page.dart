@@ -6,10 +6,14 @@ import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/data/dartssh2_ssh_key_service.dart';
+import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_target.dart';
+import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
+import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
@@ -27,6 +31,8 @@ class HostFormPage extends StatefulWidget {
     this.themeController,
     this.keyService = const Dartssh2SshKeyService(),
     this.bastionCandidates = const [],
+    this.savedKeys = const [],
+    this.onSaveKey,
     super.key,
   });
 
@@ -37,6 +43,12 @@ class HostFormPage extends StatefulWidget {
   final ThemeController? themeController;
   final SshKeyService keyService;
   final List<SavedHost> bastionCandidates;
+
+  /// The keychain's keys, offered for this machine (#158).
+  final List<SavedKey> savedKeys;
+
+  /// Adds a key to the keychain; null hides "Save to Keys".
+  final Future<bool> Function(SavedKey key)? onSaveKey;
 
   @override
   State<HostFormPage> createState() => _HostFormPageState();
@@ -61,6 +73,9 @@ class _HostFormPageState extends State<HostFormPage> {
   final _timeoutController = TextEditingController(text: '12');
   final _moshLocaleController = TextEditingController(text: 'C.UTF-8');
   final _moshPortsController = TextEditingController();
+  final _moshCommandController = TextEditingController();
+  final _portForwardsController = TextEditingController();
+  final _wakeOnLanController = TextEditingController();
   final _tmuxSessionNameController = TextEditingController(
     text: defaultTmuxSessionName,
   );
@@ -82,9 +97,16 @@ class _HostFormPageState extends State<HostFormPage> {
   String _bastionHostId = '';
   SshAuthMethod _bastionAuthMethod = SshAuthMethod.password;
   bool _startTmuxOnConnect = false;
+  SessionManager _sessionManager = SessionManager.tmux;
   TmuxPrefixKey _tmuxPrefixKey = defaultTmuxPrefixKey;
   List<String> _tags = const [];
   List<HardwareKeyEntry> _hardwareKeys = const [];
+  List<String> _keyIds = const [];
+
+  /// Keychain keys of [kind] that this machine is set to use.
+  bool _hasSavedKeys(SavedKeyKind kind) => widget.savedKeys.any(
+    (key) => key.kind == kind && _keyIds.contains(key.id),
+  );
   List<TerminalSnippet> _snippets = const [];
   String _connectSnippetId = '';
   final _hardwareKeyInspections = <String, SshKeyInspection>{};
@@ -116,6 +138,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _privateKeyController.text = host.privateKey;
       _passphraseController.text = host.passphrase;
       _tags = List<String>.from(host.tags);
+      _keyIds = List<String>.from(host.keyIds);
       _hardwareKeys = List<HardwareKeyEntry>.from(
         host.authMethod == SshAuthMethod.hardwareKey
             ? host.effectiveHardwareKeys
@@ -147,10 +170,14 @@ class _HostFormPageState extends State<HostFormPage> {
       _useMosh = host.useMosh;
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
+      _moshCommandController.text = host.moshCommand;
+      _portForwardsController.text = PortForward.formatLines(host.portForwards);
+      _wakeOnLanController.text = host.wakeOnLan;
       _predictiveEchoEnabled = host.predictiveEchoEnabled;
       _externalAuthOfferKey = host.externalAuthOfferKey;
       _forwardAgent = host.forwardAgent;
       _startTmuxOnConnect = host.startTmuxOnConnect;
+      _sessionManager = host.sessionManager;
       _tmuxPrefixKey = host.tmuxPrefixKey;
       _tmuxSessionNameController.text = host.tmuxSessionName;
       _tmuxStartDirectoryController.text = host.tmuxStartDirectory;
@@ -250,6 +277,9 @@ class _HostFormPageState extends State<HostFormPage> {
     _timeoutController.dispose();
     _moshLocaleController.dispose();
     _moshPortsController.dispose();
+    _moshCommandController.dispose();
+    _portForwardsController.dispose();
+    _wakeOnLanController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
     _uploadDirectoryController.dispose();
@@ -316,7 +346,15 @@ class _HostFormPageState extends State<HostFormPage> {
               hardwareKeys: _hardwareKeys,
               hardwareKeyInspections: _hardwareKeyInspections,
               hardwareKeysError: _hardwareKeysError,
-              requiredValidator: _required,
+              savedKeys: widget.savedKeys,
+              selectedKeyIds: _keyIds,
+              onToggleSavedKey: (key, selected) => setState(() {
+                _keyIds = selected
+                    ? [..._keyIds, key.id]
+                    : _keyIds.where((id) => id != key.id).toList();
+                _hardwareKeysError = null;
+              }),
+              onSaveToKeys: widget.onSaveKey == null ? null : _saveToKeys,
               keyMaterialValidator: _validateKeyMaterial,
               onAuthMethodChanged: _changeAuthMethod,
               onTogglePasswordVisibility: () =>
@@ -372,6 +410,11 @@ class _HostFormPageState extends State<HostFormPage> {
               timeoutController: _timeoutController,
               moshLocaleController: _moshLocaleController,
               moshPortsController: _moshPortsController,
+              moshCommandController: _moshCommandController,
+              portForwardsController: _portForwardsController,
+              portForwardsValidator: _validatePortForwards,
+              wakeOnLanController: _wakeOnLanController,
+              wakeOnLanValidator: _validateWakeOnLan,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
@@ -379,6 +422,7 @@ class _HostFormPageState extends State<HostFormPage> {
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
+              sessionManager: _sessionManager,
               tmuxPrefixKey: _tmuxPrefixKey,
               uploadCleanupDays: _uploadCleanupDays,
               snippets: _snippets,
@@ -406,6 +450,8 @@ class _HostFormPageState extends State<HostFormPage> {
                   setState(() => _predictiveEchoEnabled = value),
               onStartTmuxOnConnectChanged: (value) =>
                   setState(() => _startTmuxOnConnect = value),
+              onSessionManagerChanged: (value) =>
+                  setState(() => _sessionManager = value),
               onTmuxPrefixKeyChanged: (value) =>
                   setState(() => _tmuxPrefixKey = value),
               onUploadCleanupDaysChanged: (value) =>
@@ -758,6 +804,37 @@ class _HostFormPageState extends State<HostFormPage> {
     });
   }
 
+  /// Moves the key typed on this machine into the keychain and uses it
+  /// from there.
+  Future<void> _saveToKeys() async {
+    final save = widget.onSaveKey;
+    final pem = _privateKeyController.text.trim();
+    if (save == null || pem.isEmpty) return;
+    if (_validateKeyMaterial(pem) != null) {
+      _formKey.currentState!.validate();
+      return;
+    }
+    final l10n = context.l10n;
+    final comment = _keyInspection?.details?.comment.trim() ?? '';
+    final name = _nameController.text.trim();
+    final key = SavedKey(
+      id: KeychainController.newId(),
+      name: comment.isNotEmpty
+          ? comment
+          : (name.isNotEmpty ? name : l10n.keysTitle),
+      kind: SavedKeyKind.privateKey,
+      privateKey: pem,
+      passphrase: _passphraseController.text,
+    );
+    if (!await save(key) || !mounted) return;
+    setState(() {
+      _keyIds = [..._keyIds, key.id];
+      _privateKeyController.clear();
+      _passphraseController.clear();
+    });
+    _showSnack(l10n.hostFormSavedToKeys);
+  }
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(
       context,
@@ -767,7 +844,21 @@ class _HostFormPageState extends State<HostFormPage> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_authMethod == SshAuthMethod.hardwareKey && _hardwareKeys.isEmpty) {
+    // Validate the key here too: the form builds lazily, so a key field
+    // scrolled out of view is skipped by validate().
+    if (_authMethod == SshAuthMethod.privateKey &&
+        !_hasSavedKeys(SavedKeyKind.privateKey) &&
+        _validateKeyMaterial(_privateKeyController.text) != null) {
+      _showSnack(
+        _validateKeyMaterial(_privateKeyController.text) ??
+            context.l10n.hostFormPrivateKeyEmpty,
+      );
+      return;
+    }
+
+    if (_authMethod == SshAuthMethod.hardwareKey &&
+        _hardwareKeys.isEmpty &&
+        !_hasSavedKeys(SavedKeyKind.hardwareKey)) {
       setState(() {
         _hardwareKeysError = context.l10n.hostFormNeedHardwareKey;
       });
@@ -815,6 +906,13 @@ class _HostFormPageState extends State<HostFormPage> {
       passphrase: _authMethod == SshAuthMethod.privateKey
           ? _passphraseController.text
           : '',
+      keyIds: [
+        for (final id in _keyIds)
+          if (widget.savedKeys.any(
+            (key) => key.id == id && key.authMethod == _authMethod,
+          ))
+            id,
+      ],
       hardwareKeys: _authMethod == SshAuthMethod.hardwareKey
           ? List<HardwareKeyEntry>.unmodifiable(_hardwareKeys)
           : const [],
@@ -827,10 +925,19 @@ class _HostFormPageState extends State<HostFormPage> {
           ? 'C.UTF-8'
           : _moshLocaleController.text.trim(),
       moshPorts: _useMosh ? _moshPortsController.text.trim() : '',
+      moshCommand: _useMosh ? _moshCommandController.text.trim() : '',
+      wakeOnLan: _wakeOnLanController.text.trim(),
+      portForwards: _sftpOnly
+          ? const []
+          : PortForward.parseLines(_portForwardsController.text),
       predictiveEchoEnabled: _predictiveEchoEnabled,
       startTmuxOnConnect: _startTmuxOnConnect,
+      sessionManager: _sessionManager,
       tmuxPrefixKey: _tmuxPrefixKey,
-      tmuxSessionName: _tmuxSessionNameController.text.trim().isEmpty
+      // Empty means Herdr's own default session.
+      tmuxSessionName:
+          _tmuxSessionNameController.text.trim().isEmpty &&
+              _sessionManager != SessionManager.herdr
           ? defaultTmuxSessionName
           : _tmuxSessionNameController.text.trim(),
       tmuxStartDirectory: _tmuxStartDirectoryController.text.trim(),
@@ -858,6 +965,10 @@ class _HostFormPageState extends State<HostFormPage> {
   }
 
   String? _validateKeyMaterial(String? value) {
+    if ((value ?? '').trim().isEmpty &&
+        _hasSavedKeys(SavedKeyKind.privateKey)) {
+      return null;
+    }
     final required = _required(value);
     if (required != null) {
       return required;
@@ -886,6 +997,25 @@ class _HostFormPageState extends State<HostFormPage> {
     final timeout = int.tryParse(value ?? '');
     if (timeout == null || timeout < 3 || timeout > 120) return '3-120';
     return null;
+  }
+
+  String? _validateWakeOnLan(String? value) {
+    if ((value ?? '').trim().isEmpty) return null;
+    try {
+      WakeOnLanTarget.parse(value!);
+      return null;
+    } on FormatException catch (error) {
+      return error.message;
+    }
+  }
+
+  String? _validatePortForwards(String? value) {
+    try {
+      PortForward.parseLines(value ?? '');
+      return null;
+    } on FormatException catch (error) {
+      return error.message;
+    }
   }
 
   String? _validateMoshPorts(String? value) {

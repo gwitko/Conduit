@@ -108,12 +108,21 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(null)
                 }
                 "setHosts" -> {
-                    TerminalWidgetBridge.setHosts(
-                        applicationContext,
-                        call.arguments as? List<*> ?: emptyList<Any>(),
-                    )
+                    val hosts = call.arguments as? List<*> ?: emptyList<Any>()
+                    TerminalWidgetBridge.setHosts(applicationContext, hosts)
+                    HostShortcuts.sync(applicationContext, hosts)
                     result.success(null)
                 }
+                "canPinShortcut" -> result.success(
+                    HostShortcuts.isSupported(applicationContext),
+                )
+                "pinShortcut" -> result.success(
+                    HostShortcuts.pin(
+                        applicationContext,
+                        call.argument<String>("hostId") ?: "",
+                        call.argument<String>("name") ?: "",
+                    ),
+                )
                 "hasWidgets" -> result.success(
                     TerminalWidgetBridge.hasWidgets(applicationContext),
                 )
@@ -280,7 +289,9 @@ class BackgroundConnectionService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val sessionCount = intent?.getIntExtra(SESSION_COUNT_EXTRA, 0) ?: 0
-        val notification = buildNotification(sessionCount)
+        running = true
+        lastSessionCount = sessionCount
+        val notification = buildNotification(this, sessionCount)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(
                 NOTIFICATION_ID,
@@ -291,6 +302,11 @@ class BackgroundConnectionService : Service() {
             startForeground(NOTIFICATION_ID, notification)
         }
         return START_STICKY
+    }
+
+    override fun onDestroy() {
+        running = false
+        super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -310,37 +326,56 @@ class BackgroundConnectionService : Service() {
         manager.createNotificationChannel(channel)
     }
 
-    private fun buildNotification(sessionCount: Int): Notification {
-        val launchIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this,
-            0,
-            launchIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-        )
-
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
-
-        val sessionLabel = if (sessionCount == 1) "session" else "sessions"
-
-        return builder
-            .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("Conduit")
-            .setContentText("$sessionCount active $sessionLabel")
-            .setContentIntent(pendingIntent)
-            .setOngoing(true)
-            .build()
-    }
-
     companion object {
         private const val CHANNEL_ID = "ssh_sessions"
         private const val NOTIFICATION_ID = 1001
         private const val SESSION_COUNT_EXTRA = "session_count"
+
+        @Volatile private var running = false
+        @Volatile private var lastSessionCount = 0
+
+        private fun buildNotification(context: Context, sessionCount: Int): Notification {
+            val launchIntent = Intent(context, MainActivity::class.java)
+            val pendingIntent = PendingIntent.getActivity(
+                context,
+                0,
+                launchIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            // Android 14+ lets the user swipe a foreground service's
+            // notification away; post it again while sessions are open (#110).
+            val respawnIntent = PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, KeepaliveNotificationReceiver::class.java),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+
+            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                Notification.Builder(context, CHANNEL_ID)
+            } else {
+                @Suppress("DEPRECATION")
+                Notification.Builder(context)
+            }
+
+            val sessionLabel = if (sessionCount == 1) "session" else "sessions"
+
+            return builder
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle("Conduit")
+                .setContentText("$sessionCount active $sessionLabel")
+                .setContentIntent(pendingIntent)
+                .setDeleteIntent(respawnIntent)
+                .setOngoing(true)
+                .build()
+        }
+
+        /** Posts the notification again after a swipe, if sessions are open. */
+        fun repost(context: Context) {
+            if (!running) return
+            context.getSystemService(NotificationManager::class.java)
+                ?.notify(NOTIFICATION_ID, buildNotification(context, lastSessionCount))
+        }
 
         fun start(context: Context, sessionCount: Int) {
             val intent = Intent(context, BackgroundConnectionService::class.java).apply {
@@ -356,5 +391,12 @@ class BackgroundConnectionService : Service() {
         fun stop(context: Context) {
             context.stopService(Intent(context, BackgroundConnectionService::class.java))
         }
+    }
+}
+
+/** Brings back the active-sessions notification when it is swiped away. */
+class KeepaliveNotificationReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        BackgroundConnectionService.repost(context)
     }
 }

@@ -49,6 +49,47 @@ void main() {
       );
     });
 
+    test('builds zellij and Herdr startup commands (#139, #140)', () {
+      String? command(SessionManager manager, {String name = 'work'}) {
+        final controller = TerminalSessionController(
+          host: buildHost('mux-${manager.name}').copyWith(
+            startTmuxOnConnect: true,
+            sessionManager: manager,
+            tmuxSessionName: name,
+            tmuxStartDirectory: "~/client's app",
+          ),
+          repository: ImmediateTerminalRepository(TrackableTerminalSession()),
+        );
+        addTearDown(controller.dispose);
+        return controller.buildTmuxCommandForTesting();
+      }
+
+      expect(
+        command(SessionManager.zellij),
+        "cd ~/'client'\\''s app' && zellij attach --create work\r",
+      );
+      expect(
+        command(SessionManager.herdr),
+        "cd ~/'client'\\''s app' && herdr --session work\r",
+      );
+      expect(
+        command(SessionManager.herdr, name: ''),
+        "cd ~/'client'\\''s app' && herdr\r",
+      );
+    });
+
+    test('session manager survives JSON and defaults to tmux', () {
+      final host = buildHost(
+        'json',
+      ).copyWith(sessionManager: SessionManager.zellij);
+      expect(
+        SavedHost.fromJson(host.toJson()).sessionManager,
+        SessionManager.zellij,
+      );
+      final legacy = host.toJson()..remove('sessionManager');
+      expect(SavedHost.fromJson(legacy).sessionManager, SessionManager.tmux);
+    });
+
     test('does not build a tmux startup command when disabled', () {
       final controller = TerminalSessionController(
         host: buildHost('tmux-off'),
@@ -378,6 +419,76 @@ void main() {
         TerminalKey.arrowDown,
         TerminalKey.arrowDown,
       ]);
+    });
+
+    testWidgets('keyboard key hides and shows the soft keyboard (#161)', (
+      tester,
+    ) async {
+      final controller = _RecordingTerminalSessionController();
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      addTearDown(controller.dispose);
+      final textInputCalls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        (call) async {
+          textInputCalls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.textInput,
+          null,
+        ),
+      );
+
+      addTearDown(tester.view.resetViewInsets);
+      Future<void> pumpBar({required double keyboardHeight}) {
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+        return tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TerminalKeyboardBar(
+                controller: controller,
+                focusNode: focusNode,
+                palette: AppPalette.catppuccin,
+                brightness: Brightness.dark,
+                rows: const [
+                  TerminalKeyboardRow(
+                    items: [
+                      TerminalKeyboardItem.builtIn(
+                        TerminalKeyboardAction.keyboard,
+                      ),
+                    ],
+                  ),
+                ],
+                globalSnippets: const [],
+                fullscreen: false,
+                onToggleFullscreen: () {},
+                onEnterTmuxScrollMode: () {},
+                onExitTmuxScrollMode: () {},
+                tmuxPrefixKey: TmuxPrefixKey.controlB,
+                tmuxScrollMode: false,
+              ),
+            ),
+          ),
+        );
+      }
+
+      await pumpBar(keyboardHeight: 300);
+      await tester.tap(find.byIcon(Icons.keyboard_hide_rounded));
+      await tester.pump();
+      expect(textInputCalls, contains('TextInput.hide'));
+
+      textInputCalls.clear();
+      await pumpBar(keyboardHeight: 0);
+      await tester.tap(find.byIcon(Icons.keyboard_rounded));
+      await tester.pump();
+      expect(textInputCalls, contains('TextInput.show'));
+      expect(controller.sentKeys, isEmpty);
     });
 
     testWidgets('does not send a keyboard row key while scrolling', (

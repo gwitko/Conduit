@@ -38,6 +38,7 @@ class _TerminalRepository extends CompletingTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     connectedHosts.add(host);
     return super.connect(host, columns: columns, rows: rows);

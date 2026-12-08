@@ -4,13 +4,18 @@ import 'dart:convert';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
+import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/terminal/data/bastion_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
 import 'package:conduit/features/terminal/data/openssh_security_key_signer.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
+import 'package:conduit/features/terminal/data/wake_on_lan_sender.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/foundation.dart' show Uint8List, visibleForTesting;
 import 'package:pinenacl/ed25519.dart' as ed25519;
@@ -25,10 +30,14 @@ class SshClientFactory {
   SshClientFactory(
     this._hostKeyVerifier, {
     this.resolveBastionHost,
+    this.resolveKey,
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
     SshPasswordPrompt? passwordPrompt,
-  }) : _passwordPrompt =
+    WakeOnLanSender? wakeOnLanSender,
+    this.wakeTimeout = const Duration(seconds: 90),
+  }) : _wakeOnLan = wakeOnLanSender ?? sendWakeOnLan,
+       _passwordPrompt =
            passwordPrompt ?? SshPasswordInteraction.instance.requestPassword,
        _securityKeySigner =
            securityKeySigner ??
@@ -43,17 +52,30 @@ class SshClientFactory {
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+
+  /// Looks up the keychain keys a machine references (#158).
+  final SavedKeyResolver? resolveKey;
   final OpenSshSecurityKeySigner _securityKeySigner;
   final SshKeyPairParser _keyPairParser;
   final SshPasswordPrompt _passwordPrompt;
+  final WakeOnLanSender _wakeOnLan;
+
+  /// How long to keep trying to reach a machine after waking it.
+  final Duration wakeTimeout;
   SSHKeyPair? _externalAuthIdentity;
 
-  Future<SSHClient> connect(SavedHost host) async {
+  /// Connects and authenticates. [onBanner] receives the server's login
+  /// banners (#152).
+  Future<SSHClient> connect(
+    SavedHost host, {
+    void Function(String banner)? onBanner,
+  }) async {
     SSHSocket? socket;
     try {
       socket = await _socketFor(host);
       final identities = _identitiesFor(host);
       final promptState = _PasswordPromptState();
+      final authorities = await _certAuthoritiesFor(host);
       return SSHClient(
         socket,
         username: host.username.trim(),
@@ -61,19 +83,79 @@ class SshClientFactory {
         agentHandler: _agentHandlerFor(host, identities),
         onPasswordRequest: _passwordRequestFor(host, promptState),
         onUserInfoRequest: _userInfoRequestFor(host, promptState),
-        onVerifyHostKey: (type, fingerprint) {
-          return _hostKeyVerifier.verify(
-            host: host.host.trim(),
-            port: host.port,
-            type: type,
-            fingerprint: _formatFingerprint(fingerprint),
-          );
-        },
+        // Ask for a host certificate only when a CA could vouch for it, as
+        // ssh does; otherwise the host's plain key is trusted on first use.
+        algorithms: authorities.isEmpty
+            ? const SSHAlgorithms()
+            : SSHAlgorithms(
+                hostkey: [
+                  ...SSHHostkeyType.certificates,
+                  ...const SSHAlgorithms().hostkey,
+                ],
+              ),
+        onVerifyHostKeyBlob: (type, hostKey) =>
+            verifyHostKey(host, type, hostKey, authorities),
+        onUserauthBanner: onBanner,
       );
     } catch (_) {
       socket?.destroy();
       rethrow;
     }
+  }
+
+  /// The trusted certificate authorities that cover [host].
+  Future<List<CertAuthority>> _certAuthoritiesFor(SavedHost host) async {
+    try {
+      final authorities = await _hostKeyVerifier.loadCertAuthorities();
+      return [
+        for (final authority in authorities)
+          if (authority.matchesHost(host.host.trim(), host.port)) authority,
+      ];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Trusts a valid host certificate from one of [authorities] (#153).
+  /// Anything else, including a certificate that fails the checks, falls
+  /// back to the saved fingerprint of the host's plain key, like ssh.
+  @visibleForTesting
+  Future<bool> verifyHostKey(
+    SavedHost host,
+    String type,
+    Uint8List hostKey,
+    List<CertAuthority> authorities, {
+    DateTime? now,
+  }) async {
+    final hostName = host.host.trim();
+    var keyType = type;
+    var key = hostKey;
+    if (SSHCertificate.isCertificateType(type)) {
+      final SSHCertificate certificate;
+      try {
+        certificate = SSHCertificate.decode(hostKey);
+      } on FormatException {
+        return false;
+      }
+      final problem = checkHostCertificate(
+        certificate: certificate,
+        host: hostName,
+        port: host.port,
+        authorities: authorities,
+        now: now,
+      );
+      if (problem == null) return true;
+      keyType = SSHCertificate.plainType(type);
+      key = certificate.publicKey;
+    }
+    return _hostKeyVerifier.verify(
+      host: hostName,
+      port: host.port,
+      type: keyType,
+      fingerprint: _formatFingerprint(
+        Uint8List.fromList(crypto.md5.convert(key).bytes),
+      ),
+    );
   }
 
   Future<SSHSocket> _socketFor(SavedHost host) async {
@@ -83,6 +165,8 @@ class SshClientFactory {
     }
     final bastion = host.bastion;
     if (bastion == null || !bastion.isConfigured) {
+      final wake = WakeOnLanTarget.tryParse(host.wakeOnLan);
+      if (wake != null) return _wakeAndConnect(host, wake);
       return TcpSshSocket.connect(
         host.host.trim(),
         host.port,
@@ -96,6 +180,41 @@ class SshClientFactory {
       ),
     );
   }
+
+  /// Wakes the machine, then retries the connection while it boots,
+  /// re-sending the packet every 10 seconds, until [wakeTimeout] (#167).
+  Future<SSHSocket> _wakeAndConnect(
+    SavedHost host,
+    WakeOnLanTarget wake,
+  ) async {
+    final stopwatch = Stopwatch()..start();
+    var lastWake = -1;
+    while (true) {
+      final elapsed = stopwatch.elapsed;
+      if (lastWake < 0 || elapsed.inSeconds - lastWake >= 10) {
+        lastWake = elapsed.inSeconds;
+        try {
+          await _wakeOnLan(wake);
+        } on Object {
+          // No network for broadcasts: still try to connect.
+        }
+      }
+      final remaining = wakeTimeout - elapsed;
+      final attempt = Duration(seconds: host.connectionTimeoutSeconds);
+      try {
+        return await TcpSshSocket.connect(
+          host.host.trim(),
+          host.port,
+          timeout: attempt < remaining ? attempt : remaining,
+        );
+      } on Object {
+        if (stopwatch.elapsed + _wakeRetryDelay >= wakeTimeout) rethrow;
+        await Future<void>.delayed(_wakeRetryDelay);
+      }
+    }
+  }
+
+  static const _wakeRetryDelay = Duration(seconds: 2);
 
   /// Resolves [SavedHost.bastionHostId] to a direct connection profile.
   ///
@@ -174,11 +293,23 @@ class SshClientFactory {
     if (host.authMethod != SshAuthMethod.privateKey) {
       return null;
     }
+    final sources = [
+      if (host.privateKey.trim().isNotEmpty)
+        (pem: host.privateKey, passphrase: host.passphrase),
+      for (final key in _savedKeysFor(host, SavedKeyKind.privateKey))
+        (pem: key.privateKey, passphrase: key.passphrase),
+    ];
+    if (sources.isEmpty) {
+      throw AppFailure(AppLocalizationsHolder.current.sshErrorSavedKeyMissing);
+    }
     try {
-      final keyPairs = _keyPairParser(
-        host.privateKey,
-        host.passphrase.isEmpty ? null : host.passphrase,
-      );
+      final keyPairs = [
+        for (final source in sources)
+          ..._keyPairParser(
+            source.pem,
+            source.passphrase.isEmpty ? null : source.passphrase,
+          ),
+      ];
       if (keyPairs.any((keyPair) => keyPair is OpenSSHSecurityKeyPair)) {
         throw AppFailure(
           AppLocalizationsHolder.current.hostFormStubUseHardwareKey,
@@ -189,12 +320,30 @@ class SshClientFactory {
       if (error is AppFailure) {
         rethrow;
       }
-      throw AppFailure(AppLocalizationsHolder.current.sshErrorPrivateKeyUnreadable, error);
+      throw AppFailure(
+        AppLocalizationsHolder.current.sshErrorPrivateKeyUnreadable,
+        error,
+      );
     }
   }
 
+  /// The machine's keychain keys of [kind]; references to deleted keys are
+  /// skipped.
+  List<SavedKey> _savedKeysFor(SavedHost host, SavedKeyKind kind) {
+    final resolver = resolveKey;
+    if (resolver == null) return const [];
+    return [
+      for (final id in host.keyIds)
+        if (resolver(id) case final key? when key.kind == kind) key,
+    ];
+  }
+
   List<SSHKeyPair> _hardwareKeyIdentitiesFor(SavedHost host) {
-    final entries = host.effectiveHardwareKeys;
+    final entries = [
+      ...host.effectiveHardwareKeys,
+      for (final key in _savedKeysFor(host, SavedKeyKind.hardwareKey))
+        key.toHardwareKeyEntry(),
+    ];
     if (entries.isEmpty) {
       throw AppFailure(AppLocalizationsHolder.current.sshErrorNoHardwareKeys);
     }
@@ -212,7 +361,10 @@ class SshClientFactory {
           entry.passphrase.isEmpty ? null : entry.passphrase,
         );
       } catch (error) {
-        throw AppFailure(AppLocalizationsHolder.current.sshErrorHardwareKeyUnreadable(label), error);
+        throw AppFailure(
+          AppLocalizationsHolder.current.sshErrorHardwareKeyUnreadable(label),
+          error,
+        );
       }
       final securityKeyPairs = parsed
           .whereType<OpenSSHSecurityKeyPair>()
@@ -265,10 +417,7 @@ class SshClientFactory {
 
   /// Both handlers of one connection, sharing its prompt-cancel state.
   @visibleForTesting
-  ({
-    SSHPasswordRequestHandler? password,
-    SSHUserInfoRequestHandler? userInfo,
-  })
+  ({SSHPasswordRequestHandler? password, SSHUserInfoRequestHandler? userInfo})
   authHandlersForTesting(SavedHost host) {
     final state = _PasswordPromptState();
     return (

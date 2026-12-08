@@ -136,6 +136,12 @@ class TerminalKeyboardBar extends StatelessWidget {
           _focusTerminal();
         },
       ),
+      TerminalKeyboardAction.keyboard => _Key(
+        icon: _softKeyboardVisible(context)
+            ? Icons.keyboard_hide_rounded
+            : Icons.keyboard_rounded,
+        onPressed: () => _toggleSoftKeyboard(context),
+      ),
       TerminalKeyboardAction.arrowUp => _Key(
         icon: Icons.keyboard_arrow_up_rounded,
         repeat: true,
@@ -264,6 +270,7 @@ class TerminalKeyboardBar extends StatelessWidget {
       case TerminalKeyboardAction.snippets:
       case TerminalKeyboardAction.compose:
       case TerminalKeyboardAction.upload:
+      case TerminalKeyboardAction.keyboard:
         break;
     }
   }
@@ -420,6 +427,22 @@ class TerminalKeyboardBar extends StatelessWidget {
       controller.paste(text);
     }
     _focusTerminal();
+  }
+
+  /// Hides the on-screen keyboard while the terminal keeps focus, so the
+  /// key row and a hardware keyboard still type; shows it again otherwise.
+  /// Read from the window, not MediaQuery: a Scaffold removes the keyboard
+  /// inset from its body's MediaQuery.
+  static bool _softKeyboardVisible(BuildContext context) =>
+      View.of(context).viewInsets.bottom > 0;
+
+  void _toggleSoftKeyboard(BuildContext context) {
+    if (_softKeyboardVisible(context)) {
+      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.hide'));
+      return;
+    }
+    _focusTerminal();
+    unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
   }
 
   void _focusTerminal() {

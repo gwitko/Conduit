@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
@@ -13,19 +14,23 @@ import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
 import 'package:dart_mosh/dart_mosh.dart';
 import 'package:dartssh2/dartssh2.dart';
+import 'package:flutter/foundation.dart';
 
 class MoshTerminalRepository implements SshTerminalRepository {
   const MoshTerminalRepository(
     this._hostKeyVerifier, {
     this.resolveBastionHost,
+    this.resolveKey,
   });
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+  final SavedKeyResolver? resolveKey;
 
   SshClientFactory get _clientFactory => SshClientFactory(
     _hostKeyVerifier,
     resolveBastionHost: resolveBastionHost,
+    resolveKey: resolveKey,
   );
 
   @override
@@ -33,6 +38,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     if (host.hasBastion) {
       throw const AppFailure(
@@ -43,7 +49,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
     }
     SSHClient? client;
     try {
-      client = await _clientFactory.connect(host);
+      client = await _clientFactory.connect(host, onBanner: onBanner);
       final server = await _bootstrap(client, host);
       final socket = client.socket;
       final address = socket is TcpSshSocket ? socket.remoteAddress : null;
@@ -70,15 +76,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
   }
 
   Future<MoshServerConfig> _bootstrap(SSHClient client, SavedHost host) async {
-    final ports = MoshPortRange.tryParse(host.moshPorts);
-    final bootstrap = ports == null
-        ? MoshSshBootstrap(locale: host.moshLocale)
-        : MoshSshBootstrap(
-            locale: host.moshLocale,
-            serverPort: ports.first,
-            serverPortEnd: ports.last,
-          );
-    final session = await client.execute(bootstrap.command());
+    final session = await client.execute(moshServerCommand(host));
     final output = StringBuffer();
 
     Future<void> drain(Stream<List<int>> stream) => stream.forEach(
@@ -99,6 +97,23 @@ class MoshTerminalRepository implements SshTerminalRepository {
 
     return MoshServerConfig.parse(output.toString(), host: host.host.trim());
   }
+}
+
+/// The command run over SSH to start mosh-server: the host's own command
+/// when set, otherwise one built from its locale and port range.
+@visibleForTesting
+String moshServerCommand(SavedHost host) {
+  final custom = host.moshCommand.trim();
+  if (custom.isNotEmpty) return custom;
+  final ports = MoshPortRange.tryParse(host.moshPorts);
+  final bootstrap = ports == null
+      ? MoshSshBootstrap(locale: host.moshLocale)
+      : MoshSshBootstrap(
+          locale: host.moshLocale,
+          serverPort: ports.first,
+          serverPortEnd: ports.last,
+        );
+  return bootstrap.command();
 }
 
 class MoshTerminalSession

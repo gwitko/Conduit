@@ -336,7 +336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceTmuxSessionHint =>
-      'Attach to the named tmux session, or create it if needed.';
+      'Attach to a tmux, zellij or Herdr session, or create it.';
 
   @override
   String get appearanceTmuxAutostart =>
@@ -639,6 +639,246 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get sshErrorSavedKeyMissing =>
+      'This machine has no key. Its saved key may have been deleted from Keys.';
+
+  @override
+  String get keysTitle => 'Keys';
+
+  @override
+  String get keysAuthorizeTitle => 'Let another device in';
+
+  @override
+  String get keysAuthorizeHint =>
+      'Add its public key to your machines\' authorized_keys.';
+
+  @override
+  String get authorizeKeyBody =>
+      'On the new device, open its key and tap Show QR code. Scan it here with any QR scanner (or copy the key over), paste it below, and pick the machines it may log in to.';
+
+  @override
+  String get authorizeKeyField => 'Public key';
+
+  @override
+  String get authorizeKeyInvalid =>
+      'Paste an OpenSSH public key, like ssh-ed25519 AAAA…';
+
+  @override
+  String get authorizeKeyMachines => 'Machines';
+
+  @override
+  String authorizeKeyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add to $count machines',
+      one: 'Add to 1 machine',
+      zero: 'Add to machines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authorizeKeyAdded => 'Added to authorized_keys';
+
+  @override
+  String get authorizeKeyPresent => 'Already in authorized_keys';
+
+  @override
+  String get publicKeyShowQr => 'Show QR code';
+
+  @override
+  String get publicKeyQrHint =>
+      'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.';
+
+  @override
+  String get keysAdd => 'Add key';
+
+  @override
+  String get keysCaption =>
+      'Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.';
+
+  @override
+  String get keysImportTitle => 'Move my machines\' keys here';
+
+  @override
+  String keysImportHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count machines store their own keys. Identical keys become one entry.',
+      one: '1 machine stores its own key. Identical keys become one entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysEmpty => 'No saved keys yet.';
+
+  @override
+  String get keysAddPrivate => 'Private key';
+
+  @override
+  String get keysAddPrivateHint =>
+      'Import a file, paste, or generate a new Ed25519 key';
+
+  @override
+  String get keysAddHardware => 'Security key';
+
+  @override
+  String get keysAddHardwareHint =>
+      'A FIDO key such as a YubiKey (ed25519-sk, ecdsa-sk)';
+
+  @override
+  String get keysDefaultHardwareName => 'Security key';
+
+  @override
+  String get keysMachines => 'Machines';
+
+  @override
+  String keysUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used by $count machines',
+      one: 'Used by 1 machine',
+      zero: 'Not used yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysPublicKey => 'Public key';
+
+  @override
+  String get keysEdit => 'Edit key';
+
+  @override
+  String get keysEditHint =>
+      'Rename, or replace it to rotate the key on every machine';
+
+  @override
+  String keysMachinesTitle(String name) {
+    return 'Machines using $name';
+  }
+
+  @override
+  String get keysNoKeyMachines =>
+      'No machine uses key authentication yet. Choose Private key in a machine\'s settings first.';
+
+  @override
+  String get keysNoHardwareMachines =>
+      'No machine uses security key authentication yet. Choose Security key in a machine\'s settings first.';
+
+  @override
+  String keysDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get keysDeleteUnused => 'No machine uses this key.';
+
+  @override
+  String keysDeleteUsed(String machines) {
+    return 'It will be removed from: $machines. Those machines need another key to connect.';
+  }
+
+  @override
+  String keysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count keys from your machines',
+      one: 'Saved 1 key from your machines',
+      zero: 'Machines now use their saved keys',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysSaveFailed => 'Could not update keys';
+
+  @override
+  String get keysEncrypted => 'Encrypted key';
+
+  @override
+  String get keysNeedsPassphrase =>
+      'This key is encrypted. Enter its passphrase.';
+
+  @override
+  String get keysWrongPassphrase => 'Wrong passphrase for this key.';
+
+  @override
+  String get keysName => 'Name';
+
+  @override
+  String get keysNameHint => 'e.g. Laptop key';
+
+  @override
+  String get keysRotateHint =>
+      'Replacing the key changes it on every machine that uses it.';
+
+  @override
+  String get hostFormSavedKeys => 'Saved keys';
+
+  @override
+  String get hostFormSavedKeysHint =>
+      'Keys from Keys, used in addition to any key below.';
+
+  @override
+  String get hostFormSavedKeysNone =>
+      'No saved keys of this kind. Add them in Keys.';
+
+  @override
+  String get hostFormSaveToKeys => 'Save to Keys';
+
+  @override
+  String get hostFormSavedToKeys =>
+      'Saved to Keys. This machine now uses it from there.';
+
+  @override
+  String get hostCardAddToHomeScreen => 'Add to home screen';
+
+  @override
+  String get hostsShortcutUnsupported =>
+      'Your launcher doesn\'t support home screen shortcuts';
+
+  @override
+  String get hostFormWakeOnLan => 'Wake-on-LAN';
+
+  @override
+  String get hostFormWakeOnLanHint =>
+      'Optional MAC address. Conduit wakes the machine before connecting and waits up to 90 seconds for it to boot. Add a broadcast address if needed: aa:bb:cc:dd:ee:ff 192.168.1.255';
+
+  @override
+  String get hostFormPortForwards => 'Port forwards';
+
+  @override
+  String get hostFormPortForwardsHint =>
+      'One per line, as with ssh. L 8080:localhost:80 opens port 8080 on this phone to localhost:80 on the server. R 9000:localhost:3000 opens port 9000 on the server to localhost:3000 on the phone. D 1080 starts a SOCKS proxy. Active while a terminal is open, not with Mosh.';
+
+  @override
+  String get inlineImageTitle => 'Image';
+
+  @override
+  String get inlineImageSaved => 'Image saved';
+
+  @override
+  String get inlineImageSaveFailed => 'Could not save the image';
+
+  @override
+  String get inlineImageUnsupported =>
+      'This image format can\'t be shown. PNG, JPEG, GIF and WebP work.';
+
+  @override
+  String get hostFormMoshCommand => 'mosh-server command';
+
+  @override
+  String get hostFormMoshCommandHint =>
+      'Optional. Runs this full command instead of the built-in one, ignoring locale and ports above. It must print the MOSH CONNECT line.';
+
+  @override
   String get hostFormPredictiveEcho => 'Predictive echo (experimental)';
 
   @override
@@ -646,20 +886,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show local input previews on laggy Mosh sessions.';
 
   @override
-  String get hostFormStartTmux => 'Start tmux on connect';
+  String get hostFormStartTmux => 'Start a session on connect';
 
   @override
-  String get hostFormTmuxSession => 'Tmux session name';
+  String get hostFormTmuxSession => 'Session name';
 
   @override
-  String get hostFormTmuxDirectory => 'Tmux start directory';
+  String get hostFormTmuxDirectory => 'Start directory';
 
   @override
   String get hostFormTmuxPrefix => 'Tmux prefix';
 
   @override
   String get hostFormTmuxDirectoryHint =>
-      'Used when a new tmux session is created. An existing tmux session keeps its directory.';
+      'Used when a new session is created. An existing session keeps its directory.';
 
   @override
   String get hostFormHostSnippets => 'Host snippets';
@@ -715,6 +955,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get hostCardDuplicate => 'Duplicate';
+
+  @override
+  String get hostCardNewTab => 'New tab';
 
   @override
   String get hostCardCopyAddress => 'Copy address';
@@ -878,6 +1121,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustedKeysEmptyTitle => 'No trusted keys yet';
+
+  @override
+  String get trustedKeysHostKeys => 'Host keys';
+
+  @override
+  String get certAuthoritiesTitle => 'Certificate authorities';
+
+  @override
+  String get certAuthoritiesHint =>
+      'Hosts with a certificate signed by one of these are trusted without asking.';
+
+  @override
+  String get certAuthoritiesAdd => 'Add certificate authority';
+
+  @override
+  String get certAuthoritiesAddBody =>
+      'Paste @cert-authority lines from known_hosts, one per line.';
+
+  @override
+  String get certAuthoritiesRemoveTitle => 'Remove certificate authority?';
+
+  @override
+  String get certAuthoritiesRemoveBody =>
+      'Hosts it signed will ask you to trust their own key again.';
 
   @override
   String get trustedKeysForgetTitle => 'Forget trusted key?';
@@ -1650,6 +1917,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String terminalConnecting(String endpoint) {
     return 'Connecting to $endpoint...';
   }
+
+  @override
+  String terminalBannerLink(String host) {
+    return '$host sent a link';
+  }
+
+  @override
+  String get actionOpen => 'Open';
+
+  @override
+  String get terminalLinkCopied => 'Link copied';
 
   @override
   String get terminalShellExited => 'Shell exited.';

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
+import 'package:conduit/core/qr/qr_code_view.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:file_picker/file_picker.dart';
@@ -111,6 +112,14 @@ class _PublicKeySheet extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 4),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => _showQr(context),
+                  icon: const Icon(Icons.qr_code_2_rounded),
+                  label: Text(context.l10n.publicKeyShowQr),
+                ),
+              ),
               if (freshlyGenerated) ...[
                 const SizedBox(height: 16),
                 _PrivateKeyNote(),
@@ -119,6 +128,36 @@ class _PublicKeySheet extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// The key as a QR code, for another device to scan (#135).
+  Future<void> _showQr(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.publicKeyTitle),
+        content: SizedBox(
+          width: 320,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(ExpressiveRadii.medium),
+                child: QrCodeView(data: details.publicKeyOpenSsh),
+              ),
+              const SizedBox(height: 16),
+              Text(context.l10n.publicKeyQrHint),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(context.l10n.actionDone),
+          ),
+        ],
+      ),
     );
   }
 

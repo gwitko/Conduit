@@ -1,6 +1,7 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/presentation/widgets/auth_method_picker.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
@@ -111,7 +112,10 @@ class HostAuthenticationSection extends StatelessWidget {
     required this.hardwareKeys,
     required this.hardwareKeyInspections,
     required this.hardwareKeysError,
-    required this.requiredValidator,
+    required this.savedKeys,
+    required this.selectedKeyIds,
+    required this.onToggleSavedKey,
+    required this.onSaveToKeys,
     required this.keyMaterialValidator,
     required this.onAuthMethodChanged,
     required this.onTogglePasswordVisibility,
@@ -141,7 +145,10 @@ class HostAuthenticationSection extends StatelessWidget {
   final List<HardwareKeyEntry> hardwareKeys;
   final Map<String, SshKeyInspection> hardwareKeyInspections;
   final String? hardwareKeysError;
-  final FormFieldValidator<String> requiredValidator;
+  final List<SavedKey> savedKeys;
+  final List<String> selectedKeyIds;
+  final void Function(SavedKey key, bool selected) onToggleSavedKey;
+  final VoidCallback? onSaveToKeys;
   final FormFieldValidator<String> keyMaterialValidator;
   final ValueChanged<SshAuthMethod> onAuthMethodChanged;
   final VoidCallback onTogglePasswordVisibility;
@@ -203,9 +210,6 @@ class HostAuthenticationSection extends StatelessWidget {
                   ),
                 ),
                 obscureText: !showPassword,
-                validator: authMethod == SshAuthMethod.password
-                    ? requiredValidator
-                    : null,
               ),
             ],
           ),
@@ -214,6 +218,14 @@ class HostAuthenticationSection extends StatelessWidget {
             spacing: 16,
             children: [
               AuthExplainer(method: authMethod),
+              _SavedKeyPicker(
+                keys: [
+                  for (final key in savedKeys)
+                    if (key.kind == SavedKeyKind.hardwareKey) key,
+                ],
+                selectedIds: selectedKeyIds,
+                onToggle: onToggleSavedKey,
+              ),
               HardwareKeyList(
                 entries: hardwareKeys,
                 inspections: hardwareKeyInspections,
@@ -230,6 +242,14 @@ class HostAuthenticationSection extends StatelessWidget {
             spacing: 14,
             children: [
               AuthExplainer(method: authMethod),
+              _SavedKeyPicker(
+                keys: [
+                  for (final key in savedKeys)
+                    if (key.kind == SavedKeyKind.privateKey) key,
+                ],
+                selectedIds: selectedKeyIds,
+                onToggle: onToggleSavedKey,
+              ),
               KeySourceActions(
                 onImportFile: onImportKeyFile,
                 onPaste: onPasteKey,
@@ -256,6 +276,21 @@ class HostAuthenticationSection extends StatelessWidget {
                 SshKeySummary(
                   inspection: keyInspection!,
                   onViewPublicKey: onViewPublicKey,
+                ),
+              if (onSaveToKeys != null)
+                ListenableBuilder(
+                  listenable: privateKeyController,
+                  builder: (context, _) =>
+                      privateKeyController.text.trim().isEmpty
+                      ? const SizedBox.shrink()
+                      : Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: onSaveToKeys,
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            label: Text(context.l10n.hostFormSaveToKeys),
+                          ),
+                        ),
                 ),
               TextFormField(
                 controller: passphraseController,
@@ -320,6 +355,61 @@ class HostAuthenticationSection extends StatelessWidget {
   }
 }
 
+/// Chips for the keychain keys a machine can use (#158).
+class _SavedKeyPicker extends StatelessWidget {
+  const _SavedKeyPicker({
+    required this.keys,
+    required this.selectedIds,
+    required this.onToggle,
+  });
+
+  final List<SavedKey> keys;
+  final List<String> selectedIds;
+  final void Function(SavedKey key, bool selected) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.hostFormSavedKeys, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 2),
+        Text(
+          keys.isEmpty
+              ? l10n.hostFormSavedKeysNone
+              : l10n.hostFormSavedKeysHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (keys.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final key in keys)
+                FilterChip(
+                  avatar: Icon(
+                    key.kind == SavedKeyKind.hardwareKey
+                        ? Icons.security_rounded
+                        : Icons.vpn_key_outlined,
+                    size: 18,
+                  ),
+                  label: Text(key.name),
+                  selected: selectedIds.contains(key.id),
+                  onSelected: (selected) => onToggle(key, selected),
+                ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class HostAdvancedSection extends StatelessWidget {
   const HostAdvancedSection({
     required this.tags,
@@ -328,6 +418,11 @@ class HostAdvancedSection extends StatelessWidget {
     required this.timeoutController,
     required this.moshLocaleController,
     required this.moshPortsController,
+    required this.moshCommandController,
+    required this.portForwardsController,
+    required this.wakeOnLanController,
+    required this.wakeOnLanValidator,
+    required this.portForwardsValidator,
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
     required this.uploadDirectoryController,
@@ -335,6 +430,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.useMosh,
     required this.predictiveEchoEnabled,
     required this.startTmuxOnConnect,
+    required this.sessionManager,
     required this.tmuxPrefixKey,
     required this.uploadCleanupDays,
     required this.snippets,
@@ -347,6 +443,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.onUseMoshChanged,
     required this.onPredictiveEchoChanged,
     required this.onStartTmuxOnConnectChanged,
+    required this.onSessionManagerChanged,
     required this.onTmuxPrefixKeyChanged,
     required this.onUploadCleanupDaysChanged,
     required this.onSnippetsChanged,
@@ -360,6 +457,11 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController timeoutController;
   final TextEditingController moshLocaleController;
   final TextEditingController moshPortsController;
+  final TextEditingController moshCommandController;
+  final TextEditingController portForwardsController;
+  final TextEditingController wakeOnLanController;
+  final FormFieldValidator<String> wakeOnLanValidator;
+  final FormFieldValidator<String> portForwardsValidator;
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
   final TextEditingController uploadDirectoryController;
@@ -367,6 +469,7 @@ class HostAdvancedSection extends StatelessWidget {
   final bool useMosh;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
+  final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
   final int? uploadCleanupDays;
   final List<TerminalSnippet> snippets;
@@ -379,6 +482,7 @@ class HostAdvancedSection extends StatelessWidget {
   final ValueChanged<bool> onUseMoshChanged;
   final ValueChanged<bool> onPredictiveEchoChanged;
   final ValueChanged<bool> onStartTmuxOnConnectChanged;
+  final ValueChanged<SessionManager> onSessionManagerChanged;
   final ValueChanged<TmuxPrefixKey> onTmuxPrefixKeyChanged;
   final ValueChanged<int?> onUploadCleanupDaysChanged;
   final ValueChanged<List<TerminalSnippet>> onSnippetsChanged;
@@ -410,6 +514,22 @@ class HostAdvancedSection extends StatelessWidget {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               validator: timeoutValidator,
+            ),
+            TextFormField(
+              controller: wakeOnLanController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormWakeOnLan,
+                hintText: 'aa:bb:cc:dd:ee:ff',
+                helperText: context.l10n.hostFormWakeOnLanHint,
+                helperMaxLines: 4,
+                errorMaxLines: 2,
+                prefixIcon: const Icon(Icons.power_settings_new_rounded),
+              ),
+              validator: wakeOnLanValidator,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.next,
             ),
           ],
         ),
@@ -459,6 +579,22 @@ class HostAdvancedSection extends StatelessWidget {
                   enableSuggestions: false,
                   textInputAction: TextInputAction.next,
                 ),
+                TextFormField(
+                  controller: moshCommandController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.hostFormMoshCommand,
+                    hintText: 'mosh-server new -s -p 60001:60005',
+                    helperText: context.l10n.hostFormMoshCommandHint,
+                    helperMaxLines: 3,
+                    prefixIcon: const Icon(Icons.terminal_rounded),
+                  ),
+                  style: const TextStyle(fontFamily: 'monospace'),
+                  minLines: 1,
+                  maxLines: 3,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.visiblePassword,
+                ),
               ],
             ),
             SwitchListTile(
@@ -468,6 +604,29 @@ class HostAdvancedSection extends StatelessWidget {
               onChanged: onPredictiveEchoChanged,
             ),
           ],
+          HostFormFields(
+            children: [
+              TextFormField(
+                controller: portForwardsController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormPortForwards,
+                  hintText: 'L 8080:localhost:80\nD 1080',
+                  helperText: context.l10n.hostFormPortForwardsHint,
+                  helperMaxLines: 6,
+                  errorMaxLines: 3,
+                  prefixIcon: const Icon(Icons.swap_horiz_rounded),
+                ),
+                style: const TextStyle(fontFamily: 'monospace'),
+                minLines: 1,
+                maxLines: 6,
+                validator: portForwardsValidator,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: TextInputType.multiline,
+              ),
+            ],
+          ),
           SwitchListTile(
             title: Text(context.l10n.hostFormStartTmux),
             subtitle: Text(context.l10n.appearanceTmuxSessionHint),
@@ -478,11 +637,24 @@ class HostAdvancedSection extends StatelessWidget {
             HostFormFields(
               spacing: 16,
               children: [
+                SegmentedButton<SessionManager>(
+                  segments: [
+                    for (final manager in SessionManager.values)
+                      ButtonSegment(value: manager, label: Text(manager.label)),
+                  ],
+                  selected: {sessionManager},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selected) =>
+                      onSessionManagerChanged(selected.single),
+                ),
                 TextFormField(
                   controller: tmuxSessionNameController,
                   decoration: InputDecoration(
                     labelText: context.l10n.hostFormTmuxSession,
-                    hintText: defaultTmuxSessionName,
+                    // Herdr falls back to its own default session.
+                    hintText: sessionManager == SessionManager.herdr
+                        ? 'default'
+                        : defaultTmuxSessionName,
                     helperText: context.l10n.appearanceTmuxAutostart,
                     helperMaxLines: 2,
                     prefixIcon: const Icon(Icons.view_stream_outlined),
@@ -787,7 +959,6 @@ class HostBastionSection extends StatelessWidget {
                       ),
                     ),
                     obscureText: !showPassword,
-                    validator: requiredValidator,
                   ),
                 ],
                 if (authMethod == SshAuthMethod.privateKey) ...[
