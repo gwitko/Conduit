@@ -156,7 +156,8 @@ class SshBastion {
       return false;
     }
     return switch (authMethod) {
-      SshAuthMethod.password => password.isNotEmpty,
+      // Some test and embedded servers have no password (#155).
+      SshAuthMethod.password => true,
       SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
       SshAuthMethod.hardwareKey => privateKey.trim().isNotEmpty,
       SshAuthMethod.external => true,
@@ -365,7 +366,8 @@ class SavedHost {
       connectionTimeoutSeconds >= 3 &&
       connectionTimeoutSeconds <= 120 &&
       (switch (authMethod) {
-        SshAuthMethod.password => password.isNotEmpty,
+        // Some test and embedded servers have no password (#155).
+        SshAuthMethod.password => true,
         SshAuthMethod.privateKey =>
           privateKey.trim().isNotEmpty || keyIds.isNotEmpty,
         SshAuthMethod.hardwareKey =>

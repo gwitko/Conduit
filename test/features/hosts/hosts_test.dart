@@ -58,7 +58,8 @@ void main() {
     });
 
     test('requires credential for the chosen auth method', () {
-      expect(base.copyWith(password: '').isValid, isFalse);
+      // Servers without a password are allowed (#155).
+      expect(base.copyWith(password: '').isValid, isTrue);
       expect(
         base
             .copyWith(authMethod: SshAuthMethod.privateKey, privateKey: '')
@@ -141,7 +142,7 @@ void main() {
 
       expect(
         base.copyWith(bastion: good.copyWith(password: '')).isValid,
-        isFalse,
+        isTrue,
       );
       expect(
         base

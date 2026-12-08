@@ -353,7 +353,6 @@ class _HostFormPageState extends State<HostFormPage> {
                 _hardwareKeysError = null;
               }),
               onSaveToKeys: widget.onSaveKey == null ? null : _saveToKeys,
-              requiredValidator: _required,
               keyMaterialValidator: _validateKeyMaterial,
               onAuthMethodChanged: _changeAuthMethod,
               onTogglePasswordVisibility: () =>

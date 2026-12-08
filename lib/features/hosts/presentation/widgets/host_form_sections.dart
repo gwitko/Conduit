@@ -116,7 +116,6 @@ class HostAuthenticationSection extends StatelessWidget {
     required this.selectedKeyIds,
     required this.onToggleSavedKey,
     required this.onSaveToKeys,
-    required this.requiredValidator,
     required this.keyMaterialValidator,
     required this.onAuthMethodChanged,
     required this.onTogglePasswordVisibility,
@@ -150,7 +149,6 @@ class HostAuthenticationSection extends StatelessWidget {
   final List<String> selectedKeyIds;
   final void Function(SavedKey key, bool selected) onToggleSavedKey;
   final VoidCallback? onSaveToKeys;
-  final FormFieldValidator<String> requiredValidator;
   final FormFieldValidator<String> keyMaterialValidator;
   final ValueChanged<SshAuthMethod> onAuthMethodChanged;
   final VoidCallback onTogglePasswordVisibility;
@@ -212,9 +210,6 @@ class HostAuthenticationSection extends StatelessWidget {
                   ),
                 ),
                 obscureText: !showPassword,
-                validator: authMethod == SshAuthMethod.password
-                    ? requiredValidator
-                    : null,
               ),
             ],
           ),
@@ -947,7 +942,6 @@ class HostBastionSection extends StatelessWidget {
                       ),
                     ),
                     obscureText: !showPassword,
-                    validator: requiredValidator,
                   ),
                 ],
                 if (authMethod == SshAuthMethod.privateKey) ...[
