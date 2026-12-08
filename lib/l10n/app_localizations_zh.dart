@@ -610,6 +610,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get hostCardAddToHomeScreen => '添加到主屏幕';
+
+  @override
+  String get hostsShortcutUnsupported => '你的启动器不支持主屏幕快捷方式';
+
+  @override
   String get hostFormWakeOnLan => '网络唤醒';
 
   @override

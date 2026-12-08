@@ -246,6 +246,8 @@
   "hostFormMoshLocaleHint": "必须是主机上已安装的 UTF-8 语言环境。",
   "hostFormMoshPorts": "Mosh UDP 端口",
   "hostFormMoshPortsHint": "端口或端口范围，例如 60000:61000。留空则用 60001:60999。",
+  "hostCardAddToHomeScreen": "添加到主屏幕",
+  "hostsShortcutUnsupported": "你的启动器不支持主屏幕快捷方式",
   "hostFormWakeOnLan": "网络唤醒",
   "hostFormWakeOnLanHint": "可选，填 MAC 地址。Conduit 会在连接前唤醒这台机器，并最多等待 90 秒让它启动。需要时可加广播地址：aa:bb:cc:dd:ee:ff 192.168.1.255",
   "hostFormPortForwards": "端口转发",

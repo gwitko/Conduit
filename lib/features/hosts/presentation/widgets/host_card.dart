@@ -3,7 +3,7 @@ import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:flutter/material.dart';
 
-enum HostAction { files, edit, duplicate, copyAddress, delete }
+enum HostAction { files, edit, duplicate, copyAddress, addToHomeScreen, delete }
 
 class HostCard extends StatelessWidget {
   const HostCard({
@@ -15,9 +15,12 @@ class HostCard extends StatelessWidget {
     required this.onTagTap,
     this.dragHandle,
     this.radius,
+    this.canAddToHomeScreen = false,
     super.key,
   });
 
+  /// Offers pinning a home screen shortcut to this machine (#163).
+  final bool canAddToHomeScreen;
   final SavedHost host;
   final bool active;
   final String? selectedTag;
@@ -194,6 +197,16 @@ class HostCard extends StatelessWidget {
                         minLeadingWidth: 24,
                       ),
                     ),
+                    if (canAddToHomeScreen)
+                      PopupMenuItem(
+                        value: HostAction.addToHomeScreen,
+                        child: ListTile(
+                          leading: const Icon(Icons.add_to_home_screen_rounded),
+                          title: Text(context.l10n.hostCardAddToHomeScreen),
+                          contentPadding: EdgeInsets.zero,
+                          minLeadingWidth: 24,
+                        ),
+                      ),
                     PopupMenuItem(
                       value: HostAction.delete,
                       child: ListTile(

@@ -99,7 +99,8 @@ class _HostsPageState extends State<HostsPage> {
   void initState() {
     super.initState();
     widget.sshLinkController.addListener(_handleSshLinks);
-    widget.terminalHomeWidget?.addListener(_handleWidgetOpens);
+    widget.terminalHomeWidget?.addListener(_handleHomeWidgetChanged);
+    _canPinShortcut = widget.terminalHomeWidget?.canPinShortcut ?? false;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_loadHosts());
       unawaited(widget.localShellController.refresh());
@@ -111,7 +112,7 @@ class _HostsPageState extends State<HostsPage> {
   @override
   void dispose() {
     widget.sshLinkController.removeListener(_handleSshLinks);
-    widget.terminalHomeWidget?.removeListener(_handleWidgetOpens);
+    widget.terminalHomeWidget?.removeListener(_handleHomeWidgetChanged);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
     _searchController.dispose();
@@ -127,6 +128,16 @@ class _HostsPageState extends State<HostsPage> {
     // A link may have arrived while Conduit was starting or locked.
     await _handleSshLinks();
     await _handleWidgetOpens();
+  }
+
+  bool _canPinShortcut = false;
+
+  void _handleHomeWidgetChanged() {
+    final canPin = widget.terminalHomeWidget?.canPinShortcut ?? false;
+    if (canPin != _canPinShortcut && mounted) {
+      setState(() => _canPinShortcut = canPin);
+    }
+    unawaited(_handleWidgetOpens());
   }
 
   /// Opens the session behind a tap on the terminal widget or a "waiting"
@@ -504,6 +515,7 @@ class _HostsPageState extends State<HostsPage> {
         });
       },
       dragHandle: dragHandle,
+      canAddToHomeScreen: _canPinShortcut,
     );
   }
 
@@ -744,6 +756,14 @@ class _HostsPageState extends State<HostsPage> {
             content: Text(context.l10n.hostsCopiedEndpoint(host.endpoint)),
           ),
         );
+      case HostAction.addToHomeScreen:
+        final pinned =
+            await widget.terminalHomeWidget?.pinShortcut(host) ?? false;
+        if (!pinned && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.hostsShortcutUnsupported)),
+          );
+        }
       case HostAction.delete:
         await _confirmDelete(host);
     }

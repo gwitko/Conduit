@@ -247,6 +247,8 @@
   "hostFormMoshLocaleHint": "Must be a UTF-8 locale installed on the host.",
   "hostFormMoshPorts": "Mosh UDP ports",
   "hostFormMoshPortsHint": "Port or range like 60000:61000. Empty uses 60001:60999.",
+  "hostCardAddToHomeScreen": "Add to home screen",
+  "hostsShortcutUnsupported": "Your launcher doesn't support home screen shortcuts",
   "hostFormWakeOnLan": "Wake-on-LAN",
   "hostFormWakeOnLanHint": "Optional MAC address. Conduit wakes the machine before connecting and waits up to 90 seconds for it to boot. Add a broadcast address if needed: aa:bb:cc:dd:ee:ff 192.168.1.255",
   "hostFormPortForwards": "Port forwards",

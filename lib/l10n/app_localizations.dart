@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @hostCardAddToHomeScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to home screen'**
+  String get hostCardAddToHomeScreen;
+
+  /// No description provided for @hostsShortcutUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Your launcher doesn\'t support home screen shortcuts'**
+  String get hostsShortcutUnsupported;
+
   /// No description provided for @hostFormWakeOnLan.
   ///
   /// In en, this message translates to:

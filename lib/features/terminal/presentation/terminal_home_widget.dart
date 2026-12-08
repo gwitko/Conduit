@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
+import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_widget_screen.dart';
@@ -112,6 +113,27 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
 
   bool get hasPendingOpen => _pendingOpens.isNotEmpty;
 
+  bool _canPinShortcut = false;
+
+  /// Whether the launcher can pin a shortcut to one machine (#163).
+  bool get canPinShortcut => _canPinShortcut;
+
+  /// Asks the launcher to pin a home screen shortcut that opens [host].
+  /// Returns false when the launcher refused or can't.
+  Future<bool> pinShortcut(SavedHost host) async {
+    try {
+      return await _channel.invokeMethod<bool>('pinShortcut', {
+            'hostId': host.id,
+            'name': host.name,
+          }) ??
+          false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
   /// Removes and returns the host id of the oldest widget or notification tap.
   String? takePendingOpen() =>
       _pendingOpens.isEmpty ? null : _pendingOpens.removeAt(0);
@@ -127,10 +149,13 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     _pushHosts();
     _timer = Timer.periodic(_tick, (_) => _sampleAll());
     try {
+      _canPinShortcut =
+          await _channel.invokeMethod<bool>('canPinShortcut') ?? false;
       final opens =
           await _channel.invokeListMethod<String>('takePendingOpens') ??
           const <String>[];
       opens.forEach(_enqueueOpen);
+      notifyListeners();
     } on MissingPluginException {
       // Not running on Android.
     } on PlatformException {

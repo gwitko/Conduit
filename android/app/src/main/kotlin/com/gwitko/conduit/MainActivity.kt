@@ -108,12 +108,21 @@ class MainActivity : FlutterFragmentActivity() {
                     result.success(null)
                 }
                 "setHosts" -> {
-                    TerminalWidgetBridge.setHosts(
-                        applicationContext,
-                        call.arguments as? List<*> ?: emptyList<Any>(),
-                    )
+                    val hosts = call.arguments as? List<*> ?: emptyList<Any>()
+                    TerminalWidgetBridge.setHosts(applicationContext, hosts)
+                    HostShortcuts.sync(applicationContext, hosts)
                     result.success(null)
                 }
+                "canPinShortcut" -> result.success(
+                    HostShortcuts.isSupported(applicationContext),
+                )
+                "pinShortcut" -> result.success(
+                    HostShortcuts.pin(
+                        applicationContext,
+                        call.argument<String>("hostId") ?: "",
+                        call.argument<String>("name") ?: "",
+                    ),
+                )
                 "hasWidgets" -> result.success(
                     TerminalWidgetBridge.hasWidgets(applicationContext),
                 )

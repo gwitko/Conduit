@@ -639,6 +639,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get hostCardAddToHomeScreen => 'Add to home screen';
+
+  @override
+  String get hostsShortcutUnsupported =>
+      'Your launcher doesn\'t support home screen shortcuts';
+
+  @override
   String get hostFormWakeOnLan => 'Wake-on-LAN';
 
   @override
