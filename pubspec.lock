@@ -166,10 +166,10 @@ packages:
     dependency: "direct main"
     description:
       name: dart_mosh
-      sha256: "3301f3c6537e265bc70cc703105657a401088fd405cbc9776b12da3a2124a52d"
+      sha256: "7de19e20463451b9c2a7f683aefb960831727381e1e1c96a00b2c10eae919653"
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.4"
+    version: "0.1.0"
   dartssh2:
     dependency: "direct main"
     description:

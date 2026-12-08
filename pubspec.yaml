@@ -25,7 +25,7 @@ dependencies:
     git:
       url: https://github.com/gwitko/conduit_vt.git
       ref: c2bf771b19d15c80625f7618f6663d628b8d633b # v0.2.0
-  dart_mosh: ^0.0.4
+  dart_mosh: ^0.1.0
   flutter_pty: ^0.4.2
   ffi: ^2.2.0
   http: ^1.2.2
