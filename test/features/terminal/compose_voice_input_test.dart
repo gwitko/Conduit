@@ -1,0 +1,102 @@
+import 'dart:convert';
+
+import 'package:conduit/core/theme/terminal_appearance.dart';
+import 'package:conduit/core/theme/theme_controller.dart';
+import 'package:conduit/features/terminal/presentation/terminal_page.dart';
+import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
+import 'package:conduit/l10n/app_localizations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
+
+import '../../support/test_doubles.dart';
+
+class _NoopWakelock extends WakelockPlusPlatformInterface {
+  @override
+  Future<void> toggle({required bool enable}) async {}
+
+  @override
+  Future<bool> get enabled async => false;
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  WakelockPlusPlatformInterface.instance = _NoopWakelock();
+  const channel = MethodChannel('conduit/app_info');
+
+  Future<TrackableTerminalSession> openCompose(
+    WidgetTester tester, {
+    required bool recognizer,
+  }) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
+      call,
+    ) async {
+      return switch (call.method) {
+        'voiceInputAvailable' => recognizer,
+        'voiceInput' => 'git status',
+        _ => null,
+      };
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        null,
+      ),
+    );
+    final session = TrackableTerminalSession();
+    final workspace = TerminalWorkspaceController(
+      ImmediateTerminalRepository(session),
+    );
+    final themeController = ThemeController(InMemoryThemePreferences());
+    final controller = workspace.open(buildHost('h1'));
+    await tester.runAsync(controller.connect);
+    addTearDown(workspace.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: TerminalPage(
+          workspace: workspace,
+          themeController: themeController,
+          sftpRepository: FakeSftpRepository(
+            FakeSftpSession(home: '/home/u', tree: {'/home/u': []}),
+          ),
+          uploadManifestRepository: InMemoryUploadManifest(),
+        ),
+      ),
+    );
+    await tester.pump();
+    await themeController.setTerminalKeyboardRows(const [
+      TerminalKeyboardRow(
+        items: [TerminalKeyboardItem.builtIn(TerminalKeyboardAction.compose)],
+      ),
+    ]);
+    await tester.pump();
+    await tester.tap(find.text('Compose'));
+    await tester.pump();
+    await tester.pump();
+    return session;
+  }
+
+  testWidgets('dictation lands in the compose field for review', (
+    tester,
+  ) async {
+    final session = await openCompose(tester, recognizer: true);
+    await tester.enterText(find.byType(TextField), 'echo');
+    await tester.tap(find.byTooltip('Voice input'));
+    await tester.pump();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'echo git status');
+    // Nothing is sent until the user does.
+    expect(session.sent.map(utf8.decode).join(), isNot(contains('git')));
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('no mic without a speech recognizer', (tester) async {
+    await openCompose(tester, recognizer: false);
+    expect(find.byTooltip('Voice input'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+}

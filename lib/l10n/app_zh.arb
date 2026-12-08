@@ -365,6 +365,7 @@
   "addHardwareKeyLabelHint": "当 Conduit 请求该密钥时显示，例如“5C work”或“NFC backup”。",
   "addHardwareKeySubmit": "添加密钥",
   "terminalRecallLine": "调出已发送的行",
+  "terminalVoiceInput": "语音输入",
   "terminalComposeHint": "输入一行，回车发送 …",
   "terminalNoSessions": "没有打开的会话",
   "terminalBackToMachines": "返回设备列表",

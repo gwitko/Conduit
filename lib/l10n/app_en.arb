@@ -373,6 +373,7 @@
   "addHardwareKeyLabelHint": "Shown when Conduit asks for this key, e.g. \"5C work\" or \"NFC backup\".",
   "addHardwareKeySubmit": "Add key",
   "terminalRecallLine": "Recall a sent line",
+  "terminalVoiceInput": "Voice input",
   "terminalComposeHint": "Compose a line, Enter to send …",
   "terminalNoSessions": "No sessions open",
   "terminalBackToMachines": "Back to machines",

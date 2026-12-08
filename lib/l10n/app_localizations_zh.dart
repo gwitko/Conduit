@@ -974,6 +974,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalRecallLine => '调出已发送的行';
 
   @override
+  String get terminalVoiceInput => '语音输入';
+
+  @override
   String get terminalComposeHint => '输入一行，回车发送 …';
 
   @override

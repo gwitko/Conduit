@@ -15,6 +15,8 @@ import android.os.Build
 import android.os.Environment
 import android.os.IBinder
 import android.provider.Settings
+import android.speech.RecognizerIntent
+import androidx.activity.result.contract.ActivityResultContracts
 import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -27,6 +29,16 @@ class MainActivity : FlutterFragmentActivity() {
     private var terminalWidgetChannel: MethodChannel? = null
     private var dartTakesWidgetOpens = false
     private val pendingWidgetOpens = mutableListOf<String>()
+    private var pendingVoiceResult: MethodChannel.Result? = null
+    private val voiceInputLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { activityResult ->
+        val text = activityResult.data
+            ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            ?.firstOrNull()
+        pendingVoiceResult?.success(text)
+        pendingVoiceResult = null
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -174,12 +186,36 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(opened)
                     }
                 }
+                // Voice input (#112) goes to whichever speech recognizer the
+                // user installed (an offline one such as FUTO Voice Input
+                // included), so Conduit itself never records audio.
+                "voiceInputAvailable" -> result.success(
+                    packageManager.queryIntentActivities(speechIntent(), 0).isNotEmpty(),
+                )
+                "voiceInput" -> {
+                    pendingVoiceResult?.success(null)
+                    pendingVoiceResult = result
+                    val launched = runCatching {
+                        voiceInputLauncher.launch(speechIntent())
+                    }.isSuccess
+                    if (!launched) {
+                        pendingVoiceResult = null
+                        result.success(null)
+                    }
+                }
                 else -> result.notImplemented()
             }
         }
         captureSshLink(intent)
         captureWidgetOpen(intent)
     }
+
+    private fun speechIntent() = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+        .putExtra(
+            RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+            RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
+        )
+        .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

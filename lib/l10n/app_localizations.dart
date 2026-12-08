@@ -1868,6 +1868,12 @@ abstract class AppLocalizations {
   /// **'Recall a sent line'**
   String get terminalRecallLine;
 
+  /// No description provided for @terminalVoiceInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input'**
+  String get terminalVoiceInput;
+
   /// No description provided for @terminalComposeHint.
   ///
   /// In en, this message translates to:

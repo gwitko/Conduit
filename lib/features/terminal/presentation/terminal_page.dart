@@ -4,6 +4,7 @@ import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/open_url.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
+import 'package:conduit/core/presentation/voice_input.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
@@ -508,6 +509,7 @@ class _ComposeInputBar extends StatefulWidget {
 class _ComposeInputBarState extends State<_ComposeInputBar> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
+  bool _voiceAvailable = false;
 
   @override
   void initState() {
@@ -521,6 +523,31 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _focusNode.requestFocus(),
     );
+    VoiceInput.available().then((available) {
+      if (mounted && available) setState(() => _voiceAvailable = true);
+    });
+  }
+
+  /// Inserts what was said at the cursor, for the user to check and send.
+  Future<void> _dictate() async {
+    final text = await VoiceInput.listen();
+    if (!mounted) return;
+    if (text != null) {
+      final value = _controller.value;
+      final selection = value.selection.isValid
+          ? value.selection
+          : TextSelection.collapsed(offset: value.text.length);
+      final before = value.text.substring(0, selection.start);
+      final insert = before.isEmpty || before.endsWith(' ') ? text : ' $text';
+      _controller.value = value
+          .replaced(selection, insert)
+          .copyWith(
+            selection: TextSelection.collapsed(
+              offset: selection.start + insert.length,
+            ),
+          );
+    }
+    _focusNode.requestFocus();
   }
 
   @override
@@ -635,6 +662,12 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
                 ),
               ),
             ),
+            if (_voiceAvailable)
+              IconButton(
+                icon: const Icon(Icons.mic_none_rounded),
+                tooltip: context.l10n.terminalVoiceInput,
+                onPressed: _dictate,
+              ),
             const SizedBox(width: 4),
             IconButton.filledTonal(
               icon: const Icon(Icons.close_rounded),

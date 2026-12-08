@@ -1035,6 +1035,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalRecallLine => 'Recall a sent line';
 
   @override
+  String get terminalVoiceInput => 'Voice input';
+
+  @override
   String get terminalComposeHint => 'Compose a line, Enter to send …';
 
   @override
