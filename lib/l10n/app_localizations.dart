@@ -1208,12 +1208,6 @@ abstract class AppLocalizations {
   /// **'Minimal teal on deep slate'**
   String get paletteCaptionPoimandres;
 
-  /// No description provided for @hostsTrustedKeys.
-  ///
-  /// In en, this message translates to:
-  /// **'Trusted keys'**
-  String get hostsTrustedKeys;
-
   /// No description provided for @hostsLock.
   ///
   /// In en, this message translates to:
@@ -1225,12 +1219,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved'**
   String get hostsStatSaved;
-
-  /// No description provided for @hostsStatLiveSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'Live sessions'**
-  String get hostsStatLiveSessions;
 
   /// No description provided for @hostsResumeSessions.
   ///
@@ -1619,7 +1607,7 @@ abstract class AppLocalizations {
   /// No description provided for @publicKeyQrHint.
   ///
   /// In en, this message translates to:
-  /// **'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.'**
+  /// **'On a device that already reaches your machines, open Settings → Your keys → Let another device in and paste this key there.'**
   String get publicKeyQrHint;
 
   /// No description provided for @keysAdd.
@@ -2645,7 +2633,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupBody.
   ///
   /// In en, this message translates to:
-  /// **'Backups include appearance, terminal settings, saved machines, order, and trusted host keys.'**
+  /// **'Backups include appearance, terminal settings, saved machines, order, and known servers.'**
   String get backupBody;
 
   /// No description provided for @backupExportPlain.
@@ -3359,7 +3347,7 @@ abstract class AppLocalizations {
   /// No description provided for @backupImported.
   ///
   /// In en, this message translates to:
-  /// **'Imported {hosts} machines and {keys} trusted keys.'**
+  /// **'Imported {hosts} machines and {keys} known server keys.'**
   String backupImported(int hosts, int keys);
 
   /// No description provided for @backupFailed.

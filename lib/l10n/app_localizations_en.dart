@@ -611,16 +611,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paletteCaptionPoimandres => 'Minimal teal on deep slate';
 
   @override
-  String get hostsTrustedKeys => 'Trusted keys';
-
-  @override
   String get hostsLock => 'Lock';
 
   @override
   String get hostsStatSaved => 'Saved';
-
-  @override
-  String get hostsStatLiveSessions => 'Live sessions';
 
   @override
   String get hostsResumeSessions => 'Resume sessions';
@@ -859,7 +853,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicKeyQrHint =>
-      'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.';
+      'On a device that already reaches your machines, open Settings → Your keys → Let another device in and paste this key there.';
 
   @override
   String get keysAdd => 'Add key';
@@ -1480,7 +1474,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupBody =>
-      'Backups include appearance, terminal settings, saved machines, order, and trusted host keys.';
+      'Backups include appearance, terminal settings, saved machines, order, and known servers.';
 
   @override
   String get backupExportPlain => 'Export without secrets';
@@ -1928,7 +1922,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String backupImported(int hosts, int keys) {
-    return 'Imported $hosts machines and $keys trusted keys.';
+    return 'Imported $hosts machines and $keys known server keys.';
   }
 
   @override

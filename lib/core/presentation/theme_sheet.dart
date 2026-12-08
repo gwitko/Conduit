@@ -508,6 +508,27 @@ class _TerminalAppearanceControls extends StatelessWidget {
   }
 }
 
+/// Side-by-side buttons at the foot of a sheet: less side padding than the
+/// theme's, so two labels fit on one line each and the pair lines up.
+final _sheetBarButtonStyle = FilledButton.styleFrom(
+  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+);
+
+/// A button label that shrinks rather than wrapping to a second line.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(text, maxLines: 1, softWrap: false),
+    );
+  }
+}
+
 /// The key row editor, also opened straight from the terminal header.
 Future<void> showTerminalKeyRowsEditor(
   BuildContext context,
@@ -595,17 +616,19 @@ class _KeyboardRowsEditorState extends State<_KeyboardRowsEditor> {
                 children: [
                   Expanded(
                     child: FilledButton.tonalIcon(
+                      style: _sheetBarButtonStyle,
                       onPressed: _addRow,
                       icon: const Icon(Icons.add_rounded),
-                      label: Text(context.l10n.appearanceAddRow),
+                      label: _OneLine(context.l10n.appearanceAddRow),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: FilledButton.icon(
+                      style: _sheetBarButtonStyle,
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.check_rounded),
-                      label: Text(context.l10n.actionDone),
+                      label: _OneLine(context.l10n.actionDone),
                     ),
                   ),
                 ],

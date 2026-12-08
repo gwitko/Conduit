@@ -217,10 +217,8 @@
   "paletteCaptionZenburn": "Low-contrast classic calm",
   "paletteCaptionCarbonfox": "Carbon black, neon glow",
   "paletteCaptionPoimandres": "Minimal teal on deep slate",
-  "hostsTrustedKeys": "Trusted keys",
   "hostsLock": "Lock",
   "hostsStatSaved": "Saved",
-  "hostsStatLiveSessions": "Live sessions",
   "hostsResumeSessions": "Resume sessions",
   "hostsSavedMachines": "Saved machines",
   "hostsSavedMachinesHint": "SSH and Mosh connections you have saved.",
@@ -314,7 +312,7 @@
   "authorizeKeyAdded": "Added to authorized_keys",
   "authorizeKeyPresent": "Already in authorized_keys",
   "publicKeyShowQr": "Show QR code",
-  "publicKeyQrHint": "On a device that already reaches your machines, open Keys → Let another device in and paste this key there.",
+  "publicKeyQrHint": "On a device that already reaches your machines, open Settings → Your keys → Let another device in and paste this key there.",
   "keysAdd": "Add key",
   "keysCaption": "Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.",
   "keysImportTitle": "Move my machines' keys here",
@@ -570,7 +568,7 @@
   "snippetHidden": "Hidden snippet",
   "snippetHiddenHint": "Use for passwords or other secrets.",
   "snippetEmpty": "No snippets saved.",
-  "backupBody": "Backups include appearance, terminal settings, saved machines, order, and trusted host keys.",
+  "backupBody": "Backups include appearance, terminal settings, saved machines, order, and known servers.",
   "backupExportPlain": "Export without secrets",
   "backupExportPlainHint": "Passwords and private key material are removed.",
   "backupExportEncrypted": "Export encrypted with secrets",
@@ -907,7 +905,7 @@
   "backupExportCancelled": "Export cancelled.",
   "backupExported": "Backup exported.",
   "backupImportCancelled": "Import cancelled.",
-  "backupImported": "Imported {hosts} machines and {keys} trusted keys.",
+  "backupImported": "Imported {hosts} machines and {keys} known server keys.",
   "@backupImported": {
     "placeholders": {
       "hosts": {

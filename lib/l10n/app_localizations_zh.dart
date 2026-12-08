@@ -588,16 +588,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paletteCaptionPoimandres => '深石板上的极简青绿';
 
   @override
-  String get hostsTrustedKeys => '已信任密钥';
-
-  @override
   String get hostsLock => '锁定';
 
   @override
   String get hostsStatSaved => '已保存';
-
-  @override
-  String get hostsStatLiveSessions => '活动会话';
 
   @override
   String get hostsResumeSessions => '恢复会话';
@@ -816,7 +810,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get publicKeyShowQr => '显示二维码';
 
   @override
-  String get publicKeyQrHint => '在已能访问你的机器的设备上,打开“密钥”→“允许其他设备登录”,并在那里粘贴此密钥。';
+  String get publicKeyQrHint =>
+      '在已能访问你的机器的设备上，打开“设置”→“我的密钥”→“允许其他设备登录”，并在那里粘贴此密钥。';
 
   @override
   String get keysAdd => '添加密钥';
@@ -1401,7 +1396,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snippetEmpty => '没有保存的片段。';
 
   @override
-  String get backupBody => '备份包含外观、终端设置、已保存的设备、排序及已信任的主机密钥。';
+  String get backupBody => '备份包含外观、终端设置、已保存的设备、排序及已知服务器。';
 
   @override
   String get backupExportPlain => '导出（不含密钥）';
@@ -1825,7 +1820,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String backupImported(int hosts, int keys) {
-    return '已导入 $hosts 台设备和 $keys 个已信任密钥。';
+    return '已导入 $hosts 台设备和 $keys 个已知服务器密钥。';
   }
 
   @override

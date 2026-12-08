@@ -213,10 +213,8 @@
   "paletteCaptionZenburn": "低对比度的经典沉静",
   "paletteCaptionCarbonfox": "碳黑底色，霓虹光晕",
   "paletteCaptionPoimandres": "深石板上的极简青绿",
-  "hostsTrustedKeys": "已信任密钥",
   "hostsLock": "锁定",
   "hostsStatSaved": "已保存",
-  "hostsStatLiveSessions": "活动会话",
   "hostsResumeSessions": "恢复会话",
   "hostsSavedMachines": "已保存的设备",
   "hostsSavedMachinesHint": "你已保存的 SSH 与 Mosh 连接。",
@@ -309,7 +307,7 @@
   "authorizeKeyAdded": "已添加到 authorized_keys",
   "authorizeKeyPresent": "authorized_keys 中已存在",
   "publicKeyShowQr": "显示二维码",
-  "publicKeyQrHint": "在已能访问你的机器的设备上,打开“密钥”→“允许其他设备登录”,并在那里粘贴此密钥。",
+  "publicKeyQrHint": "在已能访问你的机器的设备上，打开“设置”→“我的密钥”→“允许其他设备登录”，并在那里粘贴此密钥。",
   "keysAdd": "添加密钥",
   "keysCaption": "密钥只需保存一次，即可用于多台机器。在这里编辑它，就能一次性在所有机器上更换。",
   "keysImportTitle": "把机器上的密钥移到这里",
@@ -559,7 +557,7 @@
   "snippetHidden": "隐藏片段",
   "snippetHiddenHint": "用于密码等机密内容。",
   "snippetEmpty": "没有保存的片段。",
-  "backupBody": "备份包含外观、终端设置、已保存的设备、排序及已信任的主机密钥。",
+  "backupBody": "备份包含外观、终端设置、已保存的设备、排序及已知服务器。",
   "backupExportPlain": "导出（不含密钥）",
   "backupExportPlainHint": "会移除密码与私钥材料。",
   "backupExportEncrypted": "导出（含密钥，加密）",
@@ -889,7 +887,7 @@
   "backupExportCancelled": "已取消导出。",
   "backupExported": "备份已导出。",
   "backupImportCancelled": "已取消导入。",
-  "backupImported": "已导入 {hosts} 台设备和 {keys} 个已信任密钥。",
+  "backupImported": "已导入 {hosts} 台设备和 {keys} 个已知服务器密钥。",
   "@backupImported": {
     "placeholders": {
       "hosts": {
