@@ -646,6 +646,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keysTitle => 'Keys';
 
   @override
+  String get keysAuthorizeTitle => 'Let another device in';
+
+  @override
+  String get keysAuthorizeHint =>
+      'Add its public key to your machines\' authorized_keys.';
+
+  @override
+  String get authorizeKeyBody =>
+      'On the new device, open its key and tap Show QR code. Scan it here with any QR scanner (or copy the key over), paste it below, and pick the machines it may log in to.';
+
+  @override
+  String get authorizeKeyField => 'Public key';
+
+  @override
+  String get authorizeKeyInvalid =>
+      'Paste an OpenSSH public key, like ssh-ed25519 AAAA…';
+
+  @override
+  String get authorizeKeyMachines => 'Machines';
+
+  @override
+  String authorizeKeyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add to $count machines',
+      one: 'Add to 1 machine',
+      zero: 'Add to machines',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authorizeKeyAdded => 'Added to authorized_keys';
+
+  @override
+  String get authorizeKeyPresent => 'Already in authorized_keys';
+
+  @override
+  String get publicKeyShowQr => 'Show QR code';
+
+  @override
+  String get publicKeyQrHint =>
+      'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.';
+
+  @override
   String get keysAdd => 'Add key';
 
   @override

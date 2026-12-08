@@ -1250,6 +1250,72 @@ abstract class AppLocalizations {
   /// **'Keys'**
   String get keysTitle;
 
+  /// No description provided for @keysAuthorizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let another device in'**
+  String get keysAuthorizeTitle;
+
+  /// No description provided for @keysAuthorizeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add its public key to your machines\' authorized_keys.'**
+  String get keysAuthorizeHint;
+
+  /// No description provided for @authorizeKeyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'On the new device, open its key and tap Show QR code. Scan it here with any QR scanner (or copy the key over), paste it below, and pick the machines it may log in to.'**
+  String get authorizeKeyBody;
+
+  /// No description provided for @authorizeKeyField.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get authorizeKeyField;
+
+  /// No description provided for @authorizeKeyInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste an OpenSSH public key, like ssh-ed25519 AAAA…'**
+  String get authorizeKeyInvalid;
+
+  /// No description provided for @authorizeKeyMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get authorizeKeyMachines;
+
+  /// No description provided for @authorizeKeyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Add to machines} =1{Add to 1 machine} other{Add to {count} machines}}'**
+  String authorizeKeyAdd(int count);
+
+  /// No description provided for @authorizeKeyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to authorized_keys'**
+  String get authorizeKeyAdded;
+
+  /// No description provided for @authorizeKeyPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Already in authorized_keys'**
+  String get authorizeKeyPresent;
+
+  /// No description provided for @publicKeyShowQr.
+  ///
+  /// In en, this message translates to:
+  /// **'Show QR code'**
+  String get publicKeyShowQr;
+
+  /// No description provided for @publicKeyQrHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a device that already reaches your machines, open Keys → Let another device in and paste this key there.'**
+  String get publicKeyQrHint;
+
   /// No description provided for @keysAdd.
   ///
   /// In en, this message translates to:

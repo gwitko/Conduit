@@ -8,10 +8,12 @@ import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
+import 'package:conduit/features/hosts/presentation/authorize_key_page.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/key_source_actions.dart';
+import 'package:conduit/features/terminal/data/authorized_keys_installer.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,12 +24,16 @@ class KeysPage extends StatelessWidget {
     required this.keychain,
     required this.hosts,
     this.keyService = const Dartssh2SshKeyService(),
+    this.installer,
     super.key,
   });
 
   final KeychainController keychain;
   final HostsController hosts;
   final SshKeyService keyService;
+
+  /// Adds another device's key to machines (#135); hidden when null.
+  final AuthorizedKeysInstaller? installer;
 
   /// Machines that still store their own key, which Import can move here.
   int get _importable => hosts.hosts
@@ -68,6 +74,30 @@ class KeysPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (installer != null) ...[
+                ExpressiveGroup(
+                  children: [
+                    ExpressiveTile(
+                      leading: const ShapeAvatar(
+                        icon: Icons.how_to_reg_rounded,
+                        size: 40,
+                        tone: ExpressiveTone.secondary,
+                      ),
+                      title: Text(l10n.keysAuthorizeTitle),
+                      subtitle: Text(l10n.keysAuthorizeHint),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => AuthorizeKeyPage(
+                            hosts: hosts,
+                            installer: installer!,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
               if (keychain.errorMessage != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),

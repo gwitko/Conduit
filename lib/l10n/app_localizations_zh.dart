@@ -616,6 +616,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keysTitle => '密钥';
 
   @override
+  String get keysAuthorizeTitle => '允许其他设备登录';
+
+  @override
+  String get keysAuthorizeHint => '将其公钥添加到你的机器的 authorized_keys。';
+
+  @override
+  String get authorizeKeyBody =>
+      '在新设备上打开它的密钥并点按“显示二维码”。用任意二维码扫描器在此扫描(或直接复制密钥),粘贴到下方,然后选择它可以登录的机器。';
+
+  @override
+  String get authorizeKeyField => '公钥';
+
+  @override
+  String get authorizeKeyInvalid => '请粘贴 OpenSSH 公钥,例如 ssh-ed25519 AAAA…';
+
+  @override
+  String get authorizeKeyMachines => '机器';
+
+  @override
+  String authorizeKeyAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '添加到 $count 台机器',
+      zero: '添加到机器',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authorizeKeyAdded => '已添加到 authorized_keys';
+
+  @override
+  String get authorizeKeyPresent => 'authorized_keys 中已存在';
+
+  @override
+  String get publicKeyShowQr => '显示二维码';
+
+  @override
+  String get publicKeyQrHint => '在已能访问你的机器的设备上,打开“密钥”→“允许其他设备登录”,并在那里粘贴此密钥。';
+
+  @override
   String get keysAdd => '添加密钥';
 
   @override

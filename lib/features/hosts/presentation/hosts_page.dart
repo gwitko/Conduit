@@ -35,6 +35,7 @@ import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
 import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
+import 'package:conduit/features/terminal/data/authorized_keys_installer.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
@@ -66,6 +67,7 @@ class HostsPage extends StatefulWidget {
     required this.sshLinkController,
     this.terminalHomeWidget,
     this.keychainController,
+    this.authorizedKeysInstaller,
     super.key,
   });
 
@@ -87,6 +89,7 @@ class HostsPage extends StatefulWidget {
 
   /// The shared keychain (#158); without it the Keys page is hidden.
   final KeychainController? keychainController;
+  final AuthorizedKeysInstaller? authorizedKeysInstaller;
 
   @override
   State<HostsPage> createState() => _HostsPageState();
@@ -686,8 +689,11 @@ class _HostsPageState extends State<HostsPage> {
     if (keychain == null) return;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            KeysPage(keychain: keychain, hosts: widget.hostsController),
+        builder: (_) => KeysPage(
+          keychain: keychain,
+          hosts: widget.hostsController,
+          installer: widget.authorizedKeysInstaller,
+        ),
       ),
     );
   }
