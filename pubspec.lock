@@ -101,11 +101,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: a387ce8ad3ec222b90ba93918653339b1629bee6
-      resolved-ref: a387ce8ad3ec222b90ba93918653339b1629bee6
+      ref: c2bf771b19d15c80625f7618f6663d628b8d633b
+      resolved-ref: c2bf771b19d15c80625f7618f6663d628b8d633b
       url: "https://github.com/gwitko/conduit_vt.git"
     source: git
-    version: "0.1.1"
+    version: "0.2.0"
   connectivity_plus:
     dependency: "direct main"
     description:

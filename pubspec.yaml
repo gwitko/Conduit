@@ -24,7 +24,7 @@ dependencies:
   conduit_vt:
     git:
       url: https://github.com/gwitko/conduit_vt.git
-      ref: a387ce8ad3ec222b90ba93918653339b1629bee6
+      ref: c2bf771b19d15c80625f7618f6663d628b8d633b # v0.2.0
   dart_mosh: ^0.0.4
   flutter_pty: ^0.4.2
   ffi: ^2.2.0
