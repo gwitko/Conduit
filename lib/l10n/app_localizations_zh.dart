@@ -610,6 +610,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get hostFormMoshCommand => 'mosh-server 命令';
+
+  @override
+  String get hostFormMoshCommandHint =>
+      '可选。运行这条完整命令代替内置命令，并忽略上面的区域设置和端口。它必须输出 MOSH CONNECT 行。';
+
+  @override
   String get hostFormPredictiveEcho => '预测回显（实验性）';
 
   @override

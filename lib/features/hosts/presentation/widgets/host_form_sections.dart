@@ -328,6 +328,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.timeoutController,
     required this.moshLocaleController,
     required this.moshPortsController,
+    required this.moshCommandController,
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
     required this.uploadDirectoryController,
@@ -360,6 +361,7 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController timeoutController;
   final TextEditingController moshLocaleController;
   final TextEditingController moshPortsController;
+  final TextEditingController moshCommandController;
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
   final TextEditingController uploadDirectoryController;
@@ -458,6 +460,22 @@ class HostAdvancedSection extends StatelessWidget {
                   autocorrect: false,
                   enableSuggestions: false,
                   textInputAction: TextInputAction.next,
+                ),
+                TextFormField(
+                  controller: moshCommandController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.hostFormMoshCommand,
+                    hintText: 'mosh-server new -s -p 60001:60005',
+                    helperText: context.l10n.hostFormMoshCommandHint,
+                    helperMaxLines: 3,
+                    prefixIcon: const Icon(Icons.terminal_rounded),
+                  ),
+                  style: const TextStyle(fontFamily: 'monospace'),
+                  minLines: 1,
+                  maxLines: 3,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  keyboardType: TextInputType.visiblePassword,
                 ),
               ],
             ),

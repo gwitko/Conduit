@@ -61,6 +61,7 @@ class _HostFormPageState extends State<HostFormPage> {
   final _timeoutController = TextEditingController(text: '12');
   final _moshLocaleController = TextEditingController(text: 'C.UTF-8');
   final _moshPortsController = TextEditingController();
+  final _moshCommandController = TextEditingController();
   final _tmuxSessionNameController = TextEditingController(
     text: defaultTmuxSessionName,
   );
@@ -147,6 +148,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _useMosh = host.useMosh;
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
+      _moshCommandController.text = host.moshCommand;
       _predictiveEchoEnabled = host.predictiveEchoEnabled;
       _externalAuthOfferKey = host.externalAuthOfferKey;
       _forwardAgent = host.forwardAgent;
@@ -250,6 +252,7 @@ class _HostFormPageState extends State<HostFormPage> {
     _timeoutController.dispose();
     _moshLocaleController.dispose();
     _moshPortsController.dispose();
+    _moshCommandController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
     _uploadDirectoryController.dispose();
@@ -372,6 +375,7 @@ class _HostFormPageState extends State<HostFormPage> {
               timeoutController: _timeoutController,
               moshLocaleController: _moshLocaleController,
               moshPortsController: _moshPortsController,
+              moshCommandController: _moshCommandController,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
@@ -827,6 +831,7 @@ class _HostFormPageState extends State<HostFormPage> {
           ? 'C.UTF-8'
           : _moshLocaleController.text.trim(),
       moshPorts: _useMosh ? _moshPortsController.text.trim() : '',
+      moshCommand: _useMosh ? _moshCommandController.text.trim() : '',
       predictiveEchoEnabled: _predictiveEchoEnabled,
       startTmuxOnConnect: _startTmuxOnConnect,
       tmuxPrefixKey: _tmuxPrefixKey,

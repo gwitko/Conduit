@@ -266,6 +266,7 @@ class SavedHost {
     this.useMosh = false,
     this.moshLocale = 'C.UTF-8',
     this.moshPorts = '',
+    this.moshCommand = '',
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
@@ -311,6 +312,10 @@ class SavedHost {
   final bool useMosh;
   final String moshLocale;
   final String moshPorts;
+
+  /// Full command that starts mosh-server, replacing the built-in one (and
+  /// with it [moshLocale] and [moshPorts]). Empty uses the built-in command.
+  final String moshCommand;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
   final TmuxPrefixKey tmuxPrefixKey;
@@ -424,6 +429,7 @@ class SavedHost {
     bool? useMosh,
     String? moshLocale,
     String? moshPorts,
+    String? moshCommand,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
     TmuxPrefixKey? tmuxPrefixKey,
@@ -461,6 +467,7 @@ class SavedHost {
       useMosh: useMosh ?? this.useMosh,
       moshLocale: moshLocale ?? this.moshLocale,
       moshPorts: moshPorts ?? this.moshPorts,
+      moshCommand: moshCommand ?? this.moshCommand,
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
@@ -509,6 +516,7 @@ class SavedHost {
       'useMosh': useMosh,
       'moshLocale': moshLocale,
       'moshPorts': moshPorts,
+      'moshCommand': moshCommand,
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
       'tmuxPrefixKey': tmuxPrefixKey.name,
@@ -559,6 +567,7 @@ class SavedHost {
           ? (json['moshLocale'] as String).trim()
           : 'C.UTF-8',
       moshPorts: _parseMoshPorts(json),
+      moshCommand: (json['moshCommand'] as String?)?.trim() ?? '',
       predictiveEchoEnabled: json['predictiveEchoEnabled'] as bool? ?? false,
       startTmuxOnConnect: _parseStartTmuxOnConnect(json),
       tmuxPrefixKey: TmuxPrefixKey.values.firstWhere(

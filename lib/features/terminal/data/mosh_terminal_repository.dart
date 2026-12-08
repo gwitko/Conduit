@@ -13,6 +13,7 @@ import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
 import 'package:dart_mosh/dart_mosh.dart';
 import 'package:dartssh2/dartssh2.dart';
+import 'package:flutter/foundation.dart';
 
 class MoshTerminalRepository implements SshTerminalRepository {
   const MoshTerminalRepository(
@@ -70,15 +71,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
   }
 
   Future<MoshServerConfig> _bootstrap(SSHClient client, SavedHost host) async {
-    final ports = MoshPortRange.tryParse(host.moshPorts);
-    final bootstrap = ports == null
-        ? MoshSshBootstrap(locale: host.moshLocale)
-        : MoshSshBootstrap(
-            locale: host.moshLocale,
-            serverPort: ports.first,
-            serverPortEnd: ports.last,
-          );
-    final session = await client.execute(bootstrap.command());
+    final session = await client.execute(moshServerCommand(host));
     final output = StringBuffer();
 
     Future<void> drain(Stream<List<int>> stream) => stream.forEach(
@@ -99,6 +92,23 @@ class MoshTerminalRepository implements SshTerminalRepository {
 
     return MoshServerConfig.parse(output.toString(), host: host.host.trim());
   }
+}
+
+/// The command run over SSH to start mosh-server: the host's own command
+/// when set, otherwise one built from its locale and port range.
+@visibleForTesting
+String moshServerCommand(SavedHost host) {
+  final custom = host.moshCommand.trim();
+  if (custom.isNotEmpty) return custom;
+  final ports = MoshPortRange.tryParse(host.moshPorts);
+  final bootstrap = ports == null
+      ? MoshSshBootstrap(locale: host.moshLocale)
+      : MoshSshBootstrap(
+          locale: host.moshLocale,
+          serverPort: ports.first,
+          serverPortEnd: ports.last,
+        );
+  return bootstrap.command();
 }
 
 class MoshTerminalSession

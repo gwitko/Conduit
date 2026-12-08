@@ -639,6 +639,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get hostFormMoshCommand => 'mosh-server command';
+
+  @override
+  String get hostFormMoshCommandHint =>
+      'Optional. Runs this full command instead of the built-in one, ignoring locale and ports above. It must print the MOSH CONNECT line.';
+
+  @override
   String get hostFormPredictiveEcho => 'Predictive echo (experimental)';
 
   @override

@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @hostFormMoshCommand.
+  ///
+  /// In en, this message translates to:
+  /// **'mosh-server command'**
+  String get hostFormMoshCommand;
+
+  /// No description provided for @hostFormMoshCommandHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Runs this full command instead of the built-in one, ignoring locale and ports above. It must print the MOSH CONNECT line.'**
+  String get hostFormMoshCommandHint;
+
   /// No description provided for @hostFormPredictiveEcho.
   ///
   /// In en, this message translates to:
