@@ -11,6 +11,7 @@ import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/hosts/presentation/keys_page.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,12 @@ class _NoTrustedKeys implements HostKeyVerifier {
 
   @override
   Future<void> removeTrustedKey(String host, int port) async {}
+
+  @override
+  Future<List<CertAuthority>> loadCertAuthorities() async => const [];
+
+  @override
+  Future<void> saveCertAuthorities(List<CertAuthority> authorities) async {}
 
   @override
   Future<bool> verify({

@@ -1074,6 +1074,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustedKeysEmptyTitle => 'No trusted keys yet';
 
   @override
+  String get trustedKeysHostKeys => 'Host keys';
+
+  @override
+  String get certAuthoritiesTitle => 'Certificate authorities';
+
+  @override
+  String get certAuthoritiesHint =>
+      'Hosts with a certificate signed by one of these are trusted without asking.';
+
+  @override
+  String get certAuthoritiesAdd => 'Add certificate authority';
+
+  @override
+  String get certAuthoritiesAddBody =>
+      'Paste @cert-authority lines from known_hosts, one per line.';
+
+  @override
+  String get certAuthoritiesRemoveTitle => 'Remove certificate authority?';
+
+  @override
+  String get certAuthoritiesRemoveBody =>
+      'Hosts it signed will ask you to trust their own key again.';
+
+  @override
   String get trustedKeysForgetTitle => 'Forget trusted key?';
 
   @override

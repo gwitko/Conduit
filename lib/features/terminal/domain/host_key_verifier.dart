@@ -1,3 +1,5 @@
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
+
 class HostKeyRecord {
   const HostKeyRecord({
     required this.host,
@@ -51,4 +53,9 @@ abstract interface class HostKeyVerifier {
   Future<void> saveTrustedKeys(List<HostKeyRecord> records);
 
   Future<void> removeTrustedKey(String host, int port);
+
+  /// Certificate authorities trusted to sign host keys (#153).
+  Future<List<CertAuthority>> loadCertAuthorities();
+
+  Future<void> saveCertAuthorities(List<CertAuthority> authorities);
 }

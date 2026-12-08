@@ -13,6 +13,7 @@ import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
 import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
@@ -93,6 +94,13 @@ class AppBackupService {
       ...await _hostKeyVerifier.loadTrustedKeys(),
       ...trustedKeys,
     ]);
+    final authorities = _parseCertAuthorities(payload['certAuthorities']);
+    if (authorities.isNotEmpty) {
+      await _hostKeyVerifier.saveCertAuthorities([
+        ...await _hostKeyVerifier.loadCertAuthorities(),
+        ...authorities,
+      ]);
+    }
     await _restoreTheme(payload['theme']);
 
     return AppBackupImportResult(
@@ -103,6 +111,7 @@ class AppBackupService {
 
   Future<Map<String, Object?>> _payload({required bool includeSecrets}) async {
     final trustedKeys = await _hostKeyVerifier.loadTrustedKeys();
+    final authorities = await _hostKeyVerifier.loadCertAuthorities();
     return {
       'hosts': [
         for (final host in _hostsController.hosts)
@@ -112,6 +121,7 @@ class AppBackupService {
       'hostManualOrder': _hostsController.manualOrder,
       'theme': _themeToJson(includeSecrets: includeSecrets),
       'trustedHostKeys': [for (final record in trustedKeys) record.toJson()],
+      'certAuthorities': [for (final authority in authorities) authority.line],
       // Key material is the secret: a backup without secrets leaves the
       // keychain out, and its machines reference keys to re-add.
       if (includeSecrets)
@@ -120,6 +130,19 @@ class AppBackupService {
             key.toJson(),
         ],
     };
+  }
+
+  List<CertAuthority> _parseCertAuthorities(Object? raw) {
+    if (raw is! List) return const [];
+    final authorities = <CertAuthority>[];
+    for (final line in raw.whereType<String>()) {
+      try {
+        authorities.add(CertAuthority.parse(line));
+      } on FormatException {
+        // Skip lines this version can't read.
+      }
+    }
+    return authorities;
   }
 
   List<SavedKey> _parseSavedKeys(Object? raw) {

@@ -8,6 +8,7 @@ import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_hosts_repository.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -130,6 +131,22 @@ void main() {
         expect(target.hostsRepository.persistedManualOrder.first, 'existing');
       },
     );
+
+    test('carries trusted certificate authorities (#153)', () async {
+      final authority = CertAuthority.parse(
+        '@cert-authority *.example.com ssh-ed25519 '
+        'AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl '
+        'My CA',
+      );
+      final source = await _Fixture.create();
+      source.verifier.authorities = [authority];
+      final bytes = await source.service.exportBackup(includeSecrets: false);
+      final target = await _Fixture.create(empty: true);
+
+      await target.service.importBackup(bytes);
+
+      expect(target.verifier.authorities, [authority]);
+    });
   });
 }
 
@@ -245,6 +262,16 @@ class _MemoryVerifier implements HostKeyVerifier {
   @override
   Future<void> removeTrustedKey(String host, int port) async {
     records.removeWhere((record) => record.host == host && record.port == port);
+  }
+
+  List<CertAuthority> authorities = [];
+
+  @override
+  Future<List<CertAuthority>> loadCertAuthorities() async => [...authorities];
+
+  @override
+  Future<void> saveCertAuthorities(List<CertAuthority> value) async {
+    authorities = [...value];
   }
 
   @override

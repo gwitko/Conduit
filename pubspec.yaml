@@ -20,7 +20,7 @@ dependencies:
   dartssh2:
     git:
       url: https://github.com/gwitko/dartssh2_conduit.git
-      ref: f475f3c6cac1d530aafaba294d5d56f679b9da15
+      ref: f9646f3844069880a33fc873d041da6b3144f8bb
   conduit_vt:
     git:
       url: https://github.com/gwitko/conduit_vt.git

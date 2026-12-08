@@ -1016,6 +1016,28 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trustedKeysEmptyTitle => '还没有已信任的密钥';
 
   @override
+  String get trustedKeysHostKeys => '主机密钥';
+
+  @override
+  String get certAuthoritiesTitle => '证书颁发机构';
+
+  @override
+  String get certAuthoritiesHint => '证书由这些机构签名的主机将直接受信任,无需确认。';
+
+  @override
+  String get certAuthoritiesAdd => '添加证书颁发机构';
+
+  @override
+  String get certAuthoritiesAddBody =>
+      '粘贴 known_hosts 中的 @cert-authority 行,每行一个。';
+
+  @override
+  String get certAuthoritiesRemoveTitle => '移除证书颁发机构?';
+
+  @override
+  String get certAuthoritiesRemoveBody => '由它签名的主机将再次要求你信任其自身的密钥。';
+
+  @override
   String get trustedKeysForgetTitle => '忘记已信任的密钥？';
 
   @override

@@ -1970,6 +1970,48 @@ abstract class AppLocalizations {
   /// **'No trusted keys yet'**
   String get trustedKeysEmptyTitle;
 
+  /// No description provided for @trustedKeysHostKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Host keys'**
+  String get trustedKeysHostKeys;
+
+  /// No description provided for @certAuthoritiesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate authorities'**
+  String get certAuthoritiesTitle;
+
+  /// No description provided for @certAuthoritiesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts with a certificate signed by one of these are trusted without asking.'**
+  String get certAuthoritiesHint;
+
+  /// No description provided for @certAuthoritiesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add certificate authority'**
+  String get certAuthoritiesAdd;
+
+  /// No description provided for @certAuthoritiesAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste @cert-authority lines from known_hosts, one per line.'**
+  String get certAuthoritiesAddBody;
+
+  /// No description provided for @certAuthoritiesRemoveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove certificate authority?'**
+  String get certAuthoritiesRemoveTitle;
+
+  /// No description provided for @certAuthoritiesRemoveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Hosts it signed will ask you to trust their own key again.'**
+  String get certAuthoritiesRemoveBody;
+
   /// No description provided for @trustedKeysForgetTitle.
   ///
   /// In en, this message translates to:

@@ -13,6 +13,7 @@ import 'package:conduit/features/sftp/domain/sftp_entry.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/network_connectivity.dart';
@@ -450,6 +451,12 @@ class NoopVerifier implements HostKeyVerifier {
 
   @override
   Future<void> removeTrustedKey(String host, int port) async {}
+
+  @override
+  Future<List<CertAuthority>> loadCertAuthorities() async => const [];
+
+  @override
+  Future<void> saveCertAuthorities(List<CertAuthority> authorities) async {}
 
   @override
   Future<bool> verify({

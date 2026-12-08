@@ -11,9 +11,11 @@ import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dar
 import 'package:conduit/features/terminal/data/openssh_security_key_signer.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/wake_on_lan_sender.dart';
+import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
+import 'package:crypto/crypto.dart' as crypto;
 import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/foundation.dart' show Uint8List, visibleForTesting;
 import 'package:pinenacl/ed25519.dart' as ed25519;
@@ -68,6 +70,7 @@ class SshClientFactory {
       socket = await _socketFor(host);
       final identities = _identitiesFor(host);
       final promptState = _PasswordPromptState();
+      final authorities = await _certAuthoritiesFor(host);
       return SSHClient(
         socket,
         username: host.username.trim(),
@@ -75,19 +78,78 @@ class SshClientFactory {
         agentHandler: _agentHandlerFor(host, identities),
         onPasswordRequest: _passwordRequestFor(host, promptState),
         onUserInfoRequest: _userInfoRequestFor(host, promptState),
-        onVerifyHostKey: (type, fingerprint) {
-          return _hostKeyVerifier.verify(
-            host: host.host.trim(),
-            port: host.port,
-            type: type,
-            fingerprint: _formatFingerprint(fingerprint),
-          );
-        },
+        // Ask for a host certificate only when a CA could vouch for it, as
+        // ssh does; otherwise the host's plain key is trusted on first use.
+        algorithms: authorities.isEmpty
+            ? const SSHAlgorithms()
+            : SSHAlgorithms(
+                hostkey: [
+                  ...SSHHostkeyType.certificates,
+                  ...const SSHAlgorithms().hostkey,
+                ],
+              ),
+        onVerifyHostKeyBlob: (type, hostKey) =>
+            verifyHostKey(host, type, hostKey, authorities),
       );
     } catch (_) {
       socket?.destroy();
       rethrow;
     }
+  }
+
+  /// The trusted certificate authorities that cover [host].
+  Future<List<CertAuthority>> _certAuthoritiesFor(SavedHost host) async {
+    try {
+      final authorities = await _hostKeyVerifier.loadCertAuthorities();
+      return [
+        for (final authority in authorities)
+          if (authority.matchesHost(host.host.trim(), host.port)) authority,
+      ];
+    } on Object {
+      return const [];
+    }
+  }
+
+  /// Trusts a valid host certificate from one of [authorities] (#153).
+  /// Anything else, including a certificate that fails the checks, falls
+  /// back to the saved fingerprint of the host's plain key, like ssh.
+  @visibleForTesting
+  Future<bool> verifyHostKey(
+    SavedHost host,
+    String type,
+    Uint8List hostKey,
+    List<CertAuthority> authorities, {
+    DateTime? now,
+  }) async {
+    final hostName = host.host.trim();
+    var keyType = type;
+    var key = hostKey;
+    if (SSHCertificate.isCertificateType(type)) {
+      final SSHCertificate certificate;
+      try {
+        certificate = SSHCertificate.decode(hostKey);
+      } on FormatException {
+        return false;
+      }
+      final problem = checkHostCertificate(
+        certificate: certificate,
+        host: hostName,
+        port: host.port,
+        authorities: authorities,
+        now: now,
+      );
+      if (problem == null) return true;
+      keyType = SSHCertificate.plainType(type);
+      key = certificate.publicKey;
+    }
+    return _hostKeyVerifier.verify(
+      host: hostName,
+      port: host.port,
+      type: keyType,
+      fingerprint: _formatFingerprint(
+        Uint8List.fromList(crypto.md5.convert(key).bytes),
+      ),
+    );
   }
 
   Future<SSHSocket> _socketFor(SavedHost host) async {
