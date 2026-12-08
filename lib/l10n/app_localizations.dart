@@ -788,6 +788,150 @@ abstract class AppLocalizations {
   /// **'No voice input app is installed.'**
   String get terminalVoiceUnavailable;
 
+  /// No description provided for @actionUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get actionUndo;
+
+  /// No description provided for @keyRowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a key to change it. Hold and drag to move it, even to another row. Changes save as you go.'**
+  String get keyRowsHint;
+
+  /// No description provided for @keyRowsPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get keyRowsPreview;
+
+  /// No description provided for @keyRowsAddKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get keyRowsAddKey;
+
+  /// No description provided for @keyRowsShorter.
+  ///
+  /// In en, this message translates to:
+  /// **'Shorter row'**
+  String get keyRowsShorter;
+
+  /// No description provided for @keyRowsTaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Taller row'**
+  String get keyRowsTaller;
+
+  /// No description provided for @keyRowsMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move row up'**
+  String get keyRowsMoveUp;
+
+  /// No description provided for @keyRowsMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move row down'**
+  String get keyRowsMoveDown;
+
+  /// No description provided for @keyRowsRowOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Row options'**
+  String get keyRowsRowOptions;
+
+  /// No description provided for @keyRowsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty. Add keys, or this row is dropped when you leave.'**
+  String get keyRowsEmpty;
+
+  /// No description provided for @keyRowsResetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Key rows reset to the defaults'**
+  String get keyRowsResetDone;
+
+  /// No description provided for @keyMoveLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Move left'**
+  String get keyMoveLeft;
+
+  /// No description provided for @keyMoveRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Move right'**
+  String get keyMoveRight;
+
+  /// No description provided for @keyMoveToRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to row {index}'**
+  String keyMoveToRow(int index);
+
+  /// No description provided for @keyPickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add keys to row {index}'**
+  String keyPickerTitle(int index);
+
+  /// No description provided for @keyPickerInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Already on a row'**
+  String get keyPickerInUse;
+
+  /// No description provided for @keyGroupEssentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Essentials'**
+  String get keyGroupEssentials;
+
+  /// No description provided for @keyGroupNavigation.
+  ///
+  /// In en, this message translates to:
+  /// **'Navigation'**
+  String get keyGroupNavigation;
+
+  /// No description provided for @keyGroupControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Control keys'**
+  String get keyGroupControl;
+
+  /// No description provided for @keyGroupSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols'**
+  String get keyGroupSymbols;
+
+  /// No description provided for @keyGroupTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get keyGroupTools;
+
+  /// No description provided for @keyGroupTmux.
+  ///
+  /// In en, this message translates to:
+  /// **'tmux'**
+  String get keyGroupTmux;
+
+  /// No description provided for @keyGroupCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Your own'**
+  String get keyGroupCustom;
+
+  /// No description provided for @keyCustomHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text, a command, or any Ctrl key'**
+  String get keyCustomHint;
+
   /// No description provided for @languageTitle.
   ///
   /// In en, this message translates to:
@@ -1052,23 +1196,11 @@ abstract class AppLocalizations {
   /// **'Run on connect'**
   String get appearanceRunOnConnect;
 
-  /// No description provided for @appearanceKeyRowsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Key Rows ({count})'**
-  String appearanceKeyRowsCount(int count);
-
   /// No description provided for @appearanceRowLabel.
   ///
   /// In en, this message translates to:
   /// **'Row {index}'**
   String appearanceRowLabel(int index);
-
-  /// No description provided for @appearanceRowKeysTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Row {index} Keys'**
-  String appearanceRowKeysTitle(int index);
 
   /// No description provided for @appearanceKeyCount.
   ///

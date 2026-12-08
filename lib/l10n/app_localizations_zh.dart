@@ -362,6 +362,82 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalVoiceUnavailable => '未安装语音输入应用。';
 
   @override
+  String get actionUndo => '撤销';
+
+  @override
+  String get keyRowsHint => '点按按键可修改。长按拖动可移动，也可拖到其他行。更改会自动保存。';
+
+  @override
+  String get keyRowsPreview => '预览';
+
+  @override
+  String get keyRowsAddKey => '添加按键';
+
+  @override
+  String get keyRowsShorter => '降低行高';
+
+  @override
+  String get keyRowsTaller => '增加行高';
+
+  @override
+  String get keyRowsMoveUp => '上移此行';
+
+  @override
+  String get keyRowsMoveDown => '下移此行';
+
+  @override
+  String get keyRowsRowOptions => '行选项';
+
+  @override
+  String get keyRowsEmpty => '此行为空。请添加按键，否则离开时将删除此行。';
+
+  @override
+  String get keyRowsResetDone => '按键行已恢复默认';
+
+  @override
+  String get keyMoveLeft => '左移';
+
+  @override
+  String get keyMoveRight => '右移';
+
+  @override
+  String keyMoveToRow(int index) {
+    return '移到第 $index 行';
+  }
+
+  @override
+  String keyPickerTitle(int index) {
+    return '添加按键到第 $index 行';
+  }
+
+  @override
+  String get keyPickerInUse => '已在某一行中';
+
+  @override
+  String get keyGroupEssentials => '常用';
+
+  @override
+  String get keyGroupNavigation => '导航';
+
+  @override
+  String get keyGroupControl => '控制键';
+
+  @override
+  String get keyGroupSymbols => '符号';
+
+  @override
+  String get keyGroupTools => '工具';
+
+  @override
+  String get keyGroupTmux => 'tmux';
+
+  @override
+  String get keyGroupCustom => '自定义';
+
+  @override
+  String get keyCustomHint => '发送文本、命令或任意 Ctrl 组合键';
+
+  @override
   String get languageTitle => '语言';
 
   @override
@@ -497,18 +573,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceRunOnConnect => '连接时执行';
 
   @override
-  String appearanceKeyRowsCount(int count) {
-    return '按键行（$count）';
-  }
-
-  @override
   String appearanceRowLabel(int index) {
     return '第 $index 行';
-  }
-
-  @override
-  String appearanceRowKeysTitle(int index) {
-    return '第 $index 行的按键';
   }
 
   @override

@@ -19,7 +19,6 @@ import 'package:conduit/features/hosts/presentation/keys_page.dart';
 import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/connection_fab.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
-import 'package:conduit/features/hosts/presentation/widgets/host_search_field.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hosts_hero.dart';
 import 'package:conduit/features/hosts/presentation/widgets/message_state.dart';
 import 'package:conduit/features/hosts/presentation/widgets/tag_filter_bar.dart';
@@ -316,6 +315,12 @@ class _HostsPageState extends State<HostsPage> {
                           onOpenSessions: widget.workspaceController.hasSessions
                               ? _openTerminalWorkspace
                               : null,
+                          searchController: _searchController,
+                          onSearchChanged: (value) =>
+                              setState(() => _query = value),
+                          searchHasContent:
+                              _query.isNotEmpty || _selectedTag != null,
+                          onSearchClear: _clearFilters,
                         );
                       },
                     ),
@@ -421,25 +426,12 @@ class _HostsPageState extends State<HostsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _MachineSectionHeader(count: controller.hosts.length),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: HostSearchField(
-                        controller: _searchController,
-                        onChanged: (value) => setState(() => _query = value),
-                        hasContent: _query.isNotEmpty || _selectedTag != null,
-                        onClear: _clearFilters,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _HostSortMenu(
-                      value: controller.sortMode,
-                      onChanged: widget.hostsController.setSortMode,
-                    ),
-                  ],
+                _MachineSectionHeader(
+                  count: controller.hosts.length,
+                  trailing: _HostSortMenu(
+                    value: controller.sortMode,
+                    onChanged: widget.hostsController.setSortMode,
+                  ),
                 ),
                 if (tags.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -896,9 +888,10 @@ class _HostsPageState extends State<HostsPage> {
 }
 
 class _MachineSectionHeader extends StatelessWidget {
-  const _MachineSectionHeader({required this.count});
+  const _MachineSectionHeader({required this.count, this.trailing});
 
   final int count;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -937,9 +930,10 @@ class _MachineSectionHeader extends StatelessWidget {
                 ),
               ),
             ],
+            const Spacer(),
+            ?trailing,
           ],
         ),
-        const SizedBox(height: 2),
         Text(
           context.l10n.hostsSavedMachinesHint,
           style: theme.textTheme.bodyMedium?.copyWith(
@@ -963,10 +957,6 @@ class _HostSortMenu extends StatelessWidget {
       tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
-      style: IconButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-        minimumSize: const Size(52, 52),
-      ),
       icon: const Icon(Icons.sort_rounded),
       itemBuilder: (context) => [
         for (final mode in HostListSortMode.values)

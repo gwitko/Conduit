@@ -372,6 +372,84 @@ class AppLocalizationsEn extends AppLocalizations {
   String get terminalVoiceUnavailable => 'No voice input app is installed.';
 
   @override
+  String get actionUndo => 'Undo';
+
+  @override
+  String get keyRowsHint =>
+      'Tap a key to change it. Hold and drag to move it, even to another row. Changes save as you go.';
+
+  @override
+  String get keyRowsPreview => 'Preview';
+
+  @override
+  String get keyRowsAddKey => 'Add key';
+
+  @override
+  String get keyRowsShorter => 'Shorter row';
+
+  @override
+  String get keyRowsTaller => 'Taller row';
+
+  @override
+  String get keyRowsMoveUp => 'Move row up';
+
+  @override
+  String get keyRowsMoveDown => 'Move row down';
+
+  @override
+  String get keyRowsRowOptions => 'Row options';
+
+  @override
+  String get keyRowsEmpty =>
+      'Empty. Add keys, or this row is dropped when you leave.';
+
+  @override
+  String get keyRowsResetDone => 'Key rows reset to the defaults';
+
+  @override
+  String get keyMoveLeft => 'Move left';
+
+  @override
+  String get keyMoveRight => 'Move right';
+
+  @override
+  String keyMoveToRow(int index) {
+    return 'Move to row $index';
+  }
+
+  @override
+  String keyPickerTitle(int index) {
+    return 'Add keys to row $index';
+  }
+
+  @override
+  String get keyPickerInUse => 'Already on a row';
+
+  @override
+  String get keyGroupEssentials => 'Essentials';
+
+  @override
+  String get keyGroupNavigation => 'Navigation';
+
+  @override
+  String get keyGroupControl => 'Control keys';
+
+  @override
+  String get keyGroupSymbols => 'Symbols';
+
+  @override
+  String get keyGroupTools => 'Tools';
+
+  @override
+  String get keyGroupTmux => 'tmux';
+
+  @override
+  String get keyGroupCustom => 'Your own';
+
+  @override
+  String get keyCustomHint => 'Send text, a command, or any Ctrl key';
+
+  @override
   String get languageTitle => 'Language';
 
   @override
@@ -519,18 +597,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appearanceRunOnConnect => 'Run on connect';
 
   @override
-  String appearanceKeyRowsCount(int count) {
-    return 'Key Rows ($count)';
-  }
-
-  @override
   String appearanceRowLabel(int index) {
     return 'Row $index';
-  }
-
-  @override
-  String appearanceRowKeysTitle(int index) {
-    return 'Row $index Keys';
   }
 
   @override

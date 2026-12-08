@@ -115,6 +115,30 @@
   "bastionPassphrase": "跳板机密钥口令",
   "bastionPassphraseHint": "可选。未加密的密钥请留空。",
   "terminalVoiceUnavailable": "未安装语音输入应用。",
+  "actionUndo": "撤销",
+  "keyRowsHint": "点按按键可修改。长按拖动可移动，也可拖到其他行。更改会自动保存。",
+  "keyRowsPreview": "预览",
+  "keyRowsAddKey": "添加按键",
+  "keyRowsShorter": "降低行高",
+  "keyRowsTaller": "增加行高",
+  "keyRowsMoveUp": "上移此行",
+  "keyRowsMoveDown": "下移此行",
+  "keyRowsRowOptions": "行选项",
+  "keyRowsEmpty": "此行为空。请添加按键，否则离开时将删除此行。",
+  "keyRowsResetDone": "按键行已恢复默认",
+  "keyMoveLeft": "左移",
+  "keyMoveRight": "右移",
+  "keyMoveToRow": "移到第 {index} 行",
+  "keyPickerTitle": "添加按键到第 {index} 行",
+  "keyPickerInUse": "已在某一行中",
+  "keyGroupEssentials": "常用",
+  "keyGroupNavigation": "导航",
+  "keyGroupControl": "控制键",
+  "keyGroupSymbols": "符号",
+  "keyGroupTools": "工具",
+  "keyGroupTmux": "tmux",
+  "keyGroupCustom": "自定义",
+  "keyCustomHint": "发送文本、命令或任意 Ctrl 组合键",
   "languageTitle": "语言",
   "languageSystem": "跟随系统",
   "languageSubtitle": "立即对整个应用生效，无需重启。",
@@ -159,24 +183,8 @@
   "appearanceTmuxAutostart": "Conduit 会附加到该会话；不存在则创建。",
   "appearanceDisableRunOnConnect": "取消连接时执行",
   "appearanceRunOnConnect": "连接时执行",
-  "appearanceKeyRowsCount": "按键行（{count}）",
-  "@appearanceKeyRowsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appearanceRowLabel": "第 {index} 行",
   "@appearanceRowLabel": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "appearanceRowKeysTitle": "第 {index} 行的按键",
-  "@appearanceRowKeysTitle": {
     "placeholders": {
       "index": {
         "type": "int"

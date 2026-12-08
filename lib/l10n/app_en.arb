@@ -76,7 +76,16 @@
   "actionConnect": "Connect",
   "hostsAlreadySavedTitle": "Machine already saved",
   "hostsAlreadySavedBody": "{name} is already saved as {endpoint}. Connect to it instead of adding a copy?",
-  "@hostsAlreadySavedBody": {"placeholders": {"name": {"type": "String"}, "endpoint": {"type": "String"}}},
+  "@hostsAlreadySavedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "endpoint": {
+        "type": "String"
+      }
+    }
+  },
   "sshPasswordAfterKeyHelper": "The server asks for this after key authentication.",
   "terminalUploadReadFailed": "Could not read the selected files.",
   "uploadTitleConfirming": "Upload to server",
@@ -90,7 +99,16 @@
   "uploadPathsCopied": "Remote paths copied.",
   "uploadInsertPath": "Insert path",
   "uploadProgress": "{sent} of {total}",
-  "@uploadProgress": {"placeholders": {"sent": {"type": "String"}, "total": {"type": "String"}}},
+  "@uploadProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "hardwareKeyChooseResident": "Choose a resident key",
   "keySourceFromKey": "From key",
   "hostFormPasswordAfterKey": "Password after key (optional)",
@@ -101,7 +119,13 @@
   "hostFormUploadCleanupHint": "Only files Conduit itself uploaded are ever deleted, on the next upload to this machine.",
   "hostFormUploadCleanupNever": "Never",
   "hostFormUploadCleanupDays": "{days} days",
-  "@hostFormUploadCleanupDays": {"placeholders": {"days": {"type": "int"}}},
+  "@hostFormUploadCleanupDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "bastionTitle": "SSH bastion",
   "bastionCaption": "Optional jump host for this machine, like ssh -J.",
   "bastionEnable": "Connect through a bastion",
@@ -118,6 +142,44 @@
   "bastionPassphrase": "Bastion key passphrase",
   "bastionPassphraseHint": "Optional. Leave empty for unencrypted keys.",
   "terminalVoiceUnavailable": "No voice input app is installed.",
+  "actionUndo": "Undo",
+  "keyRowsHint": "Tap a key to change it. Hold and drag to move it, even to another row. Changes save as you go.",
+  "keyRowsPreview": "Preview",
+  "keyRowsAddKey": "Add key",
+  "keyRowsShorter": "Shorter row",
+  "keyRowsTaller": "Taller row",
+  "keyRowsMoveUp": "Move row up",
+  "keyRowsMoveDown": "Move row down",
+  "keyRowsRowOptions": "Row options",
+  "keyRowsEmpty": "Empty. Add keys, or this row is dropped when you leave.",
+  "keyRowsResetDone": "Key rows reset to the defaults",
+  "keyMoveLeft": "Move left",
+  "keyMoveRight": "Move right",
+  "keyMoveToRow": "Move to row {index}",
+  "@keyMoveToRow": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "keyPickerTitle": "Add keys to row {index}",
+  "@keyPickerTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "keyPickerInUse": "Already on a row",
+  "keyGroupEssentials": "Essentials",
+  "keyGroupNavigation": "Navigation",
+  "keyGroupControl": "Control keys",
+  "keyGroupSymbols": "Symbols",
+  "keyGroupTools": "Tools",
+  "keyGroupTmux": "tmux",
+  "keyGroupCustom": "Your own",
+  "keyCustomHint": "Send text, a command, or any Ctrl key",
   "languageTitle": "Language",
   "languageSystem": "System default",
   "languageSubtitle": "Applies to the whole app immediately. No restart needed.",
@@ -147,7 +209,16 @@
   "aboutDebugInfoCopied": "Debug info copied",
   "aboutLinkCopied": "Link copied",
   "aboutLicenses": "Open source licenses",
-  "@aboutVersion": {"placeholders": {"version": {"type": "String"}, "build": {"type": "String"}}},
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceGlobalSnippets": "Global snippets",
   "appearanceGlobalSnippetsHint": "Shown from the Snip key-row menu on every machine.",
   "appearanceAddRow": "Add row",
@@ -163,24 +234,8 @@
   "appearanceTmuxAutostart": "Conduit attaches to this session, or creates it.",
   "appearanceDisableRunOnConnect": "Disable run on connect",
   "appearanceRunOnConnect": "Run on connect",
-  "appearanceKeyRowsCount": "Key Rows ({count})",
-  "@appearanceKeyRowsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appearanceRowLabel": "Row {index}",
   "@appearanceRowLabel": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "appearanceRowKeysTitle": "Row {index} Keys",
-  "@appearanceRowKeysTitle": {
     "placeholders": {
       "index": {
         "type": "int"
@@ -308,7 +363,13 @@
   "authorizeKeyInvalid": "Paste an OpenSSH public key, like ssh-ed25519 AAAA…",
   "authorizeKeyMachines": "Machines",
   "authorizeKeyAdd": "{count, plural, =0{Add to machines} =1{Add to 1 machine} other{Add to {count} machines}}",
-  "@authorizeKeyAdd": {"placeholders": {"count": {"type": "int"}}},
+  "@authorizeKeyAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorizeKeyAdded": "Added to authorized_keys",
   "authorizeKeyPresent": "Already in authorized_keys",
   "publicKeyShowQr": "Show QR code",
@@ -317,7 +378,13 @@
   "keysCaption": "Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.",
   "keysImportTitle": "Move my machines' keys here",
   "keysImportHint": "{count, plural, =1{1 machine stores its own key. Identical keys become one entry.} other{{count} machines store their own keys. Identical keys become one entry.}}",
-  "@keysImportHint": {"placeholders": {"count": {"type": "int"}}},
+  "@keysImportHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysEmpty": "No saved keys yet.",
   "keysAddPrivate": "Private key",
   "keysAddPrivateHint": "Import a file, paste, or generate a new Ed25519 key",
@@ -326,21 +393,51 @@
   "keysDefaultHardwareName": "Security key",
   "keysMachines": "Machines",
   "keysUsedBy": "{count, plural, =0{Not used yet} =1{Used by 1 machine} other{Used by {count} machines}}",
-  "@keysUsedBy": {"placeholders": {"count": {"type": "int"}}},
+  "@keysUsedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysPublicKey": "Public key",
   "keysEdit": "Edit key",
   "keysEditHint": "Rename, or replace it to rotate the key on every machine",
   "keysMachinesTitle": "Machines using {name}",
-  "@keysMachinesTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@keysMachinesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "keysNoKeyMachines": "No machine uses key authentication yet. Choose Private key in a machine's settings first.",
   "keysNoHardwareMachines": "No machine uses security key authentication yet. Choose Security key in a machine's settings first.",
   "keysDeleteTitle": "Delete {name}?",
-  "@keysDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@keysDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "keysDeleteUnused": "No machine uses this key.",
   "keysDeleteUsed": "It will be removed from: {machines}. Those machines need another key to connect.",
-  "@keysDeleteUsed": {"placeholders": {"machines": {"type": "String"}}},
+  "@keysDeleteUsed": {
+    "placeholders": {
+      "machines": {
+        "type": "String"
+      }
+    }
+  },
   "keysImported": "{count, plural, =0{Machines now use their saved keys} =1{Saved 1 key from your machines} other{Saved {count} keys from your machines}}",
-  "@keysImported": {"placeholders": {"count": {"type": "int"}}},
+  "@keysImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysSaveFailed": "Could not update keys",
   "keysEncrypted": "Encrypted key",
   "keysNeedsPassphrase": "This key is encrypted. Enter its passphrase.",
@@ -1061,7 +1158,13 @@
     }
   },
   "terminalBannerLink": "{host} sent a link",
-  "@terminalBannerLink": {"placeholders": {"host": {"type": "String"}}},
+  "@terminalBannerLink": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "actionOpen": "Open",
   "terminalLinkCopied": "Link copied",
   "terminalShellExited": "Shell exited.",

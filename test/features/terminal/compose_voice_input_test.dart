@@ -146,6 +146,6 @@ void main() {
     await tester.tap(find.byTooltip('Edit keys'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Key Rows (1)'), findsOneWidget);
+    expect(find.text('Key rows'), findsOneWidget);
   });
 }

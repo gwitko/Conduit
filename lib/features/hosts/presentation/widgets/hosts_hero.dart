@@ -1,6 +1,6 @@
 import 'package:conduit/core/l10n/l10n.dart';
-import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
+import 'package:conduit/features/hosts/presentation/widgets/host_search_field.dart';
 import 'package:flutter/material.dart';
 
 class HostsHero extends StatelessWidget {
@@ -9,6 +9,10 @@ class HostsHero extends StatelessWidget {
     required this.onSettings,
     required this.onLock,
     required this.onOpenSessions,
+    required this.searchController,
+    required this.onSearchChanged,
+    required this.searchHasContent,
+    required this.onSearchClear,
     super.key,
   });
 
@@ -16,55 +20,36 @@ class HostsHero extends StatelessWidget {
   final VoidCallback onSettings;
   final VoidCallback onLock;
   final VoidCallback? onOpenSessions;
+  final TextEditingController searchController;
+  final ValueChanged<String> onSearchChanged;
+  final bool searchHasContent;
+  final VoidCallback onSearchClear;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const Expanded(
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Padding(
-                      padding: EdgeInsetsDirectional.only(start: 4),
-                      child: ConduitWordmark(size: 36),
-                    ),
-                  ),
-                ),
+          // No title bar: the search pill is the top bar and carries the
+          // app's two actions at its end.
+          HostSearchField(
+            controller: searchController,
+            onChanged: onSearchChanged,
+            hasContent: searchHasContent,
+            onClear: onSearchClear,
+            trailing: [
+              _ToolbarButton(
+                tooltip: l10n.hostsLock,
+                icon: Icons.lock_outline_rounded,
+                onPressed: onLock,
               ),
-              const SizedBox(width: 8),
-              // M3 Expressive toolbar: the actions share one tonal pill.
-              DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: theme.colorScheme.surfaceContainerHigh,
-                  shape: const StadiumBorder(),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(4),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _ToolbarButton(
-                        tooltip: l10n.hostsLock,
-                        icon: Icons.lock_outline_rounded,
-                        onPressed: onLock,
-                      ),
-                      _ToolbarButton(
-                        tooltip: l10n.settingsTitle,
-                        icon: Icons.settings_outlined,
-                        onPressed: onSettings,
-                      ),
-                    ],
-                  ),
-                ),
+              _ToolbarButton(
+                tooltip: l10n.settingsTitle,
+                icon: Icons.settings_outlined,
+                onPressed: onSettings,
               ),
             ],
           ),

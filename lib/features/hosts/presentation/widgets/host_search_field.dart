@@ -7,6 +7,7 @@ class HostSearchField extends StatelessWidget {
     required this.onChanged,
     required this.hasContent,
     required this.onClear,
+    this.trailing = const [],
     super.key,
   });
 
@@ -14,6 +15,10 @@ class HostSearchField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final bool hasContent;
   final VoidCallback onClear;
+
+  /// Actions at the end of the pill, after the clear button: the home
+  /// screen puts Lock and Settings here, so the search bar is its top bar.
+  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -44,14 +49,24 @@ class HostSearchField extends StatelessWidget {
           padding: EdgeInsetsDirectional.only(start: 12, end: 4),
           child: Icon(Icons.search_rounded, size: 24),
         ),
-        suffixIcon: hasContent
-            ? IconButton(
-                tooltip: context.l10n.actionClear,
-                icon: const Icon(Icons.close_rounded, size: 18),
-                onPressed: () {
-                  controller.clear();
-                  onClear();
-                },
+        suffixIcon: hasContent || trailing.isNotEmpty
+            ? Padding(
+                padding: const EdgeInsetsDirectional.only(end: 4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (hasContent)
+                      IconButton(
+                        tooltip: context.l10n.actionClear,
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                        onPressed: () {
+                          controller.clear();
+                          onClear();
+                        },
+                      ),
+                    ...trailing,
+                  ],
+                ),
               )
             : null,
       ),
