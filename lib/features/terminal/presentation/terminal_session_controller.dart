@@ -406,18 +406,28 @@ class TerminalSessionController extends ChangeNotifier {
     if (!host.startTmuxOnConnect) {
       return null;
     }
-    final sessionName = host.tmuxSessionName.trim().isEmpty
-        ? defaultTmuxSessionName
-        : host.tmuxSessionName.trim();
-    final command = StringBuffer(
-      'tmux new-session -A -s ${_shellQuote(sessionName)}',
-    );
+    final name = host.tmuxSessionName.trim();
+    final sessionName = name.isEmpty ? defaultTmuxSessionName : name;
     final startDirectory = host.tmuxStartDirectory.trim();
-    if (startDirectory.isNotEmpty) {
-      command.write(' -c ${_shellQuote(startDirectory)}');
-    }
-    command.write(_enterSequence.value);
-    return command.toString();
+    // tmux takes the directory itself; the others start where the shell is.
+    // A leading ~ stays unquoted so the shell expands it.
+    final cdTarget = startDirectory == '~'
+        ? '~'
+        : startDirectory.startsWith('~/')
+        ? '~/${_shellQuote(startDirectory.substring(2))}'
+        : _shellQuote(startDirectory);
+    final cd = startDirectory.isEmpty ? '' : 'cd $cdTarget && ';
+    final command = switch (host.sessionManager) {
+      SessionManager.tmux =>
+        'tmux new-session -A -s ${_shellQuote(sessionName)}'
+            '${startDirectory.isEmpty ? '' : ' -c ${_shellQuote(startDirectory)}'}',
+      SessionManager.zellij =>
+        '${cd}zellij attach --create ${_shellQuote(sessionName)}',
+      // Herdr has its own default session; name one only when asked to.
+      SessionManager.herdr =>
+        '${cd}herdr${name.isEmpty ? '' : ' --session ${_shellQuote(name)}'}',
+    };
+    return '$command${_enterSequence.value}';
   }
 
   static final _unquotedPath = RegExp(r'^[A-Za-z0-9_~./:=+-]+$');

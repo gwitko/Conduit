@@ -49,6 +49,47 @@ void main() {
       );
     });
 
+    test('builds zellij and Herdr startup commands (#139, #140)', () {
+      String? command(SessionManager manager, {String name = 'work'}) {
+        final controller = TerminalSessionController(
+          host: buildHost('mux-${manager.name}').copyWith(
+            startTmuxOnConnect: true,
+            sessionManager: manager,
+            tmuxSessionName: name,
+            tmuxStartDirectory: "~/client's app",
+          ),
+          repository: ImmediateTerminalRepository(TrackableTerminalSession()),
+        );
+        addTearDown(controller.dispose);
+        return controller.buildTmuxCommandForTesting();
+      }
+
+      expect(
+        command(SessionManager.zellij),
+        "cd ~/'client'\\''s app' && zellij attach --create work\r",
+      );
+      expect(
+        command(SessionManager.herdr),
+        "cd ~/'client'\\''s app' && herdr --session work\r",
+      );
+      expect(
+        command(SessionManager.herdr, name: ''),
+        "cd ~/'client'\\''s app' && herdr\r",
+      );
+    });
+
+    test('session manager survives JSON and defaults to tmux', () {
+      final host = buildHost(
+        'json',
+      ).copyWith(sessionManager: SessionManager.zellij);
+      expect(
+        SavedHost.fromJson(host.toJson()).sessionManager,
+        SessionManager.zellij,
+      );
+      final legacy = host.toJson()..remove('sessionManager');
+      expect(SavedHost.fromJson(legacy).sessionManager, SessionManager.tmux);
+    });
+
     test('does not build a tmux startup command when disabled', () {
       final controller = TerminalSessionController(
         host: buildHost('tmux-off'),

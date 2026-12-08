@@ -430,6 +430,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.useMosh,
     required this.predictiveEchoEnabled,
     required this.startTmuxOnConnect,
+    required this.sessionManager,
     required this.tmuxPrefixKey,
     required this.uploadCleanupDays,
     required this.snippets,
@@ -442,6 +443,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.onUseMoshChanged,
     required this.onPredictiveEchoChanged,
     required this.onStartTmuxOnConnectChanged,
+    required this.onSessionManagerChanged,
     required this.onTmuxPrefixKeyChanged,
     required this.onUploadCleanupDaysChanged,
     required this.onSnippetsChanged,
@@ -467,6 +469,7 @@ class HostAdvancedSection extends StatelessWidget {
   final bool useMosh;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
+  final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
   final int? uploadCleanupDays;
   final List<TerminalSnippet> snippets;
@@ -479,6 +482,7 @@ class HostAdvancedSection extends StatelessWidget {
   final ValueChanged<bool> onUseMoshChanged;
   final ValueChanged<bool> onPredictiveEchoChanged;
   final ValueChanged<bool> onStartTmuxOnConnectChanged;
+  final ValueChanged<SessionManager> onSessionManagerChanged;
   final ValueChanged<TmuxPrefixKey> onTmuxPrefixKeyChanged;
   final ValueChanged<int?> onUploadCleanupDaysChanged;
   final ValueChanged<List<TerminalSnippet>> onSnippetsChanged;
@@ -633,11 +637,24 @@ class HostAdvancedSection extends StatelessWidget {
             HostFormFields(
               spacing: 16,
               children: [
+                SegmentedButton<SessionManager>(
+                  segments: [
+                    for (final manager in SessionManager.values)
+                      ButtonSegment(value: manager, label: Text(manager.label)),
+                  ],
+                  selected: {sessionManager},
+                  showSelectedIcon: false,
+                  onSelectionChanged: (selected) =>
+                      onSessionManagerChanged(selected.single),
+                ),
                 TextFormField(
                   controller: tmuxSessionNameController,
                   decoration: InputDecoration(
                     labelText: context.l10n.hostFormTmuxSession,
-                    hintText: defaultTmuxSessionName,
+                    // Herdr falls back to its own default session.
+                    hintText: sessionManager == SessionManager.herdr
+                        ? 'default'
+                        : defaultTmuxSessionName,
                     helperText: context.l10n.appearanceTmuxAutostart,
                     helperMaxLines: 2,
                     prefixIcon: const Icon(Icons.view_stream_outlined),

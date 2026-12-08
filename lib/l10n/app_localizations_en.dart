@@ -336,7 +336,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appearanceTmuxSessionHint =>
-      'Attach to the named tmux session, or create it if needed.';
+      'Attach to a tmux, zellij or Herdr session, or create it.';
 
   @override
   String get appearanceTmuxAutostart =>
@@ -840,20 +840,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Show local input previews on laggy Mosh sessions.';
 
   @override
-  String get hostFormStartTmux => 'Start tmux on connect';
+  String get hostFormStartTmux => 'Start a session on connect';
 
   @override
-  String get hostFormTmuxSession => 'Tmux session name';
+  String get hostFormTmuxSession => 'Session name';
 
   @override
-  String get hostFormTmuxDirectory => 'Tmux start directory';
+  String get hostFormTmuxDirectory => 'Start directory';
 
   @override
   String get hostFormTmuxPrefix => 'Tmux prefix';
 
   @override
   String get hostFormTmuxDirectoryHint =>
-      'Used when a new tmux session is created. An existing tmux session keeps its directory.';
+      'Used when a new session is created. An existing session keeps its directory.';
 
   @override
   String get hostFormHostSnippets => 'Host snippets';

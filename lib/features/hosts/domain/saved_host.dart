@@ -5,6 +5,17 @@ enum SshAuthMethod { password, privateKey, hardwareKey, external }
 
 enum TmuxPrefixKey { controlB, controlA }
 
+/// The terminal multiplexer started on connect (#139, #140).
+enum SessionManager {
+  tmux('tmux'),
+  zellij('zellij'),
+  herdr('Herdr');
+
+  const SessionManager(this.label);
+
+  final String label;
+}
+
 const defaultTmuxPrefixKey = TmuxPrefixKey.controlB;
 const defaultTmuxSessionName = 'conduit';
 
@@ -274,6 +285,7 @@ class SavedHost {
     this.keyIds = const [],
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
+    this.sessionManager = SessionManager.tmux,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
     this.tmuxSessionName = defaultTmuxSessionName,
     this.tmuxStartDirectory = '',
@@ -333,7 +345,11 @@ class SavedHost {
   /// stored on the machine itself (#158).
   final List<String> keyIds;
   final bool predictiveEchoEnabled;
+
+  /// Whether to start or attach to a [sessionManager] session on connect.
+  /// (Named for tmux, the only choice when it was added.)
   final bool startTmuxOnConnect;
+  final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
   final String tmuxSessionName;
   final String tmuxStartDirectory;
@@ -453,6 +469,7 @@ class SavedHost {
     List<String>? keyIds,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
+    SessionManager? sessionManager,
     TmuxPrefixKey? tmuxPrefixKey,
     String? tmuxSessionName,
     String? tmuxStartDirectory,
@@ -495,6 +512,7 @@ class SavedHost {
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
+      sessionManager: sessionManager ?? this.sessionManager,
       tmuxPrefixKey: tmuxPrefixKey ?? this.tmuxPrefixKey,
       tmuxSessionName: tmuxSessionName ?? this.tmuxSessionName,
       tmuxStartDirectory: tmuxStartDirectory ?? this.tmuxStartDirectory,
@@ -546,6 +564,7 @@ class SavedHost {
       'keyIds': keyIds,
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
+      'sessionManager': sessionManager.name,
       'tmuxPrefixKey': tmuxPrefixKey.name,
       'tmuxSessionName': tmuxSessionName,
       'tmuxStartDirectory': tmuxStartDirectory,
@@ -606,6 +625,10 @@ class SavedHost {
       ],
       predictiveEchoEnabled: json['predictiveEchoEnabled'] as bool? ?? false,
       startTmuxOnConnect: _parseStartTmuxOnConnect(json),
+      sessionManager: SessionManager.values.firstWhere(
+        (manager) => manager.name == json['sessionManager'],
+        orElse: () => SessionManager.tmux,
+      ),
       tmuxPrefixKey: TmuxPrefixKey.values.firstWhere(
         (key) => key.name == json['tmuxPrefixKey'],
         orElse: () => defaultTmuxPrefixKey,

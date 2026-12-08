@@ -97,6 +97,7 @@ class _HostFormPageState extends State<HostFormPage> {
   String _bastionHostId = '';
   SshAuthMethod _bastionAuthMethod = SshAuthMethod.password;
   bool _startTmuxOnConnect = false;
+  SessionManager _sessionManager = SessionManager.tmux;
   TmuxPrefixKey _tmuxPrefixKey = defaultTmuxPrefixKey;
   List<String> _tags = const [];
   List<HardwareKeyEntry> _hardwareKeys = const [];
@@ -176,6 +177,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _externalAuthOfferKey = host.externalAuthOfferKey;
       _forwardAgent = host.forwardAgent;
       _startTmuxOnConnect = host.startTmuxOnConnect;
+      _sessionManager = host.sessionManager;
       _tmuxPrefixKey = host.tmuxPrefixKey;
       _tmuxSessionNameController.text = host.tmuxSessionName;
       _tmuxStartDirectoryController.text = host.tmuxStartDirectory;
@@ -420,6 +422,7 @@ class _HostFormPageState extends State<HostFormPage> {
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
+              sessionManager: _sessionManager,
               tmuxPrefixKey: _tmuxPrefixKey,
               uploadCleanupDays: _uploadCleanupDays,
               snippets: _snippets,
@@ -447,6 +450,8 @@ class _HostFormPageState extends State<HostFormPage> {
                   setState(() => _predictiveEchoEnabled = value),
               onStartTmuxOnConnectChanged: (value) =>
                   setState(() => _startTmuxOnConnect = value),
+              onSessionManagerChanged: (value) =>
+                  setState(() => _sessionManager = value),
               onTmuxPrefixKeyChanged: (value) =>
                   setState(() => _tmuxPrefixKey = value),
               onUploadCleanupDaysChanged: (value) =>
@@ -927,8 +932,12 @@ class _HostFormPageState extends State<HostFormPage> {
           : PortForward.parseLines(_portForwardsController.text),
       predictiveEchoEnabled: _predictiveEchoEnabled,
       startTmuxOnConnect: _startTmuxOnConnect,
+      sessionManager: _sessionManager,
       tmuxPrefixKey: _tmuxPrefixKey,
-      tmuxSessionName: _tmuxSessionNameController.text.trim().isEmpty
+      // Empty means Herdr's own default session.
+      tmuxSessionName:
+          _tmuxSessionNameController.text.trim().isEmpty &&
+              _sessionManager != SessionManager.herdr
           ? defaultTmuxSessionName
           : _tmuxSessionNameController.text.trim(),
       tmuxStartDirectory: _tmuxStartDirectoryController.text.trim(),

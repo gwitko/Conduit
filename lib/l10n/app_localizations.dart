@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @appearanceTmuxSessionHint.
   ///
   /// In en, this message translates to:
-  /// **'Attach to the named tmux session, or create it if needed.'**
+  /// **'Attach to a tmux, zellij or Herdr session, or create it.'**
   String get appearanceTmuxSessionHint;
 
   /// No description provided for @appearanceTmuxAutostart.
@@ -1541,19 +1541,19 @@ abstract class AppLocalizations {
   /// No description provided for @hostFormStartTmux.
   ///
   /// In en, this message translates to:
-  /// **'Start tmux on connect'**
+  /// **'Start a session on connect'**
   String get hostFormStartTmux;
 
   /// No description provided for @hostFormTmuxSession.
   ///
   /// In en, this message translates to:
-  /// **'Tmux session name'**
+  /// **'Session name'**
   String get hostFormTmuxSession;
 
   /// No description provided for @hostFormTmuxDirectory.
   ///
   /// In en, this message translates to:
-  /// **'Tmux start directory'**
+  /// **'Start directory'**
   String get hostFormTmuxDirectory;
 
   /// No description provided for @hostFormTmuxPrefix.
@@ -1565,7 +1565,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostFormTmuxDirectoryHint.
   ///
   /// In en, this message translates to:
-  /// **'Used when a new tmux session is created. An existing tmux session keeps its directory.'**
+  /// **'Used when a new session is created. An existing session keeps its directory.'**
   String get hostFormTmuxDirectoryHint;
 
   /// No description provided for @hostFormHostSnippets.

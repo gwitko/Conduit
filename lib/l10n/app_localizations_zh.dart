@@ -324,7 +324,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceTmuxPrefixHint => '供 Tmux 与 Tmux+ 按键行按钮使用。';
 
   @override
-  String get appearanceTmuxSessionHint => '附加到指定名称的 tmux 会话；不存在则创建。';
+  String get appearanceTmuxSessionHint => '附加到 tmux、zellij 或 Herdr 会话；不存在则创建。';
 
   @override
   String get appearanceTmuxAutostart => 'Conduit 会附加到该会话；不存在则创建。';
@@ -792,19 +792,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostFormPredictiveEchoHint => '在 Mosh 延迟较高时显示本地输入预览。';
 
   @override
-  String get hostFormStartTmux => '连接时启动 tmux';
+  String get hostFormStartTmux => '连接时启动会话';
 
   @override
-  String get hostFormTmuxSession => 'Tmux 会话名';
+  String get hostFormTmuxSession => '会话名';
 
   @override
-  String get hostFormTmuxDirectory => 'Tmux 启动目录';
+  String get hostFormTmuxDirectory => '启动目录';
 
   @override
   String get hostFormTmuxPrefix => 'Tmux 前缀';
 
   @override
-  String get hostFormTmuxDirectoryHint => '仅在新建 tmux 会话时使用；已存在的 tmux 会话保留原目录。';
+  String get hostFormTmuxDirectoryHint => '仅在新建会话时使用；已存在的会话保留原目录。';
 
   @override
   String get hostFormHostSnippets => '主机片段';
