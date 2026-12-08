@@ -52,6 +52,7 @@ class LocalTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     try {
       final launch = await resolveLaunch(host.id);

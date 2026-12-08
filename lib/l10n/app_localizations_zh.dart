@@ -1768,6 +1768,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String terminalBannerLink(String host) {
+    return '$host 发送了一个链接';
+  }
+
+  @override
+  String get actionOpen => '打开';
+
+  @override
+  String get terminalLinkCopied => '链接已复制';
+
+  @override
   String get terminalShellExited => 'Shell 已退出。';
 
   @override

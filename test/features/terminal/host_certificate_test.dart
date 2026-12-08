@@ -34,7 +34,7 @@ CertAuthority _ca(String patterns, [String key = caKey]) =>
 void main() {
   group('CertAuthority.parse', () {
     test('reads a known_hosts line and writes it back', () {
-      final line =
+      const line =
           '@cert-authority *.example.com,localhost ssh-ed25519 $caKey My CA';
       final authority = CertAuthority.parse(line);
       expect(authority.patterns, '*.example.com,localhost');
@@ -68,7 +68,7 @@ void main() {
     });
 
     test('parseLines skips blanks and comments and names the bad line', () {
-      final text = '# my CAs\n\n* ssh-ed25519 $caKey\n';
+      const text = '# my CAs\n\n* ssh-ed25519 $caKey\n';
       expect(CertAuthority.parseLines(text), hasLength(1));
       expect(
         () => CertAuthority.parseLines('* ssh-ed25519 $caKey\nnope'),

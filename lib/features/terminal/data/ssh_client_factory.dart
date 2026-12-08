@@ -64,7 +64,12 @@ class SshClientFactory {
   final Duration wakeTimeout;
   SSHKeyPair? _externalAuthIdentity;
 
-  Future<SSHClient> connect(SavedHost host) async {
+  /// Connects and authenticates. [onBanner] receives the server's login
+  /// banners (#152).
+  Future<SSHClient> connect(
+    SavedHost host, {
+    void Function(String banner)? onBanner,
+  }) async {
     SSHSocket? socket;
     try {
       socket = await _socketFor(host);
@@ -90,6 +95,7 @@ class SshClientFactory {
               ),
         onVerifyHostKeyBlob: (type, hostKey) =>
             verifyHostKey(host, type, hostKey, authorities),
+        onUserauthBanner: onBanner,
       );
     } catch (_) {
       socket?.destroy();

@@ -1870,6 +1870,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String terminalBannerLink(String host) {
+    return '$host sent a link';
+  }
+
+  @override
+  String get actionOpen => 'Open';
+
+  @override
+  String get terminalLinkCopied => 'Link copied';
+
+  @override
   String get terminalShellExited => 'Shell exited.';
 
   @override

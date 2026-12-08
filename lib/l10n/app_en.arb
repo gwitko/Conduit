@@ -994,6 +994,10 @@
       }
     }
   },
+  "terminalBannerLink": "{host} sent a link",
+  "@terminalBannerLink": {"placeholders": {"host": {"type": "String"}}},
+  "actionOpen": "Open",
+  "terminalLinkCopied": "Link copied",
   "terminalShellExited": "Shell exited.",
   "terminalConnectionClosed": "Connection closed.",
   "terminalConnectionFailed": "Connection failed: {error}",

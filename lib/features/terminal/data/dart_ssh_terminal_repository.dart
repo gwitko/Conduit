@@ -36,10 +36,11 @@ class DartSshTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     SSHClient? client;
     try {
-      client = await _clientFactory.connect(host);
+      client = await _clientFactory.connect(host, onBanner: onBanner);
 
       final shell = await client.shell(
         pty: SSHPtyConfig(width: columns, height: rows),

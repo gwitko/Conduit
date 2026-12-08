@@ -3218,6 +3218,24 @@ abstract class AppLocalizations {
   /// **'Connecting to {endpoint}...'**
   String terminalConnecting(String endpoint);
 
+  /// No description provided for @terminalBannerLink.
+  ///
+  /// In en, this message translates to:
+  /// **'{host} sent a link'**
+  String terminalBannerLink(String host);
+
+  /// No description provided for @actionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get actionOpen;
+
+  /// No description provided for @terminalLinkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get terminalLinkCopied;
+
   /// No description provided for @terminalShellExited.
   ///
   /// In en, this message translates to:

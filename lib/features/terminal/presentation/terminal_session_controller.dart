@@ -89,6 +89,12 @@ class TerminalSessionController extends ChangeNotifier {
   /// Images the remote program sent with the iTerm2 inline image sequence.
   Stream<TerminalInlineImage> get inlineImages => _inlineImages.stream;
 
+  final _bannerLinks = StreamController<String>.broadcast();
+
+  /// https links in the server's login banner, such as Tailscale SSH's
+  /// sign-in page, which holds the login until it is visited (#152).
+  Stream<String> get bannerLinks => _bannerLinks.stream;
+
   List<TerminalCellOverlay> get overlays {
     if (!_predictiveEchoEnabled) {
       return const <TerminalCellOverlay>[];
@@ -152,6 +158,17 @@ class TerminalSessionController extends ChangeNotifier {
     notifyListeners();
 
     StreamSubscription<String>? securityKeySubscription;
+    final banners = <String>[];
+    void showBanner(String banner) {
+      if (_disposed || generation != _connectionGeneration) return;
+      final text = terminalBannerText(banner);
+      if (text.isEmpty) return;
+      banners.add(text);
+      terminal.write(text);
+      final link = terminalBannerLink(banner);
+      if (link != null) _bannerLinks.add(link);
+    }
+
     try {
       securityKeySubscription = SecurityKeyInteraction.instance.messages.listen(
         (message) => terminal.write('$message\r\n'),
@@ -160,6 +177,7 @@ class TerminalSessionController extends ChangeNotifier {
         host,
         columns: terminal.viewWidth,
         rows: terminal.viewHeight,
+        onBanner: showBanner,
       );
       if (_disposed || generation != _connectionGeneration || _disconnecting) {
         unawaited(session.close());
@@ -169,6 +187,8 @@ class TerminalSessionController extends ChangeNotifier {
 
       terminal.buffer.clear();
       terminal.buffer.setCursor(0, 0);
+      // Keep the banner above the shell, as ssh does.
+      banners.forEach(terminal.write);
       if (kDebugMode) {
         debugPrint(
           '[term ${host.name}] connect size -> '
@@ -581,6 +601,7 @@ class TerminalSessionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     unawaited(_inlineImages.close());
+    unawaited(_bannerLinks.close());
     _connectionGeneration += 1;
     _resizeTimer?.cancel();
     unawaited(_stdoutSubscription?.cancel());
@@ -597,4 +618,27 @@ class TerminalSessionController extends ChangeNotifier {
     _terminalPaintNotifier.dispose();
     super.dispose();
   }
+}
+
+/// A login banner as terminal text: control characters other than tabs and
+/// line breaks removed (a banner must not drive the terminal), line breaks
+/// as CRLF, ending in one. Empty when there is nothing to show.
+@visibleForTesting
+String terminalBannerText(String banner) {
+  final lines = banner
+      .replaceAll(RegExp(r'[\x00-\x08\x0b-\x1f\x7f-\x9f]'), '')
+      .split('\n');
+  while (lines.isNotEmpty && lines.last.trim().isEmpty) {
+    lines.removeLast();
+  }
+  if (lines.isEmpty) return '';
+  return '${lines.join('\r\n')}\r\n';
+}
+
+/// The first https link in [banner], without trailing punctuation.
+@visibleForTesting
+String? terminalBannerLink(String banner) {
+  final match = RegExp(r'https://[^\s<>"\x27]+').firstMatch(banner);
+  if (match == null) return null;
+  return match.group(0)!.replaceFirst(RegExp(r'[.,;:!?)\]]+$'), '');
 }

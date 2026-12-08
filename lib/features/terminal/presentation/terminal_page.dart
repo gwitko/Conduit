@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
+import 'package:conduit/core/presentation/open_url.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
@@ -60,6 +61,7 @@ class _TerminalPageState extends State<TerminalPage> {
   final _focusNode = FocusNode();
   TerminalSessionController? _focusedSession;
   StreamSubscription<TerminalInlineImage>? _imageSubscription;
+  StreamSubscription<String>? _bannerLinkSubscription;
 
   /// The image in the open inline image viewer, or null when it is closed.
   ValueNotifier<TerminalInlineImage>? _viewerImage;
@@ -101,6 +103,7 @@ class _TerminalPageState extends State<TerminalPage> {
     );
     widget.workspace.removeListener(_handleWorkspaceChanged);
     unawaited(_imageSubscription?.cancel());
+    unawaited(_bannerLinkSubscription?.cancel());
     _focusNode.dispose();
     super.dispose();
   }
@@ -158,6 +161,37 @@ class _TerminalPageState extends State<TerminalPage> {
   void _watchInlineImages(TerminalSessionController? session) {
     unawaited(_imageSubscription?.cancel());
     _imageSubscription = session?.inlineImages.listen(_showInlineImage);
+    unawaited(_bannerLinkSubscription?.cancel());
+    _bannerLinkSubscription = session?.bannerLinks.listen(
+      (link) => _offerBannerLink(session.host.name, link),
+    );
+  }
+
+  /// Offers the link in a login banner, e.g. Tailscale SSH's sign-in page,
+  /// which the server waits on before letting the login finish (#152).
+  void _offerBannerLink(String host, String link) {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.terminalBannerLink(host)),
+          duration: const Duration(minutes: 5),
+          showCloseIcon: true,
+          action: SnackBarAction(
+            label: context.l10n.actionOpen,
+            onPressed: () async {
+              final opened = await openOrCopyUrl(link);
+              if (!opened && mounted) {
+                ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                  SnackBar(content: Text(context.l10n.terminalLinkCopied)),
+                );
+              }
+            },
+          ),
+        ),
+      );
   }
 
   void _showInlineImage(TerminalInlineImage image) {

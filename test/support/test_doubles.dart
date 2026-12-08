@@ -198,6 +198,7 @@ class NoNetworkTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     throw StateError('This test does not open network connections.');
   }
@@ -209,6 +210,7 @@ class CompletingTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     return FakeTerminalSession();
   }
@@ -223,6 +225,7 @@ class PendingTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) {
     return _completer.future;
   }
@@ -298,16 +301,21 @@ class TrackableTerminalSession implements SshTerminalSession {
 }
 
 class ImmediateTerminalRepository implements SshTerminalRepository {
-  ImmediateTerminalRepository(this._session);
+  ImmediateTerminalRepository(this._session, {this.banners = const []});
 
   final SshTerminalSession _session;
+
+  /// Login banners the "server" sends before the session opens.
+  final List<String> banners;
 
   @override
   Future<SshTerminalSession> connect(
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
+    banners.forEach(onBanner ?? (_) {});
     return _session;
   }
 }

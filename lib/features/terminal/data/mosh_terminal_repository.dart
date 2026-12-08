@@ -38,6 +38,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
     SavedHost host, {
     required int columns,
     required int rows,
+    void Function(String banner)? onBanner,
   }) async {
     if (host.hasBastion) {
       throw const AppFailure(
@@ -48,7 +49,7 @@ class MoshTerminalRepository implements SshTerminalRepository {
     }
     SSHClient? client;
     try {
-      client = await _clientFactory.connect(host);
+      client = await _clientFactory.connect(host, onBanner: onBanner);
       final server = await _bootstrap(client, host);
       final socket = client.socket;
       final address = socket is TcpSshSocket ? socket.remoteAddress : null;
