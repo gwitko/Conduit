@@ -639,6 +639,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get inlineImageTitle => 'Image';
+
+  @override
+  String get inlineImageSaved => 'Image saved';
+
+  @override
+  String get inlineImageSaveFailed => 'Could not save the image';
+
+  @override
+  String get inlineImageUnsupported =>
+      'This image format can\'t be shown. PNG, JPEG, GIF and WebP work.';
+
+  @override
   String get hostFormMoshCommand => 'mosh-server command';
 
   @override

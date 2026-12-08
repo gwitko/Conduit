@@ -610,6 +610,18 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get inlineImageTitle => '图片';
+
+  @override
+  String get inlineImageSaved => '图片已保存';
+
+  @override
+  String get inlineImageSaveFailed => '无法保存图片';
+
+  @override
+  String get inlineImageUnsupported => '无法显示这种图片格式。支持 PNG、JPEG、GIF 和 WebP。';
+
+  @override
   String get hostFormMoshCommand => 'mosh-server 命令';
 
   @override

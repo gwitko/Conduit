@@ -12,6 +12,7 @@ import 'package:conduit/features/terminal/domain/roaming_terminal_session.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
+import 'package:conduit/features/terminal/domain/terminal_inline_image.dart';
 import 'package:conduit/features/terminal/domain/terminal_string_sequence_filter.dart';
 import 'package:conduit/features/terminal/presentation/terminal_keyboard_controller.dart';
 import 'package:conduit_vt/conduit_vt.dart';
@@ -52,6 +53,7 @@ class TerminalSessionController extends ChangeNotifier {
   final _predictiveEcho = PredictiveEcho();
   final _terminalPaintNotifier = ChangeNotifier();
   final Stopwatch _inputClock = Stopwatch()..start();
+  final _inlineImages = StreamController<TerminalInlineImage>.broadcast();
 
   TerminalConnectionStatus _status = TerminalConnectionStatus.idle;
   SshTerminalSession? _session;
@@ -83,6 +85,9 @@ class TerminalSessionController extends ChangeNotifier {
   bool get predictiveEchoEnabled => _predictiveEchoEnabled;
   TerminalEnterSequence get enterSequence => _enterSequence;
   Listenable get terminalPaintListenable => _terminalPaintNotifier;
+
+  /// Images the remote program sent with the iTerm2 inline image sequence.
+  Stream<TerminalInlineImage> get inlineImages => _inlineImages.stream;
 
   List<TerminalCellOverlay> get overlays {
     if (!_predictiveEchoEnabled) {
@@ -412,6 +417,10 @@ class TerminalSessionController extends ChangeNotifier {
       _resizeTimer = Timer(const Duration(milliseconds: 250), _flushResize);
     };
     terminal.onOutput = _sendTerminalOutput;
+    terminal.onPrivateOSC = (code, args) {
+      final image = TerminalInlineImage.tryParseOsc(code, args);
+      if (image != null && !_disposed) _inlineImages.add(image);
+    };
   }
 
   void _sendTerminalOutput(String data) {
@@ -571,6 +580,7 @@ class TerminalSessionController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_inlineImages.close());
     _connectionGeneration += 1;
     _resizeTimer?.cancel();
     unawaited(_stdoutSubscription?.cancel());

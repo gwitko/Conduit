@@ -4,6 +4,7 @@ import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/local_shell/data/flutter_pty_process.dart';
+import 'package:conduit/features/local_shell/data/local_shell_helpers.dart';
 import 'package:conduit/features/local_shell/data/local_terminal_session.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_distro.dart';
 import 'package:conduit/features/local_shell/domain/local_shell_paths.dart';
@@ -56,6 +57,7 @@ class LocalTerminalRepository implements SshTerminalRepository {
       final launch = await resolveLaunch(host.id);
       final paths = launch.paths;
       final bindMounts = await _prepareBindMounts(paths);
+      await installLocalShellHelpers(paths.rootfsDir);
       final command =
           ProotCommandBuilder(
             prootBinary: paths.prootBinary,
@@ -80,7 +82,10 @@ class LocalTerminalRepository implements SshTerminalRepository {
     } on AppFailure {
       rethrow;
     } catch (error) {
-      throw AppFailure(AppLocalizationsHolder.current.localShellErrorStartFailed, '$error');
+      throw AppFailure(
+        AppLocalizationsHolder.current.localShellErrorStartFailed,
+        '$error',
+      );
     }
   }
 

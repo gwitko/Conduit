@@ -1238,6 +1238,30 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @inlineImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get inlineImageTitle;
+
+  /// No description provided for @inlineImageSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Image saved'**
+  String get inlineImageSaved;
+
+  /// No description provided for @inlineImageSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the image'**
+  String get inlineImageSaveFailed;
+
+  /// No description provided for @inlineImageUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This image format can\'t be shown. PNG, JPEG, GIF and WebP work.'**
+  String get inlineImageUnsupported;
+
   /// No description provided for @hostFormMoshCommand.
   ///
   /// In en, this message translates to:
