@@ -380,6 +380,76 @@ void main() {
       ]);
     });
 
+    testWidgets('keyboard key hides and shows the soft keyboard (#161)', (
+      tester,
+    ) async {
+      final controller = _RecordingTerminalSessionController();
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      addTearDown(controller.dispose);
+      final textInputCalls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        (call) async {
+          textInputCalls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.textInput,
+          null,
+        ),
+      );
+
+      addTearDown(tester.view.resetViewInsets);
+      Future<void> pumpBar({required double keyboardHeight}) {
+        tester.view.viewInsets = FakeViewPadding(bottom: keyboardHeight);
+        return tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: TerminalKeyboardBar(
+                controller: controller,
+                focusNode: focusNode,
+                palette: AppPalette.catppuccin,
+                brightness: Brightness.dark,
+                rows: const [
+                  TerminalKeyboardRow(
+                    items: [
+                      TerminalKeyboardItem.builtIn(
+                        TerminalKeyboardAction.keyboard,
+                      ),
+                    ],
+                  ),
+                ],
+                globalSnippets: const [],
+                fullscreen: false,
+                onToggleFullscreen: () {},
+                onEnterTmuxScrollMode: () {},
+                onExitTmuxScrollMode: () {},
+                tmuxPrefixKey: TmuxPrefixKey.controlB,
+                tmuxScrollMode: false,
+              ),
+            ),
+          ),
+        );
+      }
+
+      await pumpBar(keyboardHeight: 300);
+      await tester.tap(find.byIcon(Icons.keyboard_hide_rounded));
+      await tester.pump();
+      expect(textInputCalls, contains('TextInput.hide'));
+
+      textInputCalls.clear();
+      await pumpBar(keyboardHeight: 0);
+      await tester.tap(find.byIcon(Icons.keyboard_rounded));
+      await tester.pump();
+      expect(textInputCalls, contains('TextInput.show'));
+      expect(controller.sentKeys, isEmpty);
+    });
+
     testWidgets('does not send a keyboard row key while scrolling', (
       tester,
     ) async {
