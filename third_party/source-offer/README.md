@@ -44,7 +44,8 @@ package version shipped by Conduit.
 | GNU tar 1.35-2 | `libtarbin.so` | GPL-3.0-or-later | [`upstream-sources/tar-1.35.tar.xz`](upstream-sources/tar-1.35.tar.xz) and [`termux-recipes/packages/tar`](termux-recipes/packages/tar) |
 | xz-utils / liblzma 5.8.3 | `libxzbin.so`, `liblzma.so` | 0BSD (the `xz` tool and liblzma are both 0BSD; only the GPL-2.0+ shell scripts in xz-utils, which are not bundled, are copyleft) | [`upstream-sources/xz-5.8.3.tar.xz`](upstream-sources/xz-5.8.3.tar.xz) and [`termux-recipes/packages/liblzma`](termux-recipes/packages/liblzma) |
 | libtalloc 2.4.3 | `libtalloc.so` | LGPL-3.0-or-later | [`upstream-sources/talloc-2.4.3.tar.gz`](upstream-sources/talloc-2.4.3.tar.gz) and [`termux-recipes/packages/libtalloc`](termux-recipes/packages/libtalloc) |
-| acl / attr 2.5.2-1 | `libacl.so`, `libattr.so` | LGPL-2.1-or-later | [`upstream-sources/attr-2.5.2.tar.gz`](upstream-sources/attr-2.5.2.tar.gz) and [`termux-recipes/packages/attr`](termux-recipes/packages/attr) |
+| acl 2.3.2 | `libacl.so` | LGPL-2.1-or-later | [`upstream-sources/acl-2.3.2.tar.gz`](upstream-sources/acl-2.3.2.tar.gz) and [`termux-recipes/packages/libacl`](termux-recipes/packages/libacl) |
+| attr 2.5.2-1 | `libattr.so` | LGPL-2.1-or-later | [`upstream-sources/attr-2.5.2.tar.gz`](upstream-sources/attr-2.5.2.tar.gz) and [`termux-recipes/packages/attr`](termux-recipes/packages/attr) |
 | GNU libiconv 1.18-1 | `libiconv.so`, `libcharset.so` | LGPL-2.1-or-later | [`upstream-sources/libiconv-1.18.tar.gz`](upstream-sources/libiconv-1.18.tar.gz) and [`termux-recipes/packages/libiconv`](termux-recipes/packages/libiconv) |
 
 For public release builds, do not change any generated `.so` without updating
