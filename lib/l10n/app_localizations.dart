@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @hostFormWakeOnLan.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake-on-LAN'**
+  String get hostFormWakeOnLan;
+
+  /// No description provided for @hostFormWakeOnLanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional MAC address. Conduit wakes the machine before connecting and waits up to 90 seconds for it to boot. Add a broadcast address if needed: aa:bb:cc:dd:ee:ff 192.168.1.255'**
+  String get hostFormWakeOnLanHint;
+
   /// No description provided for @hostFormPortForwards.
   ///
   /// In en, this message translates to:

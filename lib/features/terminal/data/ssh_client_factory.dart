@@ -4,10 +4,12 @@ import 'dart:convert';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/terminal/data/bastion_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
 import 'package:conduit/features/terminal/data/openssh_security_key_signer.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
+import 'package:conduit/features/terminal/data/wake_on_lan_sender.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
@@ -28,7 +30,10 @@ class SshClientFactory {
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
     SshPasswordPrompt? passwordPrompt,
-  }) : _passwordPrompt =
+    WakeOnLanSender? wakeOnLanSender,
+    this.wakeTimeout = const Duration(seconds: 90),
+  }) : _wakeOnLan = wakeOnLanSender ?? sendWakeOnLan,
+       _passwordPrompt =
            passwordPrompt ?? SshPasswordInteraction.instance.requestPassword,
        _securityKeySigner =
            securityKeySigner ??
@@ -46,6 +51,10 @@ class SshClientFactory {
   final OpenSshSecurityKeySigner _securityKeySigner;
   final SshKeyPairParser _keyPairParser;
   final SshPasswordPrompt _passwordPrompt;
+  final WakeOnLanSender _wakeOnLan;
+
+  /// How long to keep trying to reach a machine after waking it.
+  final Duration wakeTimeout;
   SSHKeyPair? _externalAuthIdentity;
 
   Future<SSHClient> connect(SavedHost host) async {
@@ -83,6 +92,8 @@ class SshClientFactory {
     }
     final bastion = host.bastion;
     if (bastion == null || !bastion.isConfigured) {
+      final wake = WakeOnLanTarget.tryParse(host.wakeOnLan);
+      if (wake != null) return _wakeAndConnect(host, wake);
       return TcpSshSocket.connect(
         host.host.trim(),
         host.port,
@@ -96,6 +107,41 @@ class SshClientFactory {
       ),
     );
   }
+
+  /// Wakes the machine, then retries the connection while it boots,
+  /// re-sending the packet every 10 seconds, until [wakeTimeout] (#167).
+  Future<SSHSocket> _wakeAndConnect(
+    SavedHost host,
+    WakeOnLanTarget wake,
+  ) async {
+    final stopwatch = Stopwatch()..start();
+    var lastWake = -1;
+    while (true) {
+      final elapsed = stopwatch.elapsed;
+      if (lastWake < 0 || elapsed.inSeconds - lastWake >= 10) {
+        lastWake = elapsed.inSeconds;
+        try {
+          await _wakeOnLan(wake);
+        } on Object {
+          // No network for broadcasts: still try to connect.
+        }
+      }
+      final remaining = wakeTimeout - elapsed;
+      final attempt = Duration(seconds: host.connectionTimeoutSeconds);
+      try {
+        return await TcpSshSocket.connect(
+          host.host.trim(),
+          host.port,
+          timeout: attempt < remaining ? attempt : remaining,
+        );
+      } on Object {
+        if (stopwatch.elapsed + _wakeRetryDelay >= wakeTimeout) rethrow;
+        await Future<void>.delayed(_wakeRetryDelay);
+      }
+    }
+  }
+
+  static const _wakeRetryDelay = Duration(seconds: 2);
 
   /// Resolves [SavedHost.bastionHostId] to a direct connection profile.
   ///
@@ -189,7 +235,10 @@ class SshClientFactory {
       if (error is AppFailure) {
         rethrow;
       }
-      throw AppFailure(AppLocalizationsHolder.current.sshErrorPrivateKeyUnreadable, error);
+      throw AppFailure(
+        AppLocalizationsHolder.current.sshErrorPrivateKeyUnreadable,
+        error,
+      );
     }
   }
 
@@ -212,7 +261,10 @@ class SshClientFactory {
           entry.passphrase.isEmpty ? null : entry.passphrase,
         );
       } catch (error) {
-        throw AppFailure(AppLocalizationsHolder.current.sshErrorHardwareKeyUnreadable(label), error);
+        throw AppFailure(
+          AppLocalizationsHolder.current.sshErrorHardwareKeyUnreadable(label),
+          error,
+        );
       }
       final securityKeyPairs = parsed
           .whereType<OpenSSHSecurityKeyPair>()
@@ -265,10 +317,7 @@ class SshClientFactory {
 
   /// Both handlers of one connection, sharing its prompt-cancel state.
   @visibleForTesting
-  ({
-    SSHPasswordRequestHandler? password,
-    SSHUserInfoRequestHandler? userInfo,
-  })
+  ({SSHPasswordRequestHandler? password, SSHUserInfoRequestHandler? userInfo})
   authHandlersForTesting(SavedHost host) {
     final state = _PasswordPromptState();
     return (

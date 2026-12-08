@@ -269,6 +269,7 @@ class SavedHost {
     this.moshPorts = '',
     this.moshCommand = '',
     this.portForwards = const [],
+    this.wakeOnLan = '',
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
@@ -321,6 +322,10 @@ class SavedHost {
 
   /// Port forwards opened with each SSH terminal session (not Mosh).
   final List<PortForward> portForwards;
+
+  /// Wake-on-LAN target (`MAC [broadcast[:port]]`) woken before direct
+  /// connections. Empty disables it.
+  final String wakeOnLan;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
   final TmuxPrefixKey tmuxPrefixKey;
@@ -436,6 +441,7 @@ class SavedHost {
     String? moshPorts,
     String? moshCommand,
     List<PortForward>? portForwards,
+    String? wakeOnLan,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
     TmuxPrefixKey? tmuxPrefixKey,
@@ -475,6 +481,7 @@ class SavedHost {
       moshPorts: moshPorts ?? this.moshPorts,
       moshCommand: moshCommand ?? this.moshCommand,
       portForwards: portForwards ?? this.portForwards,
+      wakeOnLan: wakeOnLan ?? this.wakeOnLan,
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
@@ -525,6 +532,7 @@ class SavedHost {
       'moshPorts': moshPorts,
       'moshCommand': moshCommand,
       'portForwards': [for (final forward in portForwards) forward.toJson()],
+      'wakeOnLan': wakeOnLan,
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
       'tmuxPrefixKey': tmuxPrefixKey.name,
@@ -576,6 +584,7 @@ class SavedHost {
           : 'C.UTF-8',
       moshPorts: _parseMoshPorts(json),
       moshCommand: (json['moshCommand'] as String?)?.trim() ?? '',
+      wakeOnLan: (json['wakeOnLan'] as String?)?.trim() ?? '',
       portForwards: [
         for (final entry in json['portForwards'] as List? ?? const [])
           ?PortForward.fromJson(entry),

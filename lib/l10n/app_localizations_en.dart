@@ -639,6 +639,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get hostFormWakeOnLan => 'Wake-on-LAN';
+
+  @override
+  String get hostFormWakeOnLanHint =>
+      'Optional MAC address. Conduit wakes the machine before connecting and waits up to 90 seconds for it to boot. Add a broadcast address if needed: aa:bb:cc:dd:ee:ff 192.168.1.255';
+
+  @override
   String get hostFormPortForwards => 'Port forwards';
 
   @override

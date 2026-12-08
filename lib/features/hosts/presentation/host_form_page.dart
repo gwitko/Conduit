@@ -10,6 +10,7 @@ import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_target.dart';
+import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
@@ -64,6 +65,7 @@ class _HostFormPageState extends State<HostFormPage> {
   final _moshPortsController = TextEditingController();
   final _moshCommandController = TextEditingController();
   final _portForwardsController = TextEditingController();
+  final _wakeOnLanController = TextEditingController();
   final _tmuxSessionNameController = TextEditingController(
     text: defaultTmuxSessionName,
   );
@@ -152,6 +154,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _moshPortsController.text = host.moshPorts;
       _moshCommandController.text = host.moshCommand;
       _portForwardsController.text = PortForward.formatLines(host.portForwards);
+      _wakeOnLanController.text = host.wakeOnLan;
       _predictiveEchoEnabled = host.predictiveEchoEnabled;
       _externalAuthOfferKey = host.externalAuthOfferKey;
       _forwardAgent = host.forwardAgent;
@@ -257,6 +260,7 @@ class _HostFormPageState extends State<HostFormPage> {
     _moshPortsController.dispose();
     _moshCommandController.dispose();
     _portForwardsController.dispose();
+    _wakeOnLanController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
     _uploadDirectoryController.dispose();
@@ -382,6 +386,8 @@ class _HostFormPageState extends State<HostFormPage> {
               moshCommandController: _moshCommandController,
               portForwardsController: _portForwardsController,
               portForwardsValidator: _validatePortForwards,
+              wakeOnLanController: _wakeOnLanController,
+              wakeOnLanValidator: _validateWakeOnLan,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
@@ -838,6 +844,7 @@ class _HostFormPageState extends State<HostFormPage> {
           : _moshLocaleController.text.trim(),
       moshPorts: _useMosh ? _moshPortsController.text.trim() : '',
       moshCommand: _useMosh ? _moshCommandController.text.trim() : '',
+      wakeOnLan: _wakeOnLanController.text.trim(),
       portForwards: _sftpOnly
           ? const []
           : PortForward.parseLines(_portForwardsController.text),
@@ -900,6 +907,16 @@ class _HostFormPageState extends State<HostFormPage> {
     final timeout = int.tryParse(value ?? '');
     if (timeout == null || timeout < 3 || timeout > 120) return '3-120';
     return null;
+  }
+
+  String? _validateWakeOnLan(String? value) {
+    if ((value ?? '').trim().isEmpty) return null;
+    try {
+      WakeOnLanTarget.parse(value!);
+      return null;
+    } on FormatException catch (error) {
+      return error.message;
+    }
   }
 
   String? _validatePortForwards(String? value) {

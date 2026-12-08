@@ -610,6 +610,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get hostFormWakeOnLan => '网络唤醒';
+
+  @override
+  String get hostFormWakeOnLanHint =>
+      '可选，填 MAC 地址。Conduit 会在连接前唤醒这台机器，并最多等待 90 秒让它启动。需要时可加广播地址：aa:bb:cc:dd:ee:ff 192.168.1.255';
+
+  @override
   String get hostFormPortForwards => '端口转发';
 
   @override

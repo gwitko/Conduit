@@ -330,6 +330,8 @@ class HostAdvancedSection extends StatelessWidget {
     required this.moshPortsController,
     required this.moshCommandController,
     required this.portForwardsController,
+    required this.wakeOnLanController,
+    required this.wakeOnLanValidator,
     required this.portForwardsValidator,
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
@@ -365,6 +367,8 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController moshPortsController;
   final TextEditingController moshCommandController;
   final TextEditingController portForwardsController;
+  final TextEditingController wakeOnLanController;
+  final FormFieldValidator<String> wakeOnLanValidator;
   final FormFieldValidator<String> portForwardsValidator;
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
@@ -416,6 +420,22 @@ class HostAdvancedSection extends StatelessWidget {
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               validator: timeoutValidator,
+            ),
+            TextFormField(
+              controller: wakeOnLanController,
+              decoration: InputDecoration(
+                labelText: context.l10n.hostFormWakeOnLan,
+                hintText: 'aa:bb:cc:dd:ee:ff',
+                helperText: context.l10n.hostFormWakeOnLanHint,
+                helperMaxLines: 4,
+                errorMaxLines: 2,
+                prefixIcon: const Icon(Icons.power_settings_new_rounded),
+              ),
+              validator: wakeOnLanValidator,
+              autocorrect: false,
+              enableSuggestions: false,
+              keyboardType: TextInputType.visiblePassword,
+              textInputAction: TextInputAction.next,
             ),
           ],
         ),
