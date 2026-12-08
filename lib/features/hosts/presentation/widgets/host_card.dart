@@ -103,6 +103,14 @@ class HostCard extends StatelessWidget {
                             label: context.l10n.hostFormSftpOnly,
                             tone: ExpressiveTone.tertiary,
                           ),
+                        if (host.portForwards.isNotEmpty && !host.sftpOnly)
+                          TonalPill(
+                            icon: Icons.swap_horiz_rounded,
+                            label: host.portForwards
+                                .map((forward) => forward.label)
+                                .join(' · '),
+                            tone: ExpressiveTone.secondary,
+                          ),
                         for (final tag in host.tags)
                           TonalPill(
                             icon: Icons.tag_rounded,

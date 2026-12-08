@@ -1238,6 +1238,18 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @hostFormPortForwards.
+  ///
+  /// In en, this message translates to:
+  /// **'Port forwards'**
+  String get hostFormPortForwards;
+
+  /// No description provided for @hostFormPortForwardsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One per line, as with ssh. L 8080:localhost:80 opens port 8080 on this phone to localhost:80 on the server. R 9000:localhost:3000 opens port 9000 on the server to localhost:3000 on the phone. D 1080 starts a SOCKS proxy. Active while a terminal is open, not with Mosh.'**
+  String get hostFormPortForwardsHint;
+
   /// No description provided for @inlineImageTitle.
   ///
   /// In en, this message translates to:

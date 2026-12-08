@@ -1,3 +1,4 @@
+import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 
 enum SshAuthMethod { password, privateKey, hardwareKey, external }
@@ -267,6 +268,7 @@ class SavedHost {
     this.moshLocale = 'C.UTF-8',
     this.moshPorts = '',
     this.moshCommand = '',
+    this.portForwards = const [],
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
@@ -316,6 +318,9 @@ class SavedHost {
   /// Full command that starts mosh-server, replacing the built-in one (and
   /// with it [moshLocale] and [moshPorts]). Empty uses the built-in command.
   final String moshCommand;
+
+  /// Port forwards opened with each SSH terminal session (not Mosh).
+  final List<PortForward> portForwards;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
   final TmuxPrefixKey tmuxPrefixKey;
@@ -430,6 +435,7 @@ class SavedHost {
     String? moshLocale,
     String? moshPorts,
     String? moshCommand,
+    List<PortForward>? portForwards,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
     TmuxPrefixKey? tmuxPrefixKey,
@@ -468,6 +474,7 @@ class SavedHost {
       moshLocale: moshLocale ?? this.moshLocale,
       moshPorts: moshPorts ?? this.moshPorts,
       moshCommand: moshCommand ?? this.moshCommand,
+      portForwards: portForwards ?? this.portForwards,
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
@@ -517,6 +524,7 @@ class SavedHost {
       'moshLocale': moshLocale,
       'moshPorts': moshPorts,
       'moshCommand': moshCommand,
+      'portForwards': [for (final forward in portForwards) forward.toJson()],
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
       'tmuxPrefixKey': tmuxPrefixKey.name,
@@ -568,6 +576,10 @@ class SavedHost {
           : 'C.UTF-8',
       moshPorts: _parseMoshPorts(json),
       moshCommand: (json['moshCommand'] as String?)?.trim() ?? '',
+      portForwards: [
+        for (final entry in json['portForwards'] as List? ?? const [])
+          ?PortForward.fromJson(entry),
+      ],
       predictiveEchoEnabled: json['predictiveEchoEnabled'] as bool? ?? false,
       startTmuxOnConnect: _parseStartTmuxOnConnect(json),
       tmuxPrefixKey: TmuxPrefixKey.values.firstWhere(

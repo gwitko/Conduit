@@ -329,6 +329,8 @@ class HostAdvancedSection extends StatelessWidget {
     required this.moshLocaleController,
     required this.moshPortsController,
     required this.moshCommandController,
+    required this.portForwardsController,
+    required this.portForwardsValidator,
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
     required this.uploadDirectoryController,
@@ -362,6 +364,8 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController moshLocaleController;
   final TextEditingController moshPortsController;
   final TextEditingController moshCommandController;
+  final TextEditingController portForwardsController;
+  final FormFieldValidator<String> portForwardsValidator;
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
   final TextEditingController uploadDirectoryController;
@@ -486,6 +490,29 @@ class HostAdvancedSection extends StatelessWidget {
               onChanged: onPredictiveEchoChanged,
             ),
           ],
+          HostFormFields(
+            children: [
+              TextFormField(
+                controller: portForwardsController,
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormPortForwards,
+                  hintText: 'L 8080:localhost:80\nD 1080',
+                  helperText: context.l10n.hostFormPortForwardsHint,
+                  helperMaxLines: 6,
+                  errorMaxLines: 3,
+                  prefixIcon: const Icon(Icons.swap_horiz_rounded),
+                ),
+                style: const TextStyle(fontFamily: 'monospace'),
+                minLines: 1,
+                maxLines: 6,
+                validator: portForwardsValidator,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                autocorrect: false,
+                enableSuggestions: false,
+                keyboardType: TextInputType.multiline,
+              ),
+            ],
+          ),
           SwitchListTile(
             title: Text(context.l10n.hostFormStartTmux),
             subtitle: Text(context.l10n.appearanceTmuxSessionHint),

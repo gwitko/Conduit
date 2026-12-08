@@ -6,6 +6,7 @@ import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/data/dartssh2_ssh_key_service.dart';
+import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_target.dart';
@@ -62,6 +63,7 @@ class _HostFormPageState extends State<HostFormPage> {
   final _moshLocaleController = TextEditingController(text: 'C.UTF-8');
   final _moshPortsController = TextEditingController();
   final _moshCommandController = TextEditingController();
+  final _portForwardsController = TextEditingController();
   final _tmuxSessionNameController = TextEditingController(
     text: defaultTmuxSessionName,
   );
@@ -149,6 +151,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
       _moshCommandController.text = host.moshCommand;
+      _portForwardsController.text = PortForward.formatLines(host.portForwards);
       _predictiveEchoEnabled = host.predictiveEchoEnabled;
       _externalAuthOfferKey = host.externalAuthOfferKey;
       _forwardAgent = host.forwardAgent;
@@ -253,6 +256,7 @@ class _HostFormPageState extends State<HostFormPage> {
     _moshLocaleController.dispose();
     _moshPortsController.dispose();
     _moshCommandController.dispose();
+    _portForwardsController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
     _uploadDirectoryController.dispose();
@@ -376,6 +380,8 @@ class _HostFormPageState extends State<HostFormPage> {
               moshLocaleController: _moshLocaleController,
               moshPortsController: _moshPortsController,
               moshCommandController: _moshCommandController,
+              portForwardsController: _portForwardsController,
+              portForwardsValidator: _validatePortForwards,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
@@ -832,6 +838,9 @@ class _HostFormPageState extends State<HostFormPage> {
           : _moshLocaleController.text.trim(),
       moshPorts: _useMosh ? _moshPortsController.text.trim() : '',
       moshCommand: _useMosh ? _moshCommandController.text.trim() : '',
+      portForwards: _sftpOnly
+          ? const []
+          : PortForward.parseLines(_portForwardsController.text),
       predictiveEchoEnabled: _predictiveEchoEnabled,
       startTmuxOnConnect: _startTmuxOnConnect,
       tmuxPrefixKey: _tmuxPrefixKey,
@@ -891,6 +900,15 @@ class _HostFormPageState extends State<HostFormPage> {
     final timeout = int.tryParse(value ?? '');
     if (timeout == null || timeout < 3 || timeout > 120) return '3-120';
     return null;
+  }
+
+  String? _validatePortForwards(String? value) {
+    try {
+      PortForward.parseLines(value ?? '');
+      return null;
+    } on FormatException catch (error) {
+      return error.message;
+    }
   }
 
   String? _validateMoshPorts(String? value) {

@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/terminal/data/port_forwarder.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
 import 'package:conduit/features/terminal/data/ssh_error_formatter.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
@@ -39,7 +41,15 @@ class DartSshTerminalRepository implements SshTerminalRepository {
         pty: SSHPtyConfig(width: columns, height: rows),
       );
 
-      return DartSshTerminalSession(client: client, shell: shell);
+      final forwarder = host.portForwards.isEmpty
+          ? null
+          : await PortForwarder.start(client, host.portForwards);
+
+      return DartSshTerminalSession(
+        client: client,
+        shell: shell,
+        forwarder: forwarder,
+      );
     } catch (error) {
       client?.close();
       throw AppFailure(
@@ -53,17 +63,34 @@ class DartSshTerminalRepository implements SshTerminalRepository {
 }
 
 class DartSshTerminalSession implements SshTerminalSession {
-  DartSshTerminalSession({required this.client, required this.shell});
+  DartSshTerminalSession({
+    required this.client,
+    required this.shell,
+    this.forwarder,
+  }) : stderr = _withReport(forwarder?.report, shell.stderr);
 
   final SSHClient client;
   final SSHSession shell;
+  final PortForwarder? forwarder;
   bool _closed = false;
 
   @override
   Stream<List<int>> get stdout => shell.stdout;
 
+  /// The shell's stderr, led by the port forward report (dimmed).
   @override
-  Stream<List<int>> get stderr => shell.stderr;
+  final Stream<List<int>> stderr;
+
+  static Stream<List<int>> _withReport(
+    List<String>? report,
+    Stream<List<int>> stream,
+  ) async* {
+    if (report != null && report.isNotEmpty) {
+      final lines = report.map((line) => '\x1b[2mForward: $line\x1b[0m\r\n');
+      yield utf8.encode(lines.join());
+    }
+    yield* stream;
+  }
 
   @override
   Future<void> get done => shell.done;
@@ -99,6 +126,7 @@ class DartSshTerminalSession implements SshTerminalSession {
     }
 
     _closed = true;
+    await forwarder?.close();
     shell.close();
     client.close();
     await client.done;

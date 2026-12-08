@@ -610,6 +610,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get hostFormPortForwards => '端口转发';
+
+  @override
+  String get hostFormPortForwardsHint =>
+      '每行一条，写法同 ssh。L 8080:localhost:80 把本机 8080 端口转到服务器上的 localhost:80；R 9000:localhost:3000 把服务器 9000 端口转到本机的 localhost:3000；D 1080 启动 SOCKS 代理。终端打开时生效，Mosh 不支持。';
+
+  @override
   String get inlineImageTitle => '图片';
 
   @override

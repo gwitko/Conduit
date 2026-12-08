@@ -639,6 +639,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get hostFormPortForwards => 'Port forwards';
+
+  @override
+  String get hostFormPortForwardsHint =>
+      'One per line, as with ssh. L 8080:localhost:80 opens port 8080 on this phone to localhost:80 on the server. R 9000:localhost:3000 opens port 9000 on the server to localhost:3000 on the phone. D 1080 starts a SOCKS proxy. Active while a terminal is open, not with Mosh.';
+
+  @override
   String get inlineImageTitle => 'Image';
 
   @override
