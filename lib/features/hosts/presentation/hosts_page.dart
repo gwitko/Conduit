@@ -782,6 +782,10 @@ class _HostsPageState extends State<HostsPage> {
 
   Future<void> _handleHostAction(HostAction action, SavedHost host) async {
     switch (action) {
+      case HostAction.newTab:
+        await widget.hostsController.markConnected(host);
+        widget.workspaceController.open(host, newTab: true);
+        await _openTerminalWorkspace();
       case HostAction.files:
         await _openFiles(host);
       case HostAction.edit:

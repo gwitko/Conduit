@@ -50,10 +50,12 @@ class TerminalWorkspaceController extends ChangeNotifier {
   /// connections keep their tab so the output stays readable.
   void setCloseOnExit(bool enabled) => _closeOnExit = enabled;
 
-  TerminalSessionController open(SavedHost host) {
-    final existingIndex = _sessions.indexWhere(
-      (session) => session.host.id == host.id,
-    );
+  /// Opens a session to [host], or switches to the open one. With [newTab],
+  /// always opens another session to it (#137).
+  TerminalSessionController open(SavedHost host, {bool newTab = false}) {
+    final existingIndex = newTab
+        ? -1
+        : _sessions.indexWhere((session) => session.host.id == host.id);
     if (existingIndex != -1) {
       _activeIndex = existingIndex;
       notifyListeners();

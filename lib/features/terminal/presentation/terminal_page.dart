@@ -371,7 +371,7 @@ class _TerminalPageState extends State<TerminalPage> {
                           children: [
                             for (final session in widget.workspace.sessions)
                               TerminalSurface(
-                                key: ValueKey(session.host.id),
+                                key: ObjectKey(session),
                                 session: session,
                                 palette: palette,
                                 brightness: brightness,

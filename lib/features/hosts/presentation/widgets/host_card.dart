@@ -3,7 +3,15 @@ import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:flutter/material.dart';
 
-enum HostAction { files, edit, duplicate, copyAddress, addToHomeScreen, delete }
+enum HostAction {
+  newTab,
+  files,
+  edit,
+  duplicate,
+  copyAddress,
+  addToHomeScreen,
+  delete,
+}
 
 class HostCard extends StatelessWidget {
   const HostCard({
@@ -161,6 +169,17 @@ class HostCard extends StatelessWidget {
                     color: colorScheme.onSurfaceVariant,
                   ),
                   itemBuilder: (context) => [
+                    // A second session to a machine that is already open.
+                    if (active && !host.sftpOnly)
+                      PopupMenuItem(
+                        value: HostAction.newTab,
+                        child: ListTile(
+                          leading: const Icon(Icons.add_box_outlined),
+                          title: Text(context.l10n.hostCardNewTab),
+                          contentPadding: EdgeInsets.zero,
+                          minLeadingWidth: 24,
+                        ),
+                      ),
                     PopupMenuItem(
                       value: HostAction.files,
                       child: ListTile(

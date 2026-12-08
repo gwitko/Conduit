@@ -1664,6 +1664,12 @@ abstract class AppLocalizations {
   /// **'Duplicate'**
   String get hostCardDuplicate;
 
+  /// No description provided for @hostCardNewTab.
+  ///
+  /// In en, this message translates to:
+  /// **'New tab'**
+  String get hostCardNewTab;
+
   /// No description provided for @hostCardCopyAddress.
   ///
   /// In en, this message translates to:

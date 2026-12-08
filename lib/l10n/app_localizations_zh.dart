@@ -859,6 +859,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostCardDuplicate => '复制一份';
 
   @override
+  String get hostCardNewTab => '新标签页';
+
+  @override
   String get hostCardCopyAddress => '复制地址';
 
   @override

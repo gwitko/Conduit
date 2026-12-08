@@ -324,6 +324,7 @@
   "hardwareKeysOptions": "密钥选项",
   "hostCardOptions": "设备选项",
   "hostCardDuplicate": "复制一份",
+  "hostCardNewTab": "新标签页",
   "hostCardCopyAddress": "复制地址",
   "hostCardViewPublicKey": "查看公钥",
   "hostKeyPassphraseMismatch": "口令与该密钥不匹配。",

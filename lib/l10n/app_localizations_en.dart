@@ -911,6 +911,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostCardDuplicate => 'Duplicate';
 
   @override
+  String get hostCardNewTab => 'New tab';
+
+  @override
   String get hostCardCopyAddress => 'Copy address';
 
   @override

@@ -331,6 +331,7 @@
   "hardwareKeysOptions": "Key options",
   "hostCardOptions": "Machine options",
   "hostCardDuplicate": "Duplicate",
+  "hostCardNewTab": "New tab",
   "hostCardCopyAddress": "Copy address",
   "hostCardViewPublicKey": "View public key",
   "hostKeyPassphraseMismatch": "That passphrase did not match this key.",
