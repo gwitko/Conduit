@@ -8,9 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/test_doubles.dart';
 
 void main() {
-  testWidgets('appearance sheet toggles local shell visibility', (
-    tester,
-  ) async {
+  testWidgets('appearance page toggles local shell visibility', (tester) async {
     final controller = ThemeController(InMemoryThemePreferences());
     await controller.load();
 
@@ -24,7 +22,11 @@ void main() {
               body: Center(
                 child: FilledButton(
                   onPressed: () {
-                    showThemeSheet(context: context, controller: controller);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AppearancePage(controller: controller),
+                      ),
+                    );
                   },
                   child: const Text('Appearance'),
                 ),
@@ -53,7 +55,7 @@ void main() {
     expect(controller.showLocalShell, isFalse);
   });
 
-  testWidgets('appearance sheet toggles terminal mouse input', (tester) async {
+  testWidgets('terminal page toggles terminal mouse input', (tester) async {
     final controller = ThemeController(InMemoryThemePreferences());
     await controller.load();
 
@@ -67,7 +69,12 @@ void main() {
               body: Center(
                 child: FilledButton(
                   onPressed: () {
-                    showThemeSheet(context: context, controller: controller);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TerminalSettingsPage(controller: controller),
+                      ),
+                    );
                   },
                   child: const Text('Appearance'),
                 ),
@@ -96,9 +103,7 @@ void main() {
     expect(controller.terminalMouseInput, isTrue);
   });
 
-  testWidgets('appearance sheet changes terminal enter sequence', (
-    tester,
-  ) async {
+  testWidgets('terminal page changes terminal enter sequence', (tester) async {
     final controller = ThemeController(InMemoryThemePreferences());
     await controller.load();
 
@@ -112,7 +117,12 @@ void main() {
               body: Center(
                 child: FilledButton(
                   onPressed: () {
-                    showThemeSheet(context: context, controller: controller);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TerminalSettingsPage(controller: controller),
+                      ),
+                    );
                   },
                   child: const Text('Appearance'),
                 ),
@@ -156,7 +166,12 @@ void main() {
               body: Center(
                 child: FilledButton(
                   onPressed: () {
-                    showThemeSheet(context: context, controller: controller);
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            TerminalSettingsPage(controller: controller),
+                      ),
+                    );
                   },
                   child: const Text('Appearance'),
                 ),

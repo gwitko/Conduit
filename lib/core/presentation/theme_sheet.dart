@@ -6,36 +6,34 @@ import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/app_theme.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
-import 'package:conduit/features/backup/data/app_backup_service.dart';
-import 'package:conduit/features/backup/presentation/backup_sheet.dart';
 import 'package:conduit/features/snippets/presentation/snippet_editor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-Future<void> showThemeSheet({
+/// The quick look settings, light or dark and the palette, for the lock
+/// screen. Everything else lives in Settings.
+Future<void> showQuickAppearanceSheet({
   required BuildContext context,
   required ThemeController controller,
-  AppBackupService? backupService,
 }) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemUiOverlayStyle(Theme.of(context).brightness),
-      child: _ThemeSheet(controller: controller, backupService: backupService),
+      child: _QuickAppearanceSheet(controller: controller),
     ),
   );
 }
 
-/// Gap between the sections of the appearance sheet.
+/// Gap between the sections of the appearance settings.
 const double _sectionGap = 28;
 
-class _ThemeSheet extends StatelessWidget {
-  const _ThemeSheet({required this.controller, required this.backupService});
+class _QuickAppearanceSheet extends StatelessWidget {
+  const _QuickAppearanceSheet({required this.controller});
 
   final ThemeController controller;
-  final AppBackupService? backupService;
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +43,7 @@ class _ThemeSheet extends StatelessWidget {
       builder: (context, _) {
         return DraggableScrollableSheet(
           expand: false,
-          initialChildSize: 0.7,
+          initialChildSize: 0.6,
           minChildSize: 0.4,
           maxChildSize: 0.92,
           builder: (context, scrollController) {
@@ -57,25 +55,9 @@ class _ThemeSheet extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            context.l10n.appearanceTitle,
-                            style: theme.textTheme.headlineSmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Text(
-                      context.l10n.appearanceSubtitle,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                      context.l10n.appearanceTitle,
+                      style: theme.textTheme.headlineSmall,
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -85,29 +67,9 @@ class _ThemeSheet extends StatelessWidget {
                   _ModeSelector(controller: controller),
                   const SizedBox(height: _sectionGap),
                   ExpressiveSectionHeader(
-                    title: context.l10n.appearanceSectionTerminal,
-                  ),
-                  _TerminalAppearanceControls(controller: controller),
-                  if (defaultTargetPlatform == TargetPlatform.android) ...[
-                    const SizedBox(height: _sectionGap),
-                    ExpressiveSectionHeader(
-                      title: context.l10n.appearanceSectionHome,
-                    ),
-                    _HomeAppearanceControls(controller: controller),
-                  ],
-                  if (backupService != null) ...[
-                    const SizedBox(height: _sectionGap),
-                    ExpressiveSectionHeader(
-                      title: context.l10n.appearanceSectionBackup,
-                    ),
-                    _BackupControls(backupService: backupService!),
-                  ],
-                  const SizedBox(height: _sectionGap),
-                  ExpressiveSectionHeader(
                     title: context.l10n.appearanceSectionPalette,
                   ),
                   _PaletteGrid(controller: controller),
-                  _SupportCard(palette: controller.palette),
                 ],
               ),
             );
@@ -305,34 +267,6 @@ class _HomeAppearanceControls extends StatelessWidget {
         subtitle: Text(context.l10n.appearanceShowLocalShellHint),
         value: controller.showLocalShell,
         onChanged: controller.setShowLocalShell,
-      ),
-    );
-  }
-}
-
-class _BackupControls extends StatelessWidget {
-  const _BackupControls({required this.backupService});
-
-  final AppBackupService backupService;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return _SettingsCard(
-      child: ExpressiveTile(
-        leading: const _SettingIcon(
-          Icons.backup_rounded,
-          shape: ExpressiveShapeKind.cookie9,
-          tone: ExpressiveTone.primary,
-        ),
-        title: Text(context.l10n.backupTitle),
-        subtitle: Text(context.l10n.appearanceBackupRestoreHint),
-        trailing: Icon(
-          Icons.chevron_right_rounded,
-          color: colorScheme.onSurfaceVariant,
-        ),
-        onTap: () =>
-            showBackupSheet(context: context, backupService: backupService),
       ),
     );
   }
@@ -573,6 +507,12 @@ class _TerminalAppearanceControls extends StatelessWidget {
     );
   }
 }
+
+/// The key row editor, also opened straight from the terminal header.
+Future<void> showTerminalKeyRowsEditor(
+  BuildContext context,
+  ThemeController controller,
+) => _showKeyboardRowsEditor(context, controller);
 
 Future<void> _showKeyboardRowsEditor(
   BuildContext context,
@@ -1268,6 +1208,7 @@ IconData _keyboardActionIcon(TerminalKeyboardAction action) {
     TerminalKeyboardAction.compose => Icons.edit_note_rounded,
     TerminalKeyboardAction.keyboard => Icons.keyboard_hide_rounded,
     TerminalKeyboardAction.upload => Icons.upload_file_rounded,
+    TerminalKeyboardAction.voice => Icons.mic_none_rounded,
   };
 }
 

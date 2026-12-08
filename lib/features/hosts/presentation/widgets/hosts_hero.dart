@@ -34,10 +34,7 @@ class HostsHero extends StatelessWidget {
                   alignment: AlignmentDirectional.centerStart,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: _StatsPill(
-                      hostCount: hostCount,
-                      activeSessionCount: activeSessionCount,
-                    ),
+                    child: _StatsPill(hostCount: hostCount),
                   ),
                 ),
               ),
@@ -82,18 +79,17 @@ class HostsHero extends StatelessWidget {
   }
 }
 
-/// The saved and live counts in one tonal pill, sized like the toolbar.
+/// The saved machine count in a tonal pill, sized like the toolbar. Live
+/// sessions show in the resume banner below instead.
 class _StatsPill extends StatelessWidget {
-  const _StatsPill({required this.hostCount, required this.activeSessionCount});
+  const _StatsPill({required this.hostCount});
 
   final int hostCount;
-  final int activeSessionCount;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    final live = activeSessionCount > 0;
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: scheme.surfaceContainerHigh,
@@ -110,14 +106,6 @@ class _StatsPill extends StatelessWidget {
               icon: Icons.dns_rounded,
               background: Colors.transparent,
               foreground: scheme.onSurface,
-            ),
-            const SizedBox(width: 2),
-            _Count(
-              label: l10n.hostsStatLiveSessions,
-              value: activeSessionCount,
-              icon: Icons.bolt_rounded,
-              background: live ? scheme.primary : Colors.transparent,
-              foreground: live ? scheme.onPrimary : scheme.onSurfaceVariant,
             ),
           ],
         ),

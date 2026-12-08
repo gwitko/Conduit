@@ -527,14 +527,266 @@ abstract class AppLocalizations {
   /// No description provided for @settingsKeysHint.
   ///
   /// In en, this message translates to:
-  /// **'SSH keys, security keys and new devices'**
+  /// **'Keys that sign you in: SSH, security keys, new devices'**
   String get settingsKeysHint;
 
   /// No description provided for @settingsTrustedKeysHint.
   ///
   /// In en, this message translates to:
-  /// **'Host keys and certificate authorities'**
+  /// **'Servers you trust, by host key or certificate authority'**
   String get settingsTrustedKeysHint;
+
+  /// No description provided for @actionConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get actionConnect;
+
+  /// No description provided for @hostsAlreadySavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine already saved'**
+  String get hostsAlreadySavedTitle;
+
+  /// No description provided for @hostsAlreadySavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is already saved as {endpoint}. Connect to it instead of adding a copy?'**
+  String hostsAlreadySavedBody(String name, String endpoint);
+
+  /// No description provided for @sshPasswordAfterKeyHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'The server asks for this after key authentication.'**
+  String get sshPasswordAfterKeyHelper;
+
+  /// No description provided for @terminalUploadReadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the selected files.'**
+  String get terminalUploadReadFailed;
+
+  /// No description provided for @uploadTitleConfirming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to server'**
+  String get uploadTitleConfirming;
+
+  /// No description provided for @uploadTitleConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get uploadTitleConnecting;
+
+  /// No description provided for @uploadTitleUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading…'**
+  String get uploadTitleUploading;
+
+  /// No description provided for @uploadTitleSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploaded'**
+  String get uploadTitleSuccess;
+
+  /// No description provided for @uploadTitleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed'**
+  String get uploadTitleFailed;
+
+  /// No description provided for @uploadTitleCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload cancelled'**
+  String get uploadTitleCancelled;
+
+  /// No description provided for @uploadFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Nothing was inserted; already-uploaded files stay on the server.'**
+  String get uploadFailedBody;
+
+  /// No description provided for @uploadCopyPaths.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy paths'**
+  String get uploadCopyPaths;
+
+  /// No description provided for @uploadPathsCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote paths copied.'**
+  String get uploadPathsCopied;
+
+  /// No description provided for @uploadInsertPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert path'**
+  String get uploadInsertPath;
+
+  /// No description provided for @uploadProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{sent} of {total}'**
+  String uploadProgress(String sent, String total);
+
+  /// No description provided for @hardwareKeyChooseResident.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a resident key'**
+  String get hardwareKeyChooseResident;
+
+  /// No description provided for @keySourceFromKey.
+  ///
+  /// In en, this message translates to:
+  /// **'From key'**
+  String get keySourceFromKey;
+
+  /// No description provided for @hostFormPasswordAfterKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Password after key (optional)'**
+  String get hostFormPasswordAfterKey;
+
+  /// No description provided for @hostFormPasswordAfterKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only sent if the server also requires a password after the key, e.g. AuthenticationMethods publickey,password. Leave empty to be asked when connecting.'**
+  String get hostFormPasswordAfterKeyHint;
+
+  /// No description provided for @hostFormUploadDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload directory'**
+  String get hostFormUploadDirectory;
+
+  /// No description provided for @hostFormUploadDirectoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the key-row Upload key stores phone files. Empty uses ~/.conduit/uploads with one folder per day.'**
+  String get hostFormUploadDirectoryHint;
+
+  /// No description provided for @hostFormUploadCleanup.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my uploads after'**
+  String get hostFormUploadCleanup;
+
+  /// No description provided for @hostFormUploadCleanupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only files Conduit itself uploaded are ever deleted, on the next upload to this machine.'**
+  String get hostFormUploadCleanupHint;
+
+  /// No description provided for @hostFormUploadCleanupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get hostFormUploadCleanupNever;
+
+  /// No description provided for @hostFormUploadCleanupDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String hostFormUploadCleanupDays(int days);
+
+  /// No description provided for @bastionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SSH bastion'**
+  String get bastionTitle;
+
+  /// No description provided for @bastionCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional jump host for this machine, like ssh -J.'**
+  String get bastionCaption;
+
+  /// No description provided for @bastionEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect through a bastion'**
+  String get bastionEnable;
+
+  /// No description provided for @bastionEnableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reach machines that are only available behind a jump host.'**
+  String get bastionEnableHint;
+
+  /// No description provided for @bastionSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion source'**
+  String get bastionSource;
+
+  /// No description provided for @bastionSourceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reuse a saved machine, or enter a one-off bastion below.'**
+  String get bastionSourceHint;
+
+  /// No description provided for @bastionManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual configuration'**
+  String get bastionManual;
+
+  /// No description provided for @bastionMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing machine'**
+  String get bastionMissing;
+
+  /// No description provided for @bastionHost.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion host or IP'**
+  String get bastionHost;
+
+  /// No description provided for @bastionUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion username'**
+  String get bastionUsername;
+
+  /// No description provided for @bastionAuth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion authentication'**
+  String get bastionAuth;
+
+  /// No description provided for @bastionPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion password'**
+  String get bastionPassword;
+
+  /// No description provided for @bastionPrivateKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion private key'**
+  String get bastionPrivateKey;
+
+  /// No description provided for @bastionPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Bastion key passphrase'**
+  String get bastionPassphrase;
+
+  /// No description provided for @bastionPassphraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Leave empty for unencrypted keys.'**
+  String get bastionPassphraseHint;
+
+  /// No description provided for @terminalVoiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No voice input app is installed.'**
+  String get terminalVoiceUnavailable;
 
   /// No description provided for @languageTitle.
   ///
@@ -1301,7 +1553,7 @@ abstract class AppLocalizations {
   /// No description provided for @keysTitle.
   ///
   /// In en, this message translates to:
-  /// **'Keys'**
+  /// **'Your keys'**
   String get keysTitle;
 
   /// No description provided for @keysAuthorizeTitle.
@@ -2081,7 +2333,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedKeysTitle.
   ///
   /// In en, this message translates to:
-  /// **'Trusted host keys'**
+  /// **'Known servers'**
   String get trustedKeysTitle;
 
   /// No description provided for @trustedKeysSubtitle.
@@ -2099,7 +2351,7 @@ abstract class AppLocalizations {
   /// No description provided for @trustedKeysEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'No trusted keys yet'**
+  /// **'No known servers yet'**
   String get trustedKeysEmptyTitle;
 
   /// No description provided for @trustedKeysHostKeys.

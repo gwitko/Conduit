@@ -212,19 +212,18 @@ class _HostsPageState extends State<HostsPage> {
     final connect = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Machine already saved'),
+        title: Text(context.l10n.hostsAlreadySavedTitle),
         content: Text(
-          '${existing.name} is already saved as ${existing.endpoint}. '
-          'Connect to it instead of adding a copy?',
+          context.l10n.hostsAlreadySavedBody(existing.name, existing.endpoint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Connect'),
+            child: Text(context.l10n.actionConnect),
           ),
         ],
       ),

@@ -223,10 +223,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTerminalHint => 'Font, extra keys, mouse and tabs';
 
   @override
-  String get settingsKeysHint => 'SSH keys, security keys and new devices';
+  String get settingsKeysHint =>
+      'Keys that sign you in: SSH, security keys, new devices';
 
   @override
-  String get settingsTrustedKeysHint => 'Host keys and certificate authorities';
+  String get settingsTrustedKeysHint =>
+      'Servers you trust, by host key or certificate authority';
+
+  @override
+  String get actionConnect => 'Connect';
+
+  @override
+  String get hostsAlreadySavedTitle => 'Machine already saved';
+
+  @override
+  String hostsAlreadySavedBody(String name, String endpoint) {
+    return '$name is already saved as $endpoint. Connect to it instead of adding a copy?';
+  }
+
+  @override
+  String get sshPasswordAfterKeyHelper =>
+      'The server asks for this after key authentication.';
+
+  @override
+  String get terminalUploadReadFailed => 'Could not read the selected files.';
+
+  @override
+  String get uploadTitleConfirming => 'Upload to server';
+
+  @override
+  String get uploadTitleConnecting => 'Connecting…';
+
+  @override
+  String get uploadTitleUploading => 'Uploading…';
+
+  @override
+  String get uploadTitleSuccess => 'Uploaded';
+
+  @override
+  String get uploadTitleFailed => 'Upload failed';
+
+  @override
+  String get uploadTitleCancelled => 'Upload cancelled';
+
+  @override
+  String get uploadFailedBody =>
+      'Upload failed. Nothing was inserted; already-uploaded files stay on the server.';
+
+  @override
+  String get uploadCopyPaths => 'Copy paths';
+
+  @override
+  String get uploadPathsCopied => 'Remote paths copied.';
+
+  @override
+  String get uploadInsertPath => 'Insert path';
+
+  @override
+  String uploadProgress(String sent, String total) {
+    return '$sent of $total';
+  }
+
+  @override
+  String get hardwareKeyChooseResident => 'Choose a resident key';
+
+  @override
+  String get keySourceFromKey => 'From key';
+
+  @override
+  String get hostFormPasswordAfterKey => 'Password after key (optional)';
+
+  @override
+  String get hostFormPasswordAfterKeyHint =>
+      'Only sent if the server also requires a password after the key, e.g. AuthenticationMethods publickey,password. Leave empty to be asked when connecting.';
+
+  @override
+  String get hostFormUploadDirectory => 'Upload directory';
+
+  @override
+  String get hostFormUploadDirectoryHint =>
+      'Where the key-row Upload key stores phone files. Empty uses ~/.conduit/uploads with one folder per day.';
+
+  @override
+  String get hostFormUploadCleanup => 'Delete my uploads after';
+
+  @override
+  String get hostFormUploadCleanupHint =>
+      'Only files Conduit itself uploaded are ever deleted, on the next upload to this machine.';
+
+  @override
+  String get hostFormUploadCleanupNever => 'Never';
+
+  @override
+  String hostFormUploadCleanupDays(int days) {
+    return '$days days';
+  }
+
+  @override
+  String get bastionTitle => 'SSH bastion';
+
+  @override
+  String get bastionCaption =>
+      'Optional jump host for this machine, like ssh -J.';
+
+  @override
+  String get bastionEnable => 'Connect through a bastion';
+
+  @override
+  String get bastionEnableHint =>
+      'Reach machines that are only available behind a jump host.';
+
+  @override
+  String get bastionSource => 'Bastion source';
+
+  @override
+  String get bastionSourceHint =>
+      'Reuse a saved machine, or enter a one-off bastion below.';
+
+  @override
+  String get bastionManual => 'Manual configuration';
+
+  @override
+  String get bastionMissing => 'Missing machine';
+
+  @override
+  String get bastionHost => 'Bastion host or IP';
+
+  @override
+  String get bastionUsername => 'Bastion username';
+
+  @override
+  String get bastionAuth => 'Bastion authentication';
+
+  @override
+  String get bastionPassword => 'Bastion password';
+
+  @override
+  String get bastionPrivateKey => 'Bastion private key';
+
+  @override
+  String get bastionPassphrase => 'Bastion key passphrase';
+
+  @override
+  String get bastionPassphraseHint =>
+      'Optional. Leave empty for unencrypted keys.';
+
+  @override
+  String get terminalVoiceUnavailable => 'No voice input app is installed.';
 
   @override
   String get languageTitle => 'Language';
@@ -670,7 +813,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This machine has no key. Its saved key may have been deleted from Keys.';
 
   @override
-  String get keysTitle => 'Keys';
+  String get keysTitle => 'Your keys';
 
   @override
   String get keysAuthorizeTitle => 'Let another device in';
@@ -1140,7 +1283,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonWorking => 'Working…';
 
   @override
-  String get trustedKeysTitle => 'Trusted host keys';
+  String get trustedKeysTitle => 'Known servers';
 
   @override
   String get trustedKeysSubtitle => 'Servers Conduit has connected to before.';
@@ -1150,7 +1293,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Connect to a host and you’ll be asked to trust its key - the fingerprint lands here.';
 
   @override
-  String get trustedKeysEmptyTitle => 'No trusted keys yet';
+  String get trustedKeysEmptyTitle => 'No known servers yet';
 
   @override
   String get trustedKeysHostKeys => 'Host keys';

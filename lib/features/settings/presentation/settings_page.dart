@@ -9,7 +9,6 @@ import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
 import 'package:conduit/features/backup/presentation/backup_sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 /// Everything that used to sit behind the row of buttons on the home
 /// screen, as one page of settings with a page per topic.
@@ -138,10 +137,7 @@ class SettingsPage extends StatelessWidget {
                     shape: ExpressiveShapeKind.cookie6,
                     tone: ExpressiveTone.neutral,
                     title: l10n.aboutTitle,
-                    subtitle: l10n.aboutVersion(
-                      appBuildName ?? '?',
-                      appBuildNumber ?? '?',
-                    ),
+                    subtitle: conduitVersionText(context),
                     onTap: () => _push(context, (_) => const AboutPage()),
                   ),
                 ],

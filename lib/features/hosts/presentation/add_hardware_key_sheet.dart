@@ -255,7 +255,7 @@ class _AddHardwareKeySheetState extends State<_AddHardwareKeySheet> {
     return showDialog<ResidentSecurityKey>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Choose a resident key'),
+        title: Text(context.l10n.hardwareKeyChooseResident),
         children: [
           for (final key in keys)
             SimpleDialogOption(

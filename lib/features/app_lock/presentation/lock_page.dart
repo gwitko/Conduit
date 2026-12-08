@@ -64,7 +64,7 @@ class _LockPageState extends State<LockPage> {
                       child: IconButton.filledTonal(
                         tooltip: context.l10n.appearanceTitle,
                         icon: const Icon(Icons.palette_outlined),
-                        onPressed: () => showThemeSheet(
+                        onPressed: () => showQuickAppearanceSheet(
                           context: context,
                           controller: widget.themeController,
                         ),

@@ -28,6 +28,7 @@ void main() {
   Future<TrackableTerminalSession> openCompose(
     WidgetTester tester, {
     required bool recognizer,
+    bool tapCompose = true,
   }) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -69,13 +70,18 @@ void main() {
     await tester.pump();
     await themeController.setTerminalKeyboardRows(const [
       TerminalKeyboardRow(
-        items: [TerminalKeyboardItem.builtIn(TerminalKeyboardAction.compose)],
+        items: [
+          TerminalKeyboardItem.builtIn(TerminalKeyboardAction.compose),
+          TerminalKeyboardItem.builtIn(TerminalKeyboardAction.voice),
+        ],
       ),
     ]);
     await tester.pump();
-    await tester.tap(find.text('Compose'));
-    await tester.pump();
-    await tester.pump();
+    if (tapCompose) {
+      await tester.tap(find.text('Compose'));
+      await tester.pump();
+      await tester.pump();
+    }
     return session;
   }
 
@@ -98,5 +104,48 @@ void main() {
     await openCompose(tester, recognizer: false);
     expect(find.byTooltip('Voice input'), findsNothing);
     await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('the voice key opens compose with the dictation as a draft', (
+    tester,
+  ) async {
+    final session = await openCompose(
+      tester,
+      recognizer: true,
+      tapCompose: false,
+    );
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.pump();
+    await tester.pump();
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.controller!.text, 'git status');
+    expect(session.sent.map(utf8.decode).join(), isNot(contains('git')));
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('the voice key says so when no recognizer is installed', (
+    tester,
+  ) async {
+    await openCompose(tester, recognizer: false, tapCompose: false);
+
+    await tester.tap(find.byIcon(Icons.mic_none_rounded));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('No voice input app is installed.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('the terminal header opens the key row editor', (tester) async {
+    await openCompose(tester, recognizer: false, tapCompose: false);
+
+    await tester.tap(find.byTooltip('Edit keys'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Key Rows (1)'), findsOneWidget);
   });
 }

@@ -35,8 +35,8 @@ void main() {
       'Language',
       'Appearance',
       'Terminal',
-      'Keys',
-      'Trusted host keys',
+      'Your keys',
+      'Known servers',
       'About Conduit',
     ]) {
       await tester.scrollUntilVisible(find.text(title), 100);
@@ -46,14 +46,14 @@ void main() {
 
   testWidgets('hides Keys without a keychain', (tester) async {
     await pumpSettings(tester, keychain: false);
-    expect(find.text('Keys'), findsNothing);
-    expect(find.text('Trusted host keys'), findsOneWidget);
+    expect(find.text('Your keys'), findsNothing);
+    expect(find.text('Known servers'), findsOneWidget);
   });
 
   testWidgets('security rows hand off to the home screen', (tester) async {
     final setup = await pumpSettings(tester);
-    await tester.tap(find.text('Keys'));
-    await tester.tap(find.text('Trusted host keys'));
+    await tester.tap(find.text('Your keys'));
+    await tester.tap(find.text('Known servers'));
     expect(setup.opened, ['keys', 'trusted']);
   });
 

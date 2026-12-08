@@ -1,3 +1,4 @@
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/terminal/presentation/terminal_upload_controller.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class TerminalUploadSheet extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Text(_title, style: theme.textTheme.titleLarge),
+                child: Text(_title(context), style: theme.textTheme.titleLarge),
               ),
               const SizedBox(height: 4),
               if (controller.destination != null) ...[
@@ -108,8 +109,7 @@ class TerminalUploadSheet extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                     child: Text(
-                      'Upload failed. Nothing was inserted; already-uploaded '
-                      'files stay on the server.',
+                      context.l10n.uploadFailedBody,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onErrorContainer,
                       ),
@@ -126,14 +126,14 @@ class TerminalUploadSheet extends StatelessWidget {
     );
   }
 
-  String get _title {
+  String _title(BuildContext context) {
     return switch (controller.phase) {
-      TerminalUploadPhase.confirming => 'Upload to server',
-      TerminalUploadPhase.connecting => 'Connecting…',
-      TerminalUploadPhase.uploading => 'Uploading…',
-      TerminalUploadPhase.success => 'Uploaded',
-      TerminalUploadPhase.failed => 'Upload failed',
-      TerminalUploadPhase.cancelled => 'Upload cancelled',
+      TerminalUploadPhase.confirming => context.l10n.uploadTitleConfirming,
+      TerminalUploadPhase.connecting => context.l10n.uploadTitleConnecting,
+      TerminalUploadPhase.uploading => context.l10n.uploadTitleUploading,
+      TerminalUploadPhase.success => context.l10n.uploadTitleSuccess,
+      TerminalUploadPhase.failed => context.l10n.uploadTitleFailed,
+      TerminalUploadPhase.cancelled => context.l10n.uploadTitleCancelled,
     };
   }
 
@@ -144,13 +144,13 @@ class TerminalUploadSheet extends StatelessWidget {
           children: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
+              child: Text(context.l10n.actionCancel),
             ),
             const Spacer(),
             FilledButton.icon(
               onPressed: controller.uploadAll,
               icon: const Icon(Icons.upload_rounded),
-              label: const Text('Upload'),
+              label: Text(context.l10n.actionUpload),
             ),
           ],
         );
@@ -161,7 +161,7 @@ class TerminalUploadSheet extends StatelessWidget {
             const Spacer(),
             FilledButton.tonal(
               onPressed: controller.cancel,
-              child: const Text('Cancel'),
+              child: Text(context.l10n.actionCancel),
             ),
           ],
         );
@@ -173,17 +173,17 @@ class TerminalUploadSheet extends StatelessWidget {
           children: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Close'),
+              child: Text(context.l10n.actionClose),
             ),
             const Spacer(),
             if (paths.isNotEmpty) ...[
               IconButton.filledTonal(
-                tooltip: 'Copy paths',
+                tooltip: context.l10n.uploadCopyPaths,
                 icon: const Icon(Icons.copy_rounded),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: paths));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Remote paths copied.')),
+                    SnackBar(content: Text(context.l10n.uploadPathsCopied)),
                   );
                 },
               ),
@@ -194,7 +194,7 @@ class TerminalUploadSheet extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
                 icon: const Icon(Icons.keyboard_return_rounded),
-                label: const Text('Insert path'),
+                label: Text(context.l10n.uploadInsertPath),
               ),
             ],
           ],
@@ -220,8 +220,10 @@ class _UploadItemTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final subtitle = item.done
         ? item.remotePath ?? formatUploadSize(item.file.size)
-        : '${formatUploadSize(item.bytesSent)} of '
-              '${formatUploadSize(item.file.size)}';
+        : context.l10n.uploadProgress(
+            formatUploadSize(item.bytesSent),
+            formatUploadSize(item.file.size),
+          );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,

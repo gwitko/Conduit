@@ -49,7 +49,7 @@ class KeySourceActions extends StatelessWidget {
           Expanded(
             child: _SourceButton(
               icon: Icons.sim_card_download_rounded,
-              label: 'From key',
+              label: context.l10n.keySourceFromKey,
               onPressed: onDownloadFromKey!,
             ),
           ),

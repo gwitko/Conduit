@@ -10,6 +10,7 @@ class TerminalHeader extends StatelessWidget {
     required this.brightness,
     required this.onBack,
     required this.onReconnect,
+    this.onEditKeys,
     super.key,
   });
 
@@ -18,6 +19,9 @@ class TerminalHeader extends StatelessWidget {
   final Brightness brightness;
   final VoidCallback onBack;
   final VoidCallback onReconnect;
+
+  /// Opens the key row editor; null hides the button.
+  final VoidCallback? onEditKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +64,15 @@ class TerminalHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
+            if (onEditKeys != null) ...[
+              IconButton(
+                tooltip: context.l10n.appearanceEditKeys,
+                color: scheme.onSurfaceVariant,
+                icon: const Icon(Icons.keyboard_alt_outlined),
+                onPressed: onEditKeys,
+              ),
+              const SizedBox(width: 4),
+            ],
             IconButton.filledTonal(
               tooltip: context.l10n.actionReconnect,
               icon: const Icon(Icons.refresh_rounded),

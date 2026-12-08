@@ -4,6 +4,7 @@ import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/open_url.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
+import 'package:conduit/core/presentation/theme_sheet.dart';
 import 'package:conduit/core/presentation/voice_input.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/terminal_appearance.dart';
@@ -75,6 +76,32 @@ class _TerminalPageState extends State<TerminalPage> {
   static const int _composeHistoryLimit = 20;
   final List<String> _composeHistory = <String>[];
   String _composeDraft = '';
+  final _composeBarKey = GlobalKey<_ComposeInputBarState>();
+
+  /// The key-row voice key: dictates into compose, opening it with the
+  /// text as a draft when it is closed, so nothing is sent unreviewed.
+  Future<void> _dictateFromKeyRow() async {
+    if (!await VoiceInput.available()) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.terminalVoiceUnavailable)),
+        );
+      return;
+    }
+    final text = await VoiceInput.listen();
+    if (text == null || !mounted) return;
+    final bar = _composeBarKey.currentState;
+    if (_composeMode && bar != null) {
+      bar.insertDictation(text);
+      return;
+    }
+    setState(() {
+      _composeDraft = _composeDraft.isEmpty ? text : '$_composeDraft $text';
+      _composeMode = true;
+    });
+  }
 
   @override
   void initState() {
@@ -273,7 +300,7 @@ class _TerminalPageState extends State<TerminalPage> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not read the selected files.')),
+          SnackBar(content: Text(context.l10n.terminalUploadReadFailed)),
         );
       }
       return;
@@ -348,6 +375,10 @@ class _TerminalPageState extends State<TerminalPage> {
                         palette: palette,
                         brightness: brightness,
                         onBack: () => Navigator.of(context).pop(),
+                        onEditKeys: () => showTerminalKeyRowsEditor(
+                          context,
+                          widget.themeController,
+                        ),
                         onReconnect: () async {
                           await activeSession.disconnect();
                           await activeSession.connect();
@@ -409,6 +440,7 @@ class _TerminalPageState extends State<TerminalPage> {
                     ),
                     if (_composeMode)
                       _ComposeInputBar(
+                        key: _composeBarKey,
                         history: _composeHistory,
                         initialText: _composeDraft,
                         onSend: (line) {
@@ -459,6 +491,7 @@ class _TerminalPageState extends State<TerminalPage> {
                             setState(() => _composeMode = !_composeMode),
                         onUpload: () =>
                             unawaited(_openUploadFlow(activeSession)),
+                        onVoice: () => unawaited(_dictateFromKeyRow()),
                         tmuxPrefixKey: activeSession.host.tmuxPrefixKey,
                         tmuxScrollMode: _tmuxScrollMode,
                         onEnterTmuxScrollMode: () {
@@ -484,6 +517,7 @@ class _TerminalPageState extends State<TerminalPage> {
 class _ComposeInputBar extends StatefulWidget {
   const _ComposeInputBar({
     required this.onSend,
+    super.key,
     required this.onClose,
     this.history = const <String>[],
     this.initialText = '',
@@ -532,21 +566,25 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
   Future<void> _dictate() async {
     final text = await VoiceInput.listen();
     if (!mounted) return;
-    if (text != null) {
-      final value = _controller.value;
-      final selection = value.selection.isValid
-          ? value.selection
-          : TextSelection.collapsed(offset: value.text.length);
-      final before = value.text.substring(0, selection.start);
-      final insert = before.isEmpty || before.endsWith(' ') ? text : ' $text';
-      _controller.value = value
-          .replaced(selection, insert)
-          .copyWith(
-            selection: TextSelection.collapsed(
-              offset: selection.start + insert.length,
-            ),
-          );
-    }
+    if (text != null) insertDictation(text);
+    _focusNode.requestFocus();
+  }
+
+  /// Puts dictated [text] at the cursor, with a space before it if needed.
+  void insertDictation(String text) {
+    final value = _controller.value;
+    final selection = value.selection.isValid
+        ? value.selection
+        : TextSelection.collapsed(offset: value.text.length);
+    final before = value.text.substring(0, selection.start);
+    final insert = before.isEmpty || before.endsWith(' ') ? text : ' $text';
+    _controller.value = value
+        .replaced(selection, insert)
+        .copyWith(
+          selection: TextSelection.collapsed(
+            offset: selection.start + insert.length,
+          ),
+        );
     _focusNode.requestFocus();
   }
 

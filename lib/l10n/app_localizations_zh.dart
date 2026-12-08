@@ -222,10 +222,144 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsTerminalHint => '字体、附加键、鼠标和标签页';
 
   @override
-  String get settingsKeysHint => 'SSH 密钥、安全密钥和新设备';
+  String get settingsKeysHint => '用于登录的密钥：SSH、安全密钥、新设备';
 
   @override
-  String get settingsTrustedKeysHint => '主机密钥和证书颁发机构';
+  String get settingsTrustedKeysHint => '你信任的服务器，按主机密钥或证书颁发机构';
+
+  @override
+  String get actionConnect => '连接';
+
+  @override
+  String get hostsAlreadySavedTitle => '机器已保存';
+
+  @override
+  String hostsAlreadySavedBody(String name, String endpoint) {
+    return '$name 已保存为 $endpoint。要直接连接它，而不是再添加一份吗？';
+  }
+
+  @override
+  String get sshPasswordAfterKeyHelper => '服务器在密钥认证之后要求输入此密码。';
+
+  @override
+  String get terminalUploadReadFailed => '无法读取所选文件。';
+
+  @override
+  String get uploadTitleConfirming => '上传到服务器';
+
+  @override
+  String get uploadTitleConnecting => '正在连接…';
+
+  @override
+  String get uploadTitleUploading => '正在上传…';
+
+  @override
+  String get uploadTitleSuccess => '已上传';
+
+  @override
+  String get uploadTitleFailed => '上传失败';
+
+  @override
+  String get uploadTitleCancelled => '上传已取消';
+
+  @override
+  String get uploadFailedBody => '上传失败。未插入任何内容；已上传的文件仍保留在服务器上。';
+
+  @override
+  String get uploadCopyPaths => '复制路径';
+
+  @override
+  String get uploadPathsCopied => '已复制远程路径。';
+
+  @override
+  String get uploadInsertPath => '插入路径';
+
+  @override
+  String uploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get hardwareKeyChooseResident => '选择驻留密钥';
+
+  @override
+  String get keySourceFromKey => '从密钥读取';
+
+  @override
+  String get hostFormPasswordAfterKey => '密钥之后的密码（可选）';
+
+  @override
+  String get hostFormPasswordAfterKeyHint =>
+      '仅在服务器在密钥之后还要求密码时发送，例如 AuthenticationMethods publickey,password。留空则在连接时询问。';
+
+  @override
+  String get hostFormUploadDirectory => '上传目录';
+
+  @override
+  String get hostFormUploadDirectoryHint =>
+      '按键行中上传键存放手机文件的位置。留空则使用 ~/.conduit/uploads，每天一个文件夹。';
+
+  @override
+  String get hostFormUploadCleanup => '多久后删除我的上传';
+
+  @override
+  String get hostFormUploadCleanupHint => '只会删除 Conduit 自己上传的文件，在下次上传到这台机器时执行。';
+
+  @override
+  String get hostFormUploadCleanupNever => '从不';
+
+  @override
+  String hostFormUploadCleanupDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get bastionTitle => 'SSH 跳板机';
+
+  @override
+  String get bastionCaption => '此机器的可选跳板主机，类似 ssh -J。';
+
+  @override
+  String get bastionEnable => '通过跳板机连接';
+
+  @override
+  String get bastionEnableHint => '访问只能通过跳板主机到达的机器。';
+
+  @override
+  String get bastionSource => '跳板机来源';
+
+  @override
+  String get bastionSourceHint => '复用已保存的机器，或在下方输入一次性的跳板机。';
+
+  @override
+  String get bastionManual => '手动配置';
+
+  @override
+  String get bastionMissing => '机器不存在';
+
+  @override
+  String get bastionHost => '跳板机主机或 IP';
+
+  @override
+  String get bastionUsername => '跳板机用户名';
+
+  @override
+  String get bastionAuth => '跳板机认证方式';
+
+  @override
+  String get bastionPassword => '跳板机密码';
+
+  @override
+  String get bastionPrivateKey => '跳板机私钥';
+
+  @override
+  String get bastionPassphrase => '跳板机密钥口令';
+
+  @override
+  String get bastionPassphraseHint => '可选。未加密的密钥请留空。';
+
+  @override
+  String get terminalVoiceUnavailable => '未安装语音输入应用。';
 
   @override
   String get languageTitle => '语言';
@@ -640,7 +774,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshErrorSavedKeyMissing => '这台机器没有密钥。它使用的已保存密钥可能已从“密钥”中删除。';
 
   @override
-  String get keysTitle => '密钥';
+  String get keysTitle => '我的密钥';
 
   @override
   String get keysAuthorizeTitle => '允许其他设备登录';
@@ -1079,7 +1213,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonWorking => '处理中…';
 
   @override
-  String get trustedKeysTitle => '已信任的主机密钥';
+  String get trustedKeysTitle => '已知服务器';
 
   @override
   String get trustedKeysSubtitle => 'Conduit 之前连接过的服务器。';
@@ -1088,7 +1222,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trustedKeysEmpty => '连接主机时会被要求信任其密钥，指纹会显示在这里。';
 
   @override
-  String get trustedKeysEmptyTitle => '还没有已信任的密钥';
+  String get trustedKeysEmptyTitle => '还没有已知服务器';
 
   @override
   String get trustedKeysHostKeys => '主机密钥';

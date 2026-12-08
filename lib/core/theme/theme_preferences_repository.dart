@@ -325,7 +325,8 @@ class ThemePreferencesRepository {
         .where(
           (action) =>
               !seenActionNames.contains(action.name) &&
-              !present.contains(action),
+              !present.contains(action) &&
+              !optInTerminalKeyboardActions.contains(action),
         )
         .toList(growable: false);
     if (unseen.isEmpty || rows.isEmpty) {
