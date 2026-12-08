@@ -27,10 +27,10 @@ class SessionTabs extends StatelessWidget {
     return ColoredBox(
       color: Theme.of(context).colorScheme.surface,
       child: SizedBox(
-        height: 52,
+        height: 44,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+          padding: const EdgeInsets.fromLTRB(12, 2, 12, 6),
           itemCount: workspace.sessions.length,
           separatorBuilder: (context, index) => const SizedBox(width: 6),
           itemBuilder: (context, index) {
@@ -102,15 +102,17 @@ class _SessionTab extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
-        child: SizedBox(
-          width: 190,
+        // Tabs hug their title, up to a cap, instead of a fixed width.
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 200),
           child: Padding(
-            padding: const EdgeInsets.only(left: 14, right: 2),
+            padding: const EdgeInsets.only(left: 12, right: 2),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 _StatusDot(status: session.status),
                 const SizedBox(width: 8),
-                Expanded(
+                Flexible(
                   child: Text(
                     title,
                     maxLines: 1,
@@ -121,7 +123,7 @@ class _SessionTab extends StatelessWidget {
                   ),
                 ),
                 SizedBox.square(
-                  dimension: 32,
+                  dimension: 30,
                   child: IconButton(
                     tooltip: context.l10n.actionClose,
                     iconSize: 16,

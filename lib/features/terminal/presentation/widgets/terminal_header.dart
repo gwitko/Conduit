@@ -64,19 +64,36 @@ class TerminalHeader extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            if (onEditKeys != null) ...[
-              IconButton(
-                tooltip: context.l10n.appearanceEditKeys,
-                color: scheme.onSurfaceVariant,
-                icon: const Icon(Icons.keyboard_alt_outlined),
-                onPressed: onEditKeys,
+            // One tonal toolbar for the header actions, like the home
+            // screen's Lock and Settings pill.
+            DecoratedBox(
+              decoration: ShapeDecoration(
+                color: scheme.surfaceContainerHigh,
+                shape: const StadiumBorder(),
               ),
-              const SizedBox(width: 4),
-            ],
-            IconButton.filledTonal(
-              tooltip: context.l10n.actionReconnect,
-              icon: const Icon(Icons.refresh_rounded),
-              onPressed: onReconnect,
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onEditKeys != null)
+                      IconButton(
+                        tooltip: context.l10n.appearanceEditKeys,
+                        color: scheme.onSurface,
+                        visualDensity: VisualDensity.compact,
+                        icon: const Icon(Icons.keyboard_alt_outlined, size: 22),
+                        onPressed: onEditKeys,
+                      ),
+                    IconButton(
+                      tooltip: context.l10n.actionReconnect,
+                      color: scheme.onSurface,
+                      visualDensity: VisualDensity.compact,
+                      icon: const Icon(Icons.refresh_rounded, size: 22),
+                      onPressed: onReconnect,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

@@ -104,35 +104,55 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
+/// A quiet placeholder the size of a shell card while the device is probed,
+/// so launch shows no spinner and nothing jumps when the real card lands.
 class _CheckingCard extends StatelessWidget {
   const _CheckingCard();
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return _CardShell(
-      highlighted: false,
-      child: Row(
-        children: [
-          const _Avatar(ready: false),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Text(
-              context.l10n.localShellChecking,
-              style: TextStyle(
-                color: colorScheme.onSurfaceVariant,
-                fontSize: 12,
+    final bar = colorScheme.onSurface.withValues(alpha: 0.08);
+    return Semantics(
+      label: context.l10n.localShellChecking,
+      child: ExcludeSemantics(
+        child: _CardShell(
+          highlighted: false,
+          child: Row(
+            children: [
+              const Opacity(opacity: 0.5, child: _Avatar(ready: false)),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _SkeletonBar(width: 120, color: bar),
+                    const SizedBox(height: 8),
+                    _SkeletonBar(width: 180, color: bar),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-          const SizedBox(width: 9),
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({required this.width, required this.color});
+
+  final double width;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: 12,
+      decoration: ShapeDecoration(color: color, shape: const StadiumBorder()),
     );
   }
 }

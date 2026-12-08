@@ -1,10 +1,10 @@
 import 'package:conduit/core/l10n/l10n.dart';
+import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:flutter/material.dart';
 
 class HostsHero extends StatelessWidget {
   const HostsHero({
-    required this.hostCount,
     required this.activeSessionCount,
     required this.onSettings,
     required this.onLock,
@@ -12,7 +12,6 @@ class HostsHero extends StatelessWidget {
     super.key,
   });
 
-  final int hostCount;
   final int activeSessionCount;
   final VoidCallback onSettings;
   final VoidCallback onLock;
@@ -29,12 +28,15 @@ class HostsHero extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: _StatsPill(hostCount: hostCount),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(start: 4),
+                      child: ConduitWordmark(size: 36),
+                    ),
                   ),
                 ),
               ),
@@ -74,90 +76,6 @@ class HostsHero extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// The saved machine count in a tonal pill, sized like the toolbar. Live
-/// sessions show in the resume banner below instead.
-class _StatsPill extends StatelessWidget {
-  const _StatsPill({required this.hostCount});
-
-  final int hostCount;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: scheme.surfaceContainerHigh,
-        shape: const StadiumBorder(),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _Count(
-              label: l10n.hostsStatSaved,
-              value: hostCount,
-              icon: Icons.dns_rounded,
-              background: Colors.transparent,
-              foreground: scheme.onSurface,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.background,
-    required this.foreground,
-  });
-
-  final String label;
-  final int value;
-  final IconData icon;
-  final Color background;
-  final Color foreground;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        label: '$label: $value',
-        excludeSemantics: true,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          decoration: ShapeDecoration(
-            color: background,
-            shape: const StadiumBorder(),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 20, color: foreground),
-              const SizedBox(width: 6),
-              Text(
-                '$value',
-                style: theme.textTheme.titleMedium?.copyWith(color: foreground),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

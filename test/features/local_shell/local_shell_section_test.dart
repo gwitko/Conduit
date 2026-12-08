@@ -60,12 +60,17 @@ Widget wrap(
 }
 
 void main() {
-  testWidgets('shows a checking placeholder before probing', (tester) async {
+  testWidgets('shows a quiet placeholder before probing', (tester) async {
+    final semantics = tester.ensureSemantics();
     final controller = LocalShellController();
     await tester.pumpWidget(wrap(controller));
 
     expect(find.text('Device'), findsOneWidget);
-    expect(find.textContaining('Checking'), findsOneWidget);
+    // No visible text or spinner, but screen readers still hear it.
+    expect(find.textContaining('Checking'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.bySemanticsLabel('Checking local shells…'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('prompts setup when no shells exist', (tester) async {

@@ -44,6 +44,7 @@ import 'package:conduit/features/terminal/presentation/terminal_page.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit/features/terminal/presentation/trusted_keys_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
@@ -102,6 +103,20 @@ class _HostsPageState extends State<HostsPage> {
   bool _handlingWidgetOpen = false;
   String _query = '';
   String? _selectedTag;
+  bool _fabExtended = true;
+
+  /// Shrinks the New machine button while scrolling down the list and
+  /// extends it again when scrolling back up.
+  bool _handleScroll(UserScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    final extend = switch (notification.direction) {
+      ScrollDirection.reverse => false,
+      ScrollDirection.forward => true,
+      ScrollDirection.idle => _fabExtended,
+    };
+    if (extend != _fabExtended) setState(() => _fabExtended = extend);
+    return false;
+  }
 
   @override
   void initState() {
@@ -272,7 +287,7 @@ class _HostsPageState extends State<HostsPage> {
               widget.hostsController.hosts.isEmpty;
           return hideFab
               ? const SizedBox.shrink()
-              : ConnectionFab(onTap: _openForm);
+              : ConnectionFab(onTap: _openForm, extended: _fabExtended);
         },
       ),
       body: ConduitBackdrop(
@@ -282,65 +297,68 @@ class _HostsPageState extends State<HostsPage> {
           child: RefreshIndicator(
             color: Theme.of(context).colorScheme.primary,
             onRefresh: widget.hostsController.load,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: ListenableBuilder(
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: _handleScroll,
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        widget.hostsController,
+                        widget.workspaceController,
+                      ]),
+                      builder: (context, _) {
+                        return HostsHero(
+                          activeSessionCount:
+                              widget.workspaceController.sessions.length,
+                          onSettings: _openSettings,
+                          onLock: _lock,
+                          onOpenSessions: widget.workspaceController.hasSessions
+                              ? _openTerminalWorkspace
+                              : null,
+                        );
+                      },
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        widget.workspaceController,
+                        widget.themeController,
+                      ]),
+                      builder: (context, _) {
+                        if (!widget.themeController.showLocalShell) {
+                          return const SizedBox.shrink();
+                        }
+                        final activeInstanceIds = widget
+                            .workspaceController
+                            .sessions
+                            .map(
+                              (session) => localShellInstanceIdFromHostId(
+                                session.host.id,
+                              ),
+                            )
+                            .whereType<String>()
+                            .toSet();
+                        return LocalShellSection(
+                          controller: widget.localShellController,
+                          activeInstanceIds: activeInstanceIds,
+                          onAdd: _openLocalShellSetup,
+                          onOpenInstance: _openLocalSession,
+                          onManageInstance: _openLocalShellInstance,
+                        );
+                      },
+                    ),
+                  ),
+                  ListenableBuilder(
                     listenable: Listenable.merge([
                       widget.hostsController,
                       widget.workspaceController,
                     ]),
-                    builder: (context, _) {
-                      return HostsHero(
-                        hostCount: widget.hostsController.hosts.length,
-                        activeSessionCount:
-                            widget.workspaceController.sessions.length,
-                        onSettings: _openSettings,
-                        onLock: _lock,
-                        onOpenSessions: widget.workspaceController.hasSessions
-                            ? _openTerminalWorkspace
-                            : null,
-                      );
-                    },
+                    builder: (context, _) => _buildBody(context),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([
-                      widget.workspaceController,
-                      widget.themeController,
-                    ]),
-                    builder: (context, _) {
-                      if (!widget.themeController.showLocalShell) {
-                        return const SizedBox.shrink();
-                      }
-                      final activeInstanceIds = widget
-                          .workspaceController
-                          .sessions
-                          .map(
-                            (session) =>
-                                localShellInstanceIdFromHostId(session.host.id),
-                          )
-                          .whereType<String>()
-                          .toSet();
-                      return LocalShellSection(
-                        controller: widget.localShellController,
-                        activeInstanceIds: activeInstanceIds,
-                        onAdd: _openLocalShellSetup,
-                        onOpenInstance: _openLocalSession,
-                        onManageInstance: _openLocalShellInstance,
-                      );
-                    },
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: Listenable.merge([
-                    widget.hostsController,
-                    widget.workspaceController,
-                  ]),
-                  builder: (context, _) => _buildBody(context),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -375,7 +393,7 @@ class _HostsPageState extends State<HostsPage> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         sliver: SliverList(
           delegate: SliverChildListDelegate.fixed([
-            const _MachineSectionHeader(),
+            _MachineSectionHeader(count: controller.hosts.length),
             const SizedBox(height: 24),
             MessageState(
               icon: Icons.dns_outlined,
@@ -403,7 +421,7 @@ class _HostsPageState extends State<HostsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _MachineSectionHeader(),
+                _MachineSectionHeader(count: controller.hosts.length),
                 const SizedBox(height: 12),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -878,7 +896,9 @@ class _HostsPageState extends State<HostsPage> {
 }
 
 class _MachineSectionHeader extends StatelessWidget {
-  const _MachineSectionHeader();
+  const _MachineSectionHeader({required this.count});
+
+  final int count;
 
   @override
   Widget build(BuildContext context) {
@@ -887,9 +907,37 @@ class _MachineSectionHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          context.l10n.hostsSavedMachines,
-          style: theme.textTheme.titleLarge,
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                context.l10n.hostsSavedMachines,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+            if (count > 0) ...[
+              const SizedBox(width: 10),
+              // The count as a small tonal badge beside the heading.
+              DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colorScheme.secondaryContainer,
+                  shape: const StadiumBorder(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    '$count',
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: colorScheme.onSecondaryContainer,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         const SizedBox(height: 2),
         Text(
