@@ -610,6 +610,143 @@ class AppLocalizationsZh extends AppLocalizations {
       '端口或端口范围，例如 60000:61000。留空则用 60001:60999。';
 
   @override
+  String get sshErrorSavedKeyMissing => '这台机器没有密钥。它使用的已保存密钥可能已从“密钥”中删除。';
+
+  @override
+  String get keysTitle => '密钥';
+
+  @override
+  String get keysAdd => '添加密钥';
+
+  @override
+  String get keysCaption => '密钥只需保存一次，即可用于多台机器。在这里编辑它，就能一次性在所有机器上更换。';
+
+  @override
+  String get keysImportTitle => '把机器上的密钥移到这里';
+
+  @override
+  String keysImportHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '有 $count 台机器各自保存了密钥。相同的密钥会合并为一条。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysEmpty => '还没有保存的密钥。';
+
+  @override
+  String get keysAddPrivate => '私钥';
+
+  @override
+  String get keysAddPrivateHint => '导入文件、粘贴，或生成新的 Ed25519 密钥';
+
+  @override
+  String get keysAddHardware => '安全密钥';
+
+  @override
+  String get keysAddHardwareHint => 'FIDO 密钥，例如 YubiKey（ed25519-sk、ecdsa-sk）';
+
+  @override
+  String get keysDefaultHardwareName => '安全密钥';
+
+  @override
+  String get keysMachines => '机器';
+
+  @override
+  String keysUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 台机器在用',
+      zero: '尚未使用',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysPublicKey => '公钥';
+
+  @override
+  String get keysEdit => '编辑密钥';
+
+  @override
+  String get keysEditHint => '重命名，或替换密钥以在所有机器上更换';
+
+  @override
+  String keysMachinesTitle(String name) {
+    return '使用 $name 的机器';
+  }
+
+  @override
+  String get keysNoKeyMachines => '还没有机器使用密钥认证。请先在机器设置中选择“私钥”。';
+
+  @override
+  String get keysNoHardwareMachines => '还没有机器使用安全密钥认证。请先在机器设置中选择“安全密钥”。';
+
+  @override
+  String keysDeleteTitle(String name) {
+    return '删除 $name？';
+  }
+
+  @override
+  String get keysDeleteUnused => '没有机器使用这个密钥。';
+
+  @override
+  String keysDeleteUsed(String machines) {
+    return '它将从这些机器上移除：$machines。这些机器需要其他密钥才能连接。';
+  }
+
+  @override
+  String keysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已从机器保存 $count 个密钥',
+      zero: '机器现在使用已保存的密钥',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysSaveFailed => '无法更新密钥';
+
+  @override
+  String get keysEncrypted => '加密的密钥';
+
+  @override
+  String get keysNeedsPassphrase => '这个密钥已加密，请输入密码。';
+
+  @override
+  String get keysWrongPassphrase => '密钥密码错误。';
+
+  @override
+  String get keysName => '名称';
+
+  @override
+  String get keysNameHint => '例如：笔记本密钥';
+
+  @override
+  String get keysRotateHint => '替换密钥会在所有使用它的机器上生效。';
+
+  @override
+  String get hostFormSavedKeys => '已保存的密钥';
+
+  @override
+  String get hostFormSavedKeysHint => '来自“密钥”，与下面的密钥一起使用。';
+
+  @override
+  String get hostFormSavedKeysNone => '没有这类已保存的密钥。可在“密钥”中添加。';
+
+  @override
+  String get hostFormSaveToKeys => '保存到密钥';
+
+  @override
+  String get hostFormSavedToKeys => '已保存到密钥。这台机器现在从那里使用它。';
+
+  @override
   String get hostCardAddToHomeScreen => '添加到主屏幕';
 
   @override

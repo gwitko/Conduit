@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/terminal/data/port_forwarder.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
 import 'package:conduit/features/terminal/data/ssh_error_formatter.dart';
@@ -16,13 +17,16 @@ class DartSshTerminalRepository implements SshTerminalRepository {
   const DartSshTerminalRepository(
     this._hostKeyVerifier, {
     this.resolveBastionHost,
+    this.resolveKey,
   });
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+  final SavedKeyResolver? resolveKey;
   SshClientFactory get _clientFactory => SshClientFactory(
     _hostKeyVerifier,
     resolveBastionHost: resolveBastionHost,
+    resolveKey: resolveKey,
   );
 
   HostKeyVerifier get hostKeyVerifier => _hostKeyVerifier;

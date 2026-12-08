@@ -8,10 +8,12 @@ import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/data/dartssh2_ssh_key_service.dart';
 import 'package:conduit/features/hosts/domain/port_forward.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_target.dart';
 import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/hosts/presentation/add_hardware_key_sheet.dart';
+import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/hosts/presentation/public_key_sheet.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
@@ -29,6 +31,8 @@ class HostFormPage extends StatefulWidget {
     this.themeController,
     this.keyService = const Dartssh2SshKeyService(),
     this.bastionCandidates = const [],
+    this.savedKeys = const [],
+    this.onSaveKey,
     super.key,
   });
 
@@ -39,6 +43,12 @@ class HostFormPage extends StatefulWidget {
   final ThemeController? themeController;
   final SshKeyService keyService;
   final List<SavedHost> bastionCandidates;
+
+  /// The keychain's keys, offered for this machine (#158).
+  final List<SavedKey> savedKeys;
+
+  /// Adds a key to the keychain; null hides "Save to Keys".
+  final Future<bool> Function(SavedKey key)? onSaveKey;
 
   @override
   State<HostFormPage> createState() => _HostFormPageState();
@@ -90,6 +100,12 @@ class _HostFormPageState extends State<HostFormPage> {
   TmuxPrefixKey _tmuxPrefixKey = defaultTmuxPrefixKey;
   List<String> _tags = const [];
   List<HardwareKeyEntry> _hardwareKeys = const [];
+  List<String> _keyIds = const [];
+
+  /// Keychain keys of [kind] that this machine is set to use.
+  bool _hasSavedKeys(SavedKeyKind kind) => widget.savedKeys.any(
+    (key) => key.kind == kind && _keyIds.contains(key.id),
+  );
   List<TerminalSnippet> _snippets = const [];
   String _connectSnippetId = '';
   final _hardwareKeyInspections = <String, SshKeyInspection>{};
@@ -121,6 +137,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _privateKeyController.text = host.privateKey;
       _passphraseController.text = host.passphrase;
       _tags = List<String>.from(host.tags);
+      _keyIds = List<String>.from(host.keyIds);
       _hardwareKeys = List<HardwareKeyEntry>.from(
         host.authMethod == SshAuthMethod.hardwareKey
             ? host.effectiveHardwareKeys
@@ -327,6 +344,15 @@ class _HostFormPageState extends State<HostFormPage> {
               hardwareKeys: _hardwareKeys,
               hardwareKeyInspections: _hardwareKeyInspections,
               hardwareKeysError: _hardwareKeysError,
+              savedKeys: widget.savedKeys,
+              selectedKeyIds: _keyIds,
+              onToggleSavedKey: (key, selected) => setState(() {
+                _keyIds = selected
+                    ? [..._keyIds, key.id]
+                    : _keyIds.where((id) => id != key.id).toList();
+                _hardwareKeysError = null;
+              }),
+              onSaveToKeys: widget.onSaveKey == null ? null : _saveToKeys,
               requiredValidator: _required,
               keyMaterialValidator: _validateKeyMaterial,
               onAuthMethodChanged: _changeAuthMethod,
@@ -774,6 +800,37 @@ class _HostFormPageState extends State<HostFormPage> {
     });
   }
 
+  /// Moves the key typed on this machine into the keychain and uses it
+  /// from there.
+  Future<void> _saveToKeys() async {
+    final save = widget.onSaveKey;
+    final pem = _privateKeyController.text.trim();
+    if (save == null || pem.isEmpty) return;
+    if (_validateKeyMaterial(pem) != null) {
+      _formKey.currentState!.validate();
+      return;
+    }
+    final l10n = context.l10n;
+    final comment = _keyInspection?.details?.comment.trim() ?? '';
+    final name = _nameController.text.trim();
+    final key = SavedKey(
+      id: KeychainController.newId(),
+      name: comment.isNotEmpty
+          ? comment
+          : (name.isNotEmpty ? name : l10n.keysTitle),
+      kind: SavedKeyKind.privateKey,
+      privateKey: pem,
+      passphrase: _passphraseController.text,
+    );
+    if (!await save(key) || !mounted) return;
+    setState(() {
+      _keyIds = [..._keyIds, key.id];
+      _privateKeyController.clear();
+      _passphraseController.clear();
+    });
+    _showSnack(l10n.hostFormSavedToKeys);
+  }
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(
       context,
@@ -783,7 +840,21 @@ class _HostFormPageState extends State<HostFormPage> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_authMethod == SshAuthMethod.hardwareKey && _hardwareKeys.isEmpty) {
+    // Validate the key here too: the form builds lazily, so a key field
+    // scrolled out of view is skipped by validate().
+    if (_authMethod == SshAuthMethod.privateKey &&
+        !_hasSavedKeys(SavedKeyKind.privateKey) &&
+        _validateKeyMaterial(_privateKeyController.text) != null) {
+      _showSnack(
+        _validateKeyMaterial(_privateKeyController.text) ??
+            context.l10n.hostFormPrivateKeyEmpty,
+      );
+      return;
+    }
+
+    if (_authMethod == SshAuthMethod.hardwareKey &&
+        _hardwareKeys.isEmpty &&
+        !_hasSavedKeys(SavedKeyKind.hardwareKey)) {
       setState(() {
         _hardwareKeysError = context.l10n.hostFormNeedHardwareKey;
       });
@@ -831,6 +902,13 @@ class _HostFormPageState extends State<HostFormPage> {
       passphrase: _authMethod == SshAuthMethod.privateKey
           ? _passphraseController.text
           : '',
+      keyIds: [
+        for (final id in _keyIds)
+          if (widget.savedKeys.any(
+            (key) => key.id == id && key.authMethod == _authMethod,
+          ))
+            id,
+      ],
       hardwareKeys: _authMethod == SshAuthMethod.hardwareKey
           ? List<HardwareKeyEntry>.unmodifiable(_hardwareKeys)
           : const [],
@@ -879,6 +957,10 @@ class _HostFormPageState extends State<HostFormPage> {
   }
 
   String? _validateKeyMaterial(String? value) {
+    if ((value ?? '').trim().isEmpty &&
+        _hasSavedKeys(SavedKeyKind.privateKey)) {
+      return null;
+    }
     final required = _required(value);
     if (required != null) {
       return required;

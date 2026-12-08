@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/terminal/data/ssh_client_factory.dart';
 import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
@@ -19,14 +20,17 @@ class MoshTerminalRepository implements SshTerminalRepository {
   const MoshTerminalRepository(
     this._hostKeyVerifier, {
     this.resolveBastionHost,
+    this.resolveKey,
   });
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+  final SavedKeyResolver? resolveKey;
 
   SshClientFactory get _clientFactory => SshClientFactory(
     _hostKeyVerifier,
     resolveBastionHost: resolveBastionHost,
+    resolveKey: resolveKey,
   );
 
   @override

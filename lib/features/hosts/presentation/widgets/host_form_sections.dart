@@ -1,6 +1,7 @@
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
 import 'package:conduit/features/hosts/presentation/widgets/auth_method_picker.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
@@ -111,6 +112,10 @@ class HostAuthenticationSection extends StatelessWidget {
     required this.hardwareKeys,
     required this.hardwareKeyInspections,
     required this.hardwareKeysError,
+    required this.savedKeys,
+    required this.selectedKeyIds,
+    required this.onToggleSavedKey,
+    required this.onSaveToKeys,
     required this.requiredValidator,
     required this.keyMaterialValidator,
     required this.onAuthMethodChanged,
@@ -141,6 +146,10 @@ class HostAuthenticationSection extends StatelessWidget {
   final List<HardwareKeyEntry> hardwareKeys;
   final Map<String, SshKeyInspection> hardwareKeyInspections;
   final String? hardwareKeysError;
+  final List<SavedKey> savedKeys;
+  final List<String> selectedKeyIds;
+  final void Function(SavedKey key, bool selected) onToggleSavedKey;
+  final VoidCallback? onSaveToKeys;
   final FormFieldValidator<String> requiredValidator;
   final FormFieldValidator<String> keyMaterialValidator;
   final ValueChanged<SshAuthMethod> onAuthMethodChanged;
@@ -214,6 +223,14 @@ class HostAuthenticationSection extends StatelessWidget {
             spacing: 16,
             children: [
               AuthExplainer(method: authMethod),
+              _SavedKeyPicker(
+                keys: [
+                  for (final key in savedKeys)
+                    if (key.kind == SavedKeyKind.hardwareKey) key,
+                ],
+                selectedIds: selectedKeyIds,
+                onToggle: onToggleSavedKey,
+              ),
               HardwareKeyList(
                 entries: hardwareKeys,
                 inspections: hardwareKeyInspections,
@@ -230,6 +247,14 @@ class HostAuthenticationSection extends StatelessWidget {
             spacing: 14,
             children: [
               AuthExplainer(method: authMethod),
+              _SavedKeyPicker(
+                keys: [
+                  for (final key in savedKeys)
+                    if (key.kind == SavedKeyKind.privateKey) key,
+                ],
+                selectedIds: selectedKeyIds,
+                onToggle: onToggleSavedKey,
+              ),
               KeySourceActions(
                 onImportFile: onImportKeyFile,
                 onPaste: onPasteKey,
@@ -256,6 +281,21 @@ class HostAuthenticationSection extends StatelessWidget {
                 SshKeySummary(
                   inspection: keyInspection!,
                   onViewPublicKey: onViewPublicKey,
+                ),
+              if (onSaveToKeys != null)
+                ListenableBuilder(
+                  listenable: privateKeyController,
+                  builder: (context, _) =>
+                      privateKeyController.text.trim().isEmpty
+                      ? const SizedBox.shrink()
+                      : Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: TextButton.icon(
+                            onPressed: onSaveToKeys,
+                            icon: const Icon(Icons.bookmark_add_outlined),
+                            label: Text(context.l10n.hostFormSaveToKeys),
+                          ),
+                        ),
                 ),
               TextFormField(
                 controller: passphraseController,
@@ -313,6 +353,61 @@ class HostAuthenticationSection extends StatelessWidget {
             subtitle: Text(context.l10n.hostFormForwardAgentHint),
             value: forwardAgent,
             onChanged: onForwardAgentChanged,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Chips for the keychain keys a machine can use (#158).
+class _SavedKeyPicker extends StatelessWidget {
+  const _SavedKeyPicker({
+    required this.keys,
+    required this.selectedIds,
+    required this.onToggle,
+  });
+
+  final List<SavedKey> keys;
+  final List<String> selectedIds;
+  final void Function(SavedKey key, bool selected) onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.hostFormSavedKeys, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 2),
+        Text(
+          keys.isEmpty
+              ? l10n.hostFormSavedKeysNone
+              : l10n.hostFormSavedKeysHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
+        if (keys.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final key in keys)
+                FilterChip(
+                  avatar: Icon(
+                    key.kind == SavedKeyKind.hardwareKey
+                        ? Icons.security_rounded
+                        : Icons.vpn_key_outlined,
+                    size: 18,
+                  ),
+                  label: Text(key.name),
+                  selected: selectedIds.contains(key.id),
+                  onSelected: (selected) => onToggle(key, selected),
+                ),
+            ],
           ),
         ],
       ],

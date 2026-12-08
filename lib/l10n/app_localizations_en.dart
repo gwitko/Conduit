@@ -639,6 +639,159 @@ class AppLocalizationsEn extends AppLocalizations {
       'Port or range like 60000:61000. Empty uses 60001:60999.';
 
   @override
+  String get sshErrorSavedKeyMissing =>
+      'This machine has no key. Its saved key may have been deleted from Keys.';
+
+  @override
+  String get keysTitle => 'Keys';
+
+  @override
+  String get keysAdd => 'Add key';
+
+  @override
+  String get keysCaption =>
+      'Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.';
+
+  @override
+  String get keysImportTitle => 'Move my machines\' keys here';
+
+  @override
+  String keysImportHint(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count machines store their own keys. Identical keys become one entry.',
+      one: '1 machine stores its own key. Identical keys become one entry.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysEmpty => 'No saved keys yet.';
+
+  @override
+  String get keysAddPrivate => 'Private key';
+
+  @override
+  String get keysAddPrivateHint =>
+      'Import a file, paste, or generate a new Ed25519 key';
+
+  @override
+  String get keysAddHardware => 'Security key';
+
+  @override
+  String get keysAddHardwareHint =>
+      'A FIDO key such as a YubiKey (ed25519-sk, ecdsa-sk)';
+
+  @override
+  String get keysDefaultHardwareName => 'Security key';
+
+  @override
+  String get keysMachines => 'Machines';
+
+  @override
+  String keysUsedBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Used by $count machines',
+      one: 'Used by 1 machine',
+      zero: 'Not used yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysPublicKey => 'Public key';
+
+  @override
+  String get keysEdit => 'Edit key';
+
+  @override
+  String get keysEditHint =>
+      'Rename, or replace it to rotate the key on every machine';
+
+  @override
+  String keysMachinesTitle(String name) {
+    return 'Machines using $name';
+  }
+
+  @override
+  String get keysNoKeyMachines =>
+      'No machine uses key authentication yet. Choose Private key in a machine\'s settings first.';
+
+  @override
+  String get keysNoHardwareMachines =>
+      'No machine uses security key authentication yet. Choose Security key in a machine\'s settings first.';
+
+  @override
+  String keysDeleteTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get keysDeleteUnused => 'No machine uses this key.';
+
+  @override
+  String keysDeleteUsed(String machines) {
+    return 'It will be removed from: $machines. Those machines need another key to connect.';
+  }
+
+  @override
+  String keysImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Saved $count keys from your machines',
+      one: 'Saved 1 key from your machines',
+      zero: 'Machines now use their saved keys',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get keysSaveFailed => 'Could not update keys';
+
+  @override
+  String get keysEncrypted => 'Encrypted key';
+
+  @override
+  String get keysNeedsPassphrase =>
+      'This key is encrypted. Enter its passphrase.';
+
+  @override
+  String get keysWrongPassphrase => 'Wrong passphrase for this key.';
+
+  @override
+  String get keysName => 'Name';
+
+  @override
+  String get keysNameHint => 'e.g. Laptop key';
+
+  @override
+  String get keysRotateHint =>
+      'Replacing the key changes it on every machine that uses it.';
+
+  @override
+  String get hostFormSavedKeys => 'Saved keys';
+
+  @override
+  String get hostFormSavedKeysHint =>
+      'Keys from Keys, used in addition to any key below.';
+
+  @override
+  String get hostFormSavedKeysNone =>
+      'No saved keys of this kind. Add them in Keys.';
+
+  @override
+  String get hostFormSaveToKeys => 'Save to Keys';
+
+  @override
+  String get hostFormSavedToKeys =>
+      'Saved to Keys. This machine now uses it from there.';
+
+  @override
   String get hostCardAddToHomeScreen => 'Add to home screen';
 
   @override

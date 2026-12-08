@@ -9,7 +9,9 @@ import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_hosts_repository.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/hosts/presentation/keychain_controller.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:crypto/crypto.dart';
@@ -20,10 +22,12 @@ class AppBackupService {
   AppBackupService({
     required HostsController hostsController,
     required ThemeController themeController,
+    KeychainController? keychainController,
     required HostKeyVerifier hostKeyVerifier,
     AppBackupCrypto crypto = const AppBackupCrypto(),
     DateTime Function()? now,
   }) : _hostsController = hostsController,
+       _keychainController = keychainController,
        _themeController = themeController,
        _hostKeyVerifier = hostKeyVerifier,
        _crypto = crypto,
@@ -32,6 +36,7 @@ class AppBackupService {
   static const fileExtension = 'conduit-backup.json';
 
   final HostsController _hostsController;
+  final KeychainController? _keychainController;
   final ThemeController _themeController;
   final HostKeyVerifier _hostKeyVerifier;
   final AppBackupCrypto _crypto;
@@ -72,6 +77,13 @@ class AppBackupService {
     final manualOrder = _parseStringList(payload['hostManualOrder']);
     final trustedKeys = _parseTrustedKeys(payload['trustedHostKeys']);
 
+    // Keys first, so imported machines never reference a missing key.
+    final keychain = _keychainController;
+    if (keychain != null && keychain.isLoaded) {
+      for (final key in _parseSavedKeys(payload['savedKeys'])) {
+        await keychain.save(key);
+      }
+    }
     await _hostsController.mergeImported(
       hosts: hosts,
       sortMode: sortMode,
@@ -100,7 +112,19 @@ class AppBackupService {
       'hostManualOrder': _hostsController.manualOrder,
       'theme': _themeToJson(includeSecrets: includeSecrets),
       'trustedHostKeys': [for (final record in trustedKeys) record.toJson()],
+      // Key material is the secret: a backup without secrets leaves the
+      // keychain out, and its machines reference keys to re-add.
+      if (includeSecrets)
+        'savedKeys': [
+          for (final key in _keychainController?.keys ?? const <SavedKey>[])
+            key.toJson(),
+        ],
     };
+  }
+
+  List<SavedKey> _parseSavedKeys(Object? raw) {
+    if (raw is! List) return const [];
+    return [for (final entry in raw) ?SavedKey.fromJson(entry)];
   }
 
   SavedHost _hostForBackup(SavedHost host, {required bool includeSecrets}) {

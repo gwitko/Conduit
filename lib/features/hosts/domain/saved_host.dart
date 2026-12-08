@@ -270,6 +270,7 @@ class SavedHost {
     this.moshCommand = '',
     this.portForwards = const [],
     this.wakeOnLan = '',
+    this.keyIds = const [],
     this.predictiveEchoEnabled = false,
     this.startTmuxOnConnect = false,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
@@ -326,6 +327,10 @@ class SavedHost {
   /// Wake-on-LAN target (`MAC [broadcast[:port]]`) woken before direct
   /// connections. Empty disables it.
   final String wakeOnLan;
+
+  /// Keychain keys this machine authenticates with, in addition to any key
+  /// stored on the machine itself (#158).
+  final List<String> keyIds;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
   final TmuxPrefixKey tmuxPrefixKey;
@@ -361,11 +366,12 @@ class SavedHost {
       connectionTimeoutSeconds <= 120 &&
       (switch (authMethod) {
         SshAuthMethod.password => password.isNotEmpty,
-        SshAuthMethod.privateKey => privateKey.trim().isNotEmpty,
+        SshAuthMethod.privateKey =>
+          privateKey.trim().isNotEmpty || keyIds.isNotEmpty,
         SshAuthMethod.hardwareKey =>
           hardwareKeys.isNotEmpty
               ? hardwareKeys.every((key) => key.isValid)
-              : privateKey.trim().isNotEmpty,
+              : privateKey.trim().isNotEmpty || keyIds.isNotEmpty,
         SshAuthMethod.external => true,
       }) &&
       (bastionHostId.trim().isNotEmpty ||
@@ -442,6 +448,7 @@ class SavedHost {
     String? moshCommand,
     List<PortForward>? portForwards,
     String? wakeOnLan,
+    List<String>? keyIds,
     bool? predictiveEchoEnabled,
     bool? startTmuxOnConnect,
     TmuxPrefixKey? tmuxPrefixKey,
@@ -482,6 +489,7 @@ class SavedHost {
       moshCommand: moshCommand ?? this.moshCommand,
       portForwards: portForwards ?? this.portForwards,
       wakeOnLan: wakeOnLan ?? this.wakeOnLan,
+      keyIds: keyIds ?? this.keyIds,
       predictiveEchoEnabled:
           predictiveEchoEnabled ?? this.predictiveEchoEnabled,
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
@@ -533,6 +541,7 @@ class SavedHost {
       'moshCommand': moshCommand,
       'portForwards': [for (final forward in portForwards) forward.toJson()],
       'wakeOnLan': wakeOnLan,
+      'keyIds': keyIds,
       'predictiveEchoEnabled': predictiveEchoEnabled,
       'startTmuxOnConnect': startTmuxOnConnect,
       'tmuxPrefixKey': tmuxPrefixKey.name,
@@ -585,6 +594,10 @@ class SavedHost {
       moshPorts: _parseMoshPorts(json),
       moshCommand: (json['moshCommand'] as String?)?.trim() ?? '',
       wakeOnLan: (json['wakeOnLan'] as String?)?.trim() ?? '',
+      keyIds: [
+        for (final id in json['keyIds'] as List? ?? const [])
+          if (id is String && id.isNotEmpty) id,
+      ],
       portForwards: [
         for (final entry in json['portForwards'] as List? ?? const [])
           ?PortForward.fromJson(entry),

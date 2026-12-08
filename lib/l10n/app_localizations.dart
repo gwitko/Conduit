@@ -1238,6 +1238,222 @@ abstract class AppLocalizations {
   /// **'Port or range like 60000:61000. Empty uses 60001:60999.'**
   String get hostFormMoshPortsHint;
 
+  /// No description provided for @sshErrorSavedKeyMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This machine has no key. Its saved key may have been deleted from Keys.'**
+  String get sshErrorSavedKeyMissing;
+
+  /// No description provided for @keysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get keysTitle;
+
+  /// No description provided for @keysAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get keysAdd;
+
+  /// No description provided for @keysCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.'**
+  String get keysCaption;
+
+  /// No description provided for @keysImportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move my machines\' keys here'**
+  String get keysImportTitle;
+
+  /// No description provided for @keysImportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 machine stores its own key. Identical keys become one entry.} other{{count} machines store their own keys. Identical keys become one entry.}}'**
+  String keysImportHint(int count);
+
+  /// No description provided for @keysEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved keys yet.'**
+  String get keysEmpty;
+
+  /// No description provided for @keysAddPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private key'**
+  String get keysAddPrivate;
+
+  /// No description provided for @keysAddPrivateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import a file, paste, or generate a new Ed25519 key'**
+  String get keysAddPrivateHint;
+
+  /// No description provided for @keysAddHardware.
+  ///
+  /// In en, this message translates to:
+  /// **'Security key'**
+  String get keysAddHardware;
+
+  /// No description provided for @keysAddHardwareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A FIDO key such as a YubiKey (ed25519-sk, ecdsa-sk)'**
+  String get keysAddHardwareHint;
+
+  /// No description provided for @keysDefaultHardwareName.
+  ///
+  /// In en, this message translates to:
+  /// **'Security key'**
+  String get keysDefaultHardwareName;
+
+  /// No description provided for @keysMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines'**
+  String get keysMachines;
+
+  /// No description provided for @keysUsedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not used yet} =1{Used by 1 machine} other{Used by {count} machines}}'**
+  String keysUsedBy(int count);
+
+  /// No description provided for @keysPublicKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Public key'**
+  String get keysPublicKey;
+
+  /// No description provided for @keysEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit key'**
+  String get keysEdit;
+
+  /// No description provided for @keysEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename, or replace it to rotate the key on every machine'**
+  String get keysEditHint;
+
+  /// No description provided for @keysMachinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Machines using {name}'**
+  String keysMachinesTitle(String name);
+
+  /// No description provided for @keysNoKeyMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses key authentication yet. Choose Private key in a machine\'s settings first.'**
+  String get keysNoKeyMachines;
+
+  /// No description provided for @keysNoHardwareMachines.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses security key authentication yet. Choose Security key in a machine\'s settings first.'**
+  String get keysNoHardwareMachines;
+
+  /// No description provided for @keysDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String keysDeleteTitle(String name);
+
+  /// No description provided for @keysDeleteUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'No machine uses this key.'**
+  String get keysDeleteUnused;
+
+  /// No description provided for @keysDeleteUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be removed from: {machines}. Those machines need another key to connect.'**
+  String keysDeleteUsed(String machines);
+
+  /// No description provided for @keysImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Machines now use their saved keys} =1{Saved 1 key from your machines} other{Saved {count} keys from your machines}}'**
+  String keysImported(int count);
+
+  /// No description provided for @keysSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update keys'**
+  String get keysSaveFailed;
+
+  /// No description provided for @keysEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted key'**
+  String get keysEncrypted;
+
+  /// No description provided for @keysNeedsPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'This key is encrypted. Enter its passphrase.'**
+  String get keysNeedsPassphrase;
+
+  /// No description provided for @keysWrongPassphrase.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong passphrase for this key.'**
+  String get keysWrongPassphrase;
+
+  /// No description provided for @keysName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get keysName;
+
+  /// No description provided for @keysNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Laptop key'**
+  String get keysNameHint;
+
+  /// No description provided for @keysRotateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replacing the key changes it on every machine that uses it.'**
+  String get keysRotateHint;
+
+  /// No description provided for @hostFormSavedKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved keys'**
+  String get hostFormSavedKeys;
+
+  /// No description provided for @hostFormSavedKeysHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys from Keys, used in addition to any key below.'**
+  String get hostFormSavedKeysHint;
+
+  /// No description provided for @hostFormSavedKeysNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved keys of this kind. Add them in Keys.'**
+  String get hostFormSavedKeysNone;
+
+  /// No description provided for @hostFormSaveToKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Save to Keys'**
+  String get hostFormSaveToKeys;
+
+  /// No description provided for @hostFormSavedToKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to Keys. This machine now uses it from there.'**
+  String get hostFormSavedToKeys;
+
   /// No description provided for @hostCardAddToHomeScreen.
   ///
   /// In en, this message translates to:

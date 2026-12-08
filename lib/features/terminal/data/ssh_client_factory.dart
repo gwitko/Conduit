@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:conduit/core/app_failure.dart';
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
+import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
 import 'package:conduit/features/terminal/data/bastion_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
@@ -27,6 +28,7 @@ class SshClientFactory {
   SshClientFactory(
     this._hostKeyVerifier, {
     this.resolveBastionHost,
+    this.resolveKey,
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
     SshPasswordPrompt? passwordPrompt,
@@ -48,6 +50,9 @@ class SshClientFactory {
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
+
+  /// Looks up the keychain keys a machine references (#158).
+  final SavedKeyResolver? resolveKey;
   final OpenSshSecurityKeySigner _securityKeySigner;
   final SshKeyPairParser _keyPairParser;
   final SshPasswordPrompt _passwordPrompt;
@@ -220,11 +225,23 @@ class SshClientFactory {
     if (host.authMethod != SshAuthMethod.privateKey) {
       return null;
     }
+    final sources = [
+      if (host.privateKey.trim().isNotEmpty)
+        (pem: host.privateKey, passphrase: host.passphrase),
+      for (final key in _savedKeysFor(host, SavedKeyKind.privateKey))
+        (pem: key.privateKey, passphrase: key.passphrase),
+    ];
+    if (sources.isEmpty) {
+      throw AppFailure(AppLocalizationsHolder.current.sshErrorSavedKeyMissing);
+    }
     try {
-      final keyPairs = _keyPairParser(
-        host.privateKey,
-        host.passphrase.isEmpty ? null : host.passphrase,
-      );
+      final keyPairs = [
+        for (final source in sources)
+          ..._keyPairParser(
+            source.pem,
+            source.passphrase.isEmpty ? null : source.passphrase,
+          ),
+      ];
       if (keyPairs.any((keyPair) => keyPair is OpenSSHSecurityKeyPair)) {
         throw AppFailure(
           AppLocalizationsHolder.current.hostFormStubUseHardwareKey,
@@ -242,8 +259,23 @@ class SshClientFactory {
     }
   }
 
+  /// The machine's keychain keys of [kind]; references to deleted keys are
+  /// skipped.
+  List<SavedKey> _savedKeysFor(SavedHost host, SavedKeyKind kind) {
+    final resolver = resolveKey;
+    if (resolver == null) return const [];
+    return [
+      for (final id in host.keyIds)
+        if (resolver(id) case final key? when key.kind == kind) key,
+    ];
+  }
+
   List<SSHKeyPair> _hardwareKeyIdentitiesFor(SavedHost host) {
-    final entries = host.effectiveHardwareKeys;
+    final entries = [
+      ...host.effectiveHardwareKeys,
+      for (final key in _savedKeysFor(host, SavedKeyKind.hardwareKey))
+        key.toHardwareKeyEntry(),
+    ];
     if (entries.isEmpty) {
       throw AppFailure(AppLocalizationsHolder.current.sshErrorNoHardwareKeys);
     }

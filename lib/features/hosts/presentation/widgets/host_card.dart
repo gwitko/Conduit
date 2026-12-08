@@ -231,8 +231,10 @@ class HostCard extends StatelessWidget {
         SshAuthMethod.password => l10n.labelPassword,
         SshAuthMethod.privateKey => l10n.hostFormPrivateKey,
         SshAuthMethod.hardwareKey =>
-          host.effectiveHardwareKeys.length > 1
-              ? l10n.hardwareKeysCount(host.effectiveHardwareKeys.length)
+          host.effectiveHardwareKeys.length + host.keyIds.length > 1
+              ? l10n.hardwareKeysCount(
+                  host.effectiveHardwareKeys.length + host.keyIds.length,
+                )
               : l10n.authHardwareKey,
         SshAuthMethod.external => l10n.authExternal,
       };
