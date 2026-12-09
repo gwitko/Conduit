@@ -65,11 +65,24 @@ class SftpBrowserController extends ChangeNotifier {
     required this.host,
     required this.repository,
     required this.fileExport,
+    this.connectionTimeout = const Duration(minutes: 2),
   });
 
   final SavedHost host;
   final SftpRepository repository;
   final FileExport fileExport;
+
+  /// Allows time for host-key, password and hardware-key prompts during startup.
+  final Duration connectionTimeout;
+  SftpConnectionStage _stage = SftpConnectionStage.connecting;
+  Duration? _timedOutAfter;
+  int _attempt = 0;
+  Completer<void>? _cancellation;
+
+  SftpConnectionStage get connectionStage => _stage;
+  Duration? get timedOutAfter => _timedOutAfter;
+  Duration get _requestTimeout =>
+      Duration(seconds: host.connectionTimeoutSeconds);
 
   SftpSession? _session;
   SftpBrowserStatus _status = SftpBrowserStatus.connecting;
@@ -139,32 +152,110 @@ class SftpBrowserController extends ChangeNotifier {
   }
 
   Future<void> connect() async {
+    if (_disposed) return;
+    _cancelAttempt();
+    final attempt = _attempt;
+    final cancellation = Completer<void>();
+    _cancellation = cancellation;
     _status = SftpBrowserStatus.connecting;
+    _stage = SftpConnectionStage.connecting;
+    _timedOutAfter = null;
     _errorMessage = null;
-    _securityKeyMessage = null;
-    await _securityKeySubscription?.cancel();
+    _busy = false;
+    await _stopSecurityKeyStatus();
+    if (!_isCurrent(attempt)) return;
     _securityKeySubscription = SecurityKeyInteraction.instance.messages.listen((
       message,
     ) {
-      if (_status != SftpBrowserStatus.connecting) return;
+      if (!_isCurrent(attempt) || _status != SftpBrowserStatus.connecting) {
+        return;
+      }
       _securityKeyMessage = message;
       _safeNotify();
     });
     _safeNotify();
     try {
-      final session = await repository.connect(host);
-      if (_disposed) {
-        unawaited(session.close());
-        return;
-      }
+      final connecting = repository.connect(
+        host,
+        onProgress: (stage) {
+          if (_isCurrent(attempt)) _setStage(stage);
+        },
+        cancelled: cancellation.future,
+      );
+      // A repository may finish after cancellation. Never leak its late session.
+      unawaited(
+        connecting.then<void>((session) {
+          if (!_isCurrent(attempt)) _closeSession(session);
+        }, onError: (Object error, StackTrace stackTrace) {}),
+      );
+      final session = await _wait(
+        connecting,
+        connectionTimeout,
+        cancellation.future,
+      );
+      if (!_isCurrent(attempt)) return;
       _session = session;
-      final home = await _resolveHome(session);
+      _setStage(SftpConnectionStage.resolvingDirectory);
+      final home = await _wait(
+        _resolveHome(session),
+        _requestTimeout,
+        cancellation.future,
+      );
+      if (!_isCurrent(attempt)) return;
       await _stopSecurityKeyStatus();
+      if (!_isCurrent(attempt)) return;
+      _setStage(SftpConnectionStage.listingDirectory);
       await _load(home);
     } catch (error) {
+      if (!_isCurrent(attempt)) return;
+      _timedOutAfter = error is TimeoutException ? error.duration : null;
+      _cancelAttempt();
       await _stopSecurityKeyStatus();
+      // Retry/disposal may have happened while cancelling the status stream.
+      if (_disposed || _attempt != attempt + 1) return;
       _fail(error);
     }
+  }
+
+  bool _isCurrent(int attempt) => !_disposed && attempt == _attempt;
+
+  void _setStage(SftpConnectionStage stage) {
+    _stage = stage;
+    _securityKeyMessage = null;
+    _safeNotify();
+  }
+
+  Future<T> _wait<T>(
+    Future<T> operation,
+    Duration timeout,
+    Future<void>? cancelled,
+  ) {
+    return (cancelled == null
+            ? operation
+            : Future.any<T>([
+                operation,
+                cancelled.then<T>(
+                  (_) => throw StateError('SFTP attempt cancelled'),
+                ),
+              ]))
+        .timeout(timeout);
+  }
+
+  void _closeSession(SftpSession? session) {
+    if (session != null) {
+      unawaited(session.close().catchError((Object error) {}));
+    }
+  }
+
+  void _cancelAttempt() {
+    _attempt++;
+    final cancellation = _cancellation;
+    _cancellation = null;
+    if (cancellation != null && !cancellation.isCompleted) {
+      cancellation.complete();
+    }
+    _closeSession(_session);
+    _session = null;
   }
 
   Future<void> open(SftpEntry entry) async {
@@ -319,7 +410,9 @@ class SftpBrowserController extends ChangeNotifier {
       throw AppFailure(AppLocalizationsHolder.current.sftpErrorNotConnected);
     }
     if (_busy) {
-      throw AppFailure(AppLocalizationsHolder.current.sftpErrorTransferInProgress);
+      throw AppFailure(
+        AppLocalizationsHolder.current.sftpErrorTransferInProgress,
+      );
     }
     _busy = true;
     _safeNotify();
@@ -367,7 +460,10 @@ class SftpBrowserController extends ChangeNotifier {
         },
       );
     } catch (error) {
-      throw AppFailure(AppLocalizationsHolder.current.sftpErrorUploadFailed(file.name), error);
+      throw AppFailure(
+        AppLocalizationsHolder.current.sftpErrorUploadFailed(file.name),
+        error,
+      );
     }
   }
 
@@ -388,36 +484,42 @@ class SftpBrowserController extends ChangeNotifier {
 
   Future<void> _load(String path) async {
     final session = _session;
-    if (session == null) {
-      return;
-    }
+    if (session == null) return;
+    final attempt = _attempt;
     _busy = true;
     _safeNotify();
     try {
-      final entries = await session.list(path);
-      if (_disposed) return;
+      final entries = await _wait(
+        session.list(path),
+        _requestTimeout,
+        _cancellation?.future,
+      );
+      if (!_isCurrent(attempt)) return;
       _path = path;
       _entries = entries;
       _status = SftpBrowserStatus.ready;
       _errorMessage = null;
     } catch (error) {
-      if (_disposed) return;
-      if (_status == SftpBrowserStatus.connecting) {
-        _fail(error);
-        return;
-      }
+      if (!_isCurrent(attempt)) return;
       rethrow;
     } finally {
-      _busy = false;
-      _safeNotify();
+      if (_isCurrent(attempt)) {
+        _busy = false;
+        _safeNotify();
+      }
     }
   }
 
   Future<void> _reload(String path) async {
     final session = _session;
     if (session == null) return;
-    final entries = await session.list(path);
-    if (_disposed) return;
+    final attempt = _attempt;
+    final entries = await _wait(
+      session.list(path),
+      _requestTimeout,
+      _cancellation?.future,
+    );
+    if (!_isCurrent(attempt)) return;
     _entries = entries;
   }
 
@@ -524,13 +626,9 @@ class SftpBrowserController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _cancelAttempt();
     unawaited(_securityKeySubscription?.cancel());
     _securityKeySubscription = null;
-    final session = _session;
-    _session = null;
-    if (session != null) {
-      unawaited(session.close());
-    }
     super.dispose();
   }
 }

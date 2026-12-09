@@ -1352,6 +1352,26 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get sftpConnecting => '正在连接 SSH 服务器…';
+
+  @override
+  String get sftpAuthenticating => '正在进行 SSH 身份验证并验证主机密钥…';
+
+  @override
+  String get sftpStartingSubsystem => '正在启动 SFTP 子系统…';
+
+  @override
+  String get sftpResolvingDirectory => '正在解析起始目录…';
+
+  @override
+  String get sftpReadingDirectory => '正在读取目录…';
+
+  @override
+  String sftpTimeoutAtStage(int seconds, String stage) {
+    return '等待 $seconds 秒后仍未收到响应。\n最后步骤：$stage\n请检查服务器和网络，然后重试。';
+  }
+
+  @override
   String get sftpOpening => '正在打开文件…';
 
   @override

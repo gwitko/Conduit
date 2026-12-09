@@ -2588,6 +2588,42 @@ abstract class AppLocalizations {
   /// **'Update packages from inside the shell with  {command} . '**
   String localShellUpdateHint(String command);
 
+  /// No description provided for @sftpConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the SSH server…'**
+  String get sftpConnecting;
+
+  /// No description provided for @sftpAuthenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating SSH and verifying the host key…'**
+  String get sftpAuthenticating;
+
+  /// No description provided for @sftpStartingSubsystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the SFTP subsystem…'**
+  String get sftpStartingSubsystem;
+
+  /// No description provided for @sftpResolvingDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolving the starting directory…'**
+  String get sftpResolvingDirectory;
+
+  /// No description provided for @sftpReadingDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the directory…'**
+  String get sftpReadingDirectory;
+
+  /// No description provided for @sftpTimeoutAtStage.
+  ///
+  /// In en, this message translates to:
+  /// **'No response after {seconds} seconds.\nLast step: {stage}\nCheck the server and network, then retry.'**
+  String sftpTimeoutAtStage(int seconds, String stage);
+
   /// No description provided for @sftpOpening.
   ///
   /// In en, this message translates to:

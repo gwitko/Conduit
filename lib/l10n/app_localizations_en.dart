@@ -1427,6 +1427,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sftpConnecting => 'Connecting to the SSH server…';
+
+  @override
+  String get sftpAuthenticating =>
+      'Authenticating SSH and verifying the host key…';
+
+  @override
+  String get sftpStartingSubsystem => 'Starting the SFTP subsystem…';
+
+  @override
+  String get sftpResolvingDirectory => 'Resolving the starting directory…';
+
+  @override
+  String get sftpReadingDirectory => 'Reading the directory…';
+
+  @override
+  String sftpTimeoutAtStage(int seconds, String stage) {
+    return 'No response after $seconds seconds.\nLast step: $stage\nCheck the server and network, then retry.';
+  }
+
+  @override
   String get sftpOpening => 'Opening files…';
 
   @override
