@@ -5,6 +5,7 @@ import 'package:conduit/core/theme/terminal_appearance.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/presentation/hosts_controller.dart';
+import 'package:conduit/features/terminal/domain/terminal_notification.dart';
 import 'package:conduit/features/terminal/presentation/terminal_session_controller.dart';
 import 'package:conduit/features/terminal/presentation/terminal_widget_screen.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
@@ -92,6 +93,16 @@ class TerminalActivityTracker {
     _changes.clear();
     return true;
   }
+
+  /// The session sent its own notification (`OSC 9` or `OSC 777`). It
+  /// always shows, and a bell right after it, as agents often send both,
+  /// does not replace it with a generic one.
+  void notified(DateTime now) {
+    _lastBell = now;
+    _working = false;
+    _waiting = true;
+    _changes.clear();
+  }
 }
 
 /// Feeds the Android home-screen terminal widget and the "waiting"
@@ -114,6 +125,8 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   TerminalWidgetScreen? _screen;
   final MethodChannel _channel;
   final Map<TerminalSessionController, TerminalActivityTracker> _trackers = {};
+  final Map<TerminalSessionController, StreamSubscription<TerminalNotification>>
+  _notificationSubscriptions = {};
   final List<String> _pendingOpens = [];
   Timer? _timer;
   bool _started = false;
@@ -209,7 +222,10 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     final sessions = _workspace.sessions.toSet();
     _trackers.removeWhere((session, _) {
       final gone = !sessions.contains(session);
-      if (gone) _invoke('cancelWaiting', {'hostId': session.host.id});
+      if (gone) {
+        _invoke('cancelWaiting', {'hostId': session.host.id});
+        unawaited(_notificationSubscriptions.remove(session)?.cancel());
+      }
       return gone;
     });
     for (final session in sessions) {
@@ -224,6 +240,13 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
           _notifyWaiting(session);
         }
       };
+      _notificationSubscriptions[session] = session.notifications.listen((
+        notification,
+      ) {
+        if (_inForeground) return;
+        tracker.notified(DateTime.now());
+        _notifyWaiting(session, notification);
+      });
     }
     _push();
   }
@@ -242,7 +265,10 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
     _push();
   }
 
-  void _notifyWaiting(TerminalSessionController session) {
+  void _notifyWaiting(
+    TerminalSessionController session, [
+    TerminalNotification? notification,
+  ]) {
     final lines = visibleLines(session.terminal);
     _invoke('notifyWaiting', {
       'hostId': session.host.id,
@@ -250,6 +276,8 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
       'line': lines
           .lastWhere((line) => line.trim().isNotEmpty, orElse: () => '')
           .trim(),
+      if (notification != null) 'message': notification.body,
+      if (notification?.title != null) 'heading': notification!.title,
     });
   }
 
@@ -350,6 +378,10 @@ class TerminalHomeWidget extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _timer?.cancel();
+    for (final subscription in _notificationSubscriptions.values) {
+      unawaited(subscription.cancel());
+    }
+    _notificationSubscriptions.clear();
     if (_started) {
       WidgetsBinding.instance.removeObserver(this);
       _workspace.removeListener(_syncSessions);

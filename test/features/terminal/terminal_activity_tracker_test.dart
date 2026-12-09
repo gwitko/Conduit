@@ -58,6 +58,14 @@ void main() {
       expect(tracker.bell(at(60)), isTrue);
     });
 
+    test('a bell right after a program notification does not notify', () {
+      final tracker = TerminalActivityTracker()..reset(0);
+      tracker.notified(at(1));
+      expect(tracker.waiting, isTrue);
+      expect(tracker.bell(at(2)), isFalse);
+      expect(tracker.bell(at(60)), isTrue);
+    });
+
     test('new work after waiting clears waiting', () {
       final tracker = TerminalActivityTracker()..reset(0);
       for (var i = 1; i <= 3; i++) {

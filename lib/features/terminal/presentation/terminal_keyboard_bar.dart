@@ -238,6 +238,8 @@ class TerminalKeyboardBar extends StatelessWidget {
         _sendKey(TerminalKey.escape);
       case TerminalKeyboardAction.tab:
         _sendKey(TerminalKey.tab);
+      case TerminalKeyboardAction.backTab:
+        _sendText('\x1b[Z');
       case TerminalKeyboardAction.home:
         _sendKey(TerminalKey.home);
       case TerminalKeyboardAction.end:

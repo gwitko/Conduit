@@ -103,7 +103,7 @@ void main() {
     await tester.tap(key('Esc').last);
     await tester.tap(key('Tab').last);
     await tester.pump();
-    await tester.tap(key('Home').last);
+    await tester.tap(key('⇧Tab').last);
     await tester.pump();
 
     expect(
@@ -111,7 +111,7 @@ void main() {
       [
         TerminalKeyboardAction.escape,
         TerminalKeyboardAction.tab,
-        TerminalKeyboardAction.home,
+        TerminalKeyboardAction.backTab,
       ],
     );
   });

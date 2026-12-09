@@ -90,12 +90,17 @@ enum TerminalKeyboardAction {
   /// Dictates into the compose bar through the installed speech recognizer
   /// (#112). Opt-in: never added to rows on its own.
   voice,
+
+  /// Shift+Tab, which coding agents like Claude Code and Codex use to switch
+  /// modes. Opt-in.
+  backTab,
 }
 
 /// Built-in keys that stay out of the key rows until the user adds them,
 /// unlike new keys in general, which are appended once after an update.
 const optInTerminalKeyboardActions = <TerminalKeyboardAction>{
   TerminalKeyboardAction.voice,
+  TerminalKeyboardAction.backTab,
 };
 
 enum TerminalKeyboardItemKind { builtIn, customText, customControl }
@@ -410,5 +415,6 @@ extension TerminalKeyboardActionDetails on TerminalKeyboardAction {
     TerminalKeyboardAction.keyboard => 'Keyboard',
     TerminalKeyboardAction.upload => 'Upload',
     TerminalKeyboardAction.voice => 'Voice',
+    TerminalKeyboardAction.backTab => '⇧Tab',
   };
 }

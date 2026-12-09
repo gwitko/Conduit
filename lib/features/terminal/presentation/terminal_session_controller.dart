@@ -13,6 +13,7 @@ import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
 import 'package:conduit/features/terminal/domain/terminal_inline_image.dart';
+import 'package:conduit/features/terminal/domain/terminal_notification.dart';
 import 'package:conduit/features/terminal/domain/terminal_string_sequence_filter.dart';
 import 'package:conduit/features/terminal/presentation/terminal_keyboard_controller.dart';
 import 'package:conduit_vt/conduit_vt.dart';
@@ -54,6 +55,7 @@ class TerminalSessionController extends ChangeNotifier {
   final _terminalPaintNotifier = ChangeNotifier();
   final Stopwatch _inputClock = Stopwatch()..start();
   final _inlineImages = StreamController<TerminalInlineImage>.broadcast();
+  final _notifications = StreamController<TerminalNotification>.broadcast();
 
   TerminalConnectionStatus _status = TerminalConnectionStatus.idle;
   SshTerminalSession? _session;
@@ -88,6 +90,9 @@ class TerminalSessionController extends ChangeNotifier {
 
   /// Images the remote program sent with the iTerm2 inline image sequence.
   Stream<TerminalInlineImage> get inlineImages => _inlineImages.stream;
+
+  /// Notifications the remote program sent with `OSC 9` or `OSC 777`.
+  Stream<TerminalNotification> get notifications => _notifications.stream;
 
   final _bannerLinks = StreamController<String>.broadcast();
 
@@ -450,7 +455,25 @@ class TerminalSessionController extends ChangeNotifier {
     terminal.onPrivateOSC = (code, args) {
       final image = TerminalInlineImage.tryParseOsc(code, args);
       if (image != null && !_disposed) _inlineImages.add(image);
+      final notification = TerminalNotification.tryParseOsc(code, args);
+      if (notification != null && !_disposed) {
+        _notifications.add(notification);
+      }
     };
+  }
+
+  bool? _focused;
+
+  /// Tells a program that asked for focus reports (mode 1004), such as
+  /// Codex, whether you are looking at this session. Codex only notifies
+  /// once it knows you have looked away.
+  void setFocused(bool focused) {
+    if (_focused == focused) return;
+    _focused = focused;
+    final session = _session;
+    if (session == null || !terminal.reportFocusMode) return;
+    final report = focused ? '\x1b[I' : '\x1b[O';
+    unawaited(session.send(utf8.encode(report)).catchError(_handleStreamError));
   }
 
   void _sendTerminalOutput(String data) {
@@ -611,6 +634,7 @@ class TerminalSessionController extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     unawaited(_inlineImages.close());
+    unawaited(_notifications.close());
     unawaited(_bannerLinks.close());
     _connectionGeneration += 1;
     _resizeTimer?.cancel();

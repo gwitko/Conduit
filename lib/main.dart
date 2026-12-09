@@ -38,6 +38,7 @@ import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/terminal_background_keepalive.dart';
+import 'package:conduit/features/terminal/presentation/terminal_focus_reporter.dart';
 import 'package:conduit/features/terminal/presentation/terminal_home_widget.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:flutter/foundation.dart';
@@ -201,6 +202,7 @@ class ConduitApp extends StatefulWidget {
 
 class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
   final _backgroundKeepalive = const TerminalBackgroundKeepalive();
+  late final _focusReporter = TerminalFocusReporter(widget.workspaceController);
   AppLifecycleState _lifecycleState = AppLifecycleState.resumed;
   bool _keepaliveRunning = false;
   int _keepaliveSessionCount = 0;
@@ -215,6 +217,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
     _syncTerminalPreferences();
     unawaited(widget.sshLinkController.start());
     unawaited(widget.terminalHomeWidget?.start());
+    _focusReporter.start();
   }
 
   void _syncTerminalPreferences() {
@@ -279,6 +282,7 @@ class _ConduitAppState extends State<ConduitApp> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     widget.workspaceController.removeListener(_syncBackgroundKeepalive);
     widget.themeController.removeListener(_syncTerminalPreferences);
+    _focusReporter.dispose();
     unawaited(_backgroundKeepalive.stop());
     super.dispose();
   }

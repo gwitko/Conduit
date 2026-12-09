@@ -144,6 +144,8 @@ class MainActivity : FlutterFragmentActivity() {
                         call.argument<String>("hostId") ?: "",
                         call.argument<String>("title") ?: "Session",
                         call.argument<String>("line") ?: "",
+                        call.argument<String>("message"),
+                        call.argument<String>("heading"),
                     )
                     result.success(null)
                 }
