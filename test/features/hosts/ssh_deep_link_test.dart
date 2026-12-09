@@ -160,7 +160,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Machine already saved'), findsNothing);
-    expect(find.text('Saved machines'), findsOneWidget);
+    expect(find.text('Remote'), findsOneWidget);
   });
 
   testWidgets('a malformed link leaves the machine list alone', (tester) async {
@@ -174,6 +174,6 @@ void main() {
     await pumpApp(tester, FakeHostsRepository());
 
     expect(find.text('New machine'), findsNothing);
-    expect(find.text('Saved machines'), findsOneWidget);
+    expect(find.text('Remote'), findsOneWidget);
   });
 }

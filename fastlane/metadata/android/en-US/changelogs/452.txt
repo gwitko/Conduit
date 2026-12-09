@@ -1,0 +1,3 @@
+New look: a practical home screen, a Settings page, and a key row editor where you drag keys between rows and add them from a picker.
+Terminal: tabs sit in a slimmer header, so the terminal gets more room. Voice input in compose and an optional mic key.
+Fixes: Alt keys, multi-line paste, tmux redraws and selection over scrollback.

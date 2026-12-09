@@ -2,12 +2,10 @@ import 'dart:async';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/l10n/locale_controller.dart';
-import 'package:conduit/core/presentation/about_sheet.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
-import 'package:conduit/core/presentation/language_sheet.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
-import 'package:conduit/core/presentation/theme_sheet.dart';
+import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
@@ -31,6 +29,7 @@ import 'package:conduit/features/local_shell/presentation/local_shell_controller
 import 'package:conduit/features/local_shell/presentation/local_shell_instance_page.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_setup_page.dart';
 import 'package:conduit/features/local_shell/presentation/widgets/local_shell_section.dart';
+import 'package:conduit/features/settings/presentation/settings_page.dart';
 import 'package:conduit/features/sftp/domain/file_export.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/upload_manifest.dart';
@@ -46,6 +45,7 @@ import 'package:conduit/features/terminal/presentation/terminal_page.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit/features/terminal/presentation/trusted_keys_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:uuid/uuid.dart';
 
@@ -104,6 +104,20 @@ class _HostsPageState extends State<HostsPage> {
   bool _handlingWidgetOpen = false;
   String _query = '';
   String? _selectedTag;
+  bool _fabExtended = true;
+
+  /// Shrinks the New machine button while scrolling down the list and
+  /// extends it again when scrolling back up.
+  bool _handleScroll(UserScrollNotification notification) {
+    if (notification.depth != 0) return false;
+    final extend = switch (notification.direction) {
+      ScrollDirection.reverse => false,
+      ScrollDirection.forward => true,
+      ScrollDirection.idle => _fabExtended,
+    };
+    if (extend != _fabExtended) setState(() => _fabExtended = extend);
+    return false;
+  }
 
   @override
   void initState() {
@@ -214,19 +228,18 @@ class _HostsPageState extends State<HostsPage> {
     final connect = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Machine already saved'),
+        title: Text(context.l10n.hostsAlreadySavedTitle),
         content: Text(
-          '${existing.name} is already saved as ${existing.endpoint}. '
-          'Connect to it instead of adding a copy?',
+          context.l10n.hostsAlreadySavedBody(existing.name, existing.endpoint),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.actionCancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Connect'),
+            child: Text(context.l10n.actionConnect),
           ),
         ],
       ),
@@ -275,7 +288,7 @@ class _HostsPageState extends State<HostsPage> {
               widget.hostsController.hosts.isEmpty;
           return hideFab
               ? const SizedBox.shrink()
-              : ConnectionFab(onTap: _openForm);
+              : ConnectionFab(onTap: _openForm, extended: _fabExtended);
         },
       ),
       body: ConduitBackdrop(
@@ -285,78 +298,89 @@ class _HostsPageState extends State<HostsPage> {
           child: RefreshIndicator(
             color: Theme.of(context).colorScheme.primary,
             onRefresh: widget.hostsController.load,
-            child: CustomScrollView(
-              slivers: [
-                SliverToBoxAdapter(
-                  child: ListenableBuilder(
+            child: NotificationListener<UserScrollNotification>(
+              onNotification: _handleScroll,
+              child: CustomScrollView(
+                slivers: [
+                  SliverAppBar(
+                    pinned: true,
+                    backgroundColor: palette.canvasFor(
+                      Theme.of(context).brightness,
+                    ),
+                    titleSpacing: 20,
+                    title: Text(context.l10n.labelMachines),
+                    actions: [
+                      IconButton(
+                        tooltip: context.l10n.hostsLock,
+                        onPressed: _lock,
+                        icon: const Icon(Icons.lock_outline_rounded),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.settingsTitle,
+                        onPressed: _openSettings,
+                        icon: const Icon(Icons.settings_outlined),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
+                  SliverToBoxAdapter(
+                    child: ListenableBuilder(
+                      listenable: widget.workspaceController,
+                      builder: (context, _) {
+                        final count =
+                            widget.workspaceController.sessions.length;
+                        if (count == 0) {
+                          return const SizedBox(height: 4);
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          child: ResumeSessionsCard(
+                            activeSessionCount: count,
+                            onOpenSessions: _openTerminalWorkspace,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: ListenableBuilder(
+                      listenable: Listenable.merge([
+                        widget.workspaceController,
+                        widget.themeController,
+                      ]),
+                      builder: (context, _) {
+                        if (!widget.themeController.showLocalShell) {
+                          return const SizedBox.shrink();
+                        }
+                        final activeInstanceIds = widget
+                            .workspaceController
+                            .sessions
+                            .map(
+                              (session) => localShellInstanceIdFromHostId(
+                                session.host.id,
+                              ),
+                            )
+                            .whereType<String>()
+                            .toSet();
+                        return LocalShellSection(
+                          controller: widget.localShellController,
+                          activeInstanceIds: activeInstanceIds,
+                          onAdd: _openLocalShellSetup,
+                          onOpenInstance: _openLocalSession,
+                          onManageInstance: _openLocalShellInstance,
+                        );
+                      },
+                    ),
+                  ),
+                  ListenableBuilder(
                     listenable: Listenable.merge([
                       widget.hostsController,
                       widget.workspaceController,
                     ]),
-                    builder: (context, _) {
-                      return HostsHero(
-                        hostCount: widget.hostsController.hosts.length,
-                        activeSessionCount:
-                            widget.workspaceController.sessions.length,
-                        onLanguage: () => showLanguageSheet(
-                          context: context,
-                          controller: widget.localeController,
-                        ),
-                        onAppearance: () => showThemeSheet(
-                          context: context,
-                          controller: widget.themeController,
-                          backupService: widget.backupService,
-                        ),
-                        onTrustedKeys: _openTrustedKeys,
-                        onKeys: widget.keychainController == null
-                            ? null
-                            : _openKeys,
-                        onLock: _lock,
-                        onAbout: () => showAboutConduitSheet(context: context),
-                        onOpenSessions: widget.workspaceController.hasSessions
-                            ? _openTerminalWorkspace
-                            : null,
-                      );
-                    },
+                    builder: (context, _) => _buildBody(context),
                   ),
-                ),
-                SliverToBoxAdapter(
-                  child: ListenableBuilder(
-                    listenable: Listenable.merge([
-                      widget.workspaceController,
-                      widget.themeController,
-                    ]),
-                    builder: (context, _) {
-                      if (!widget.themeController.showLocalShell) {
-                        return const SizedBox.shrink();
-                      }
-                      final activeInstanceIds = widget
-                          .workspaceController
-                          .sessions
-                          .map(
-                            (session) =>
-                                localShellInstanceIdFromHostId(session.host.id),
-                          )
-                          .whereType<String>()
-                          .toSet();
-                      return LocalShellSection(
-                        controller: widget.localShellController,
-                        activeInstanceIds: activeInstanceIds,
-                        onAdd: _openLocalShellSetup,
-                        onOpenInstance: _openLocalSession,
-                        onManageInstance: _openLocalShellInstance,
-                      );
-                    },
-                  ),
-                ),
-                ListenableBuilder(
-                  listenable: Listenable.merge([
-                    widget.hostsController,
-                    widget.workspaceController,
-                  ]),
-                  builder: (context, _) => _buildBody(context),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -419,25 +443,18 @@ class _HostsPageState extends State<HostsPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const _MachineSectionHeader(),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: HostSearchField(
-                        controller: _searchController,
-                        onChanged: (value) => setState(() => _query = value),
-                        hasContent: _query.isNotEmpty || _selectedTag != null,
-                        onClear: _clearFilters,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _HostSortMenu(
-                      value: controller.sortMode,
-                      onChanged: widget.hostsController.setSortMode,
-                    ),
-                  ],
+                _MachineSectionHeader(
+                  trailing: _HostSortMenu(
+                    value: controller.sortMode,
+                    onChanged: widget.hostsController.setSortMode,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                HostSearchField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  hasContent: _query.isNotEmpty || _selectedTag != null,
+                  onClear: _clearFilters,
                 ),
                 if (tags.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -698,6 +715,20 @@ class _HostsPageState extends State<HostsPage> {
     );
   }
 
+  Future<void> _openSettings() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsPage(
+          themeController: widget.themeController,
+          localeController: widget.localeController,
+          backupService: widget.backupService,
+          onTrustedKeys: _openTrustedKeys,
+          onKeys: widget.keychainController == null ? null : _openKeys,
+        ),
+      ),
+    );
+  }
+
   Future<void> _openTrustedKeys() async {
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -880,27 +911,16 @@ class _HostsPageState extends State<HostsPage> {
 }
 
 class _MachineSectionHeader extends StatelessWidget {
-  const _MachineSectionHeader();
+  const _MachineSectionHeader({this.trailing});
+
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.l10n.hostsSavedMachines,
-          style: theme.textTheme.titleLarge,
-        ),
-        const SizedBox(height: 2),
-        Text(
-          context.l10n.hostsSavedMachinesHint,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
+    return ExpressiveSectionHeader(
+      title: context.l10n.hostsSavedMachines,
+      padding: const EdgeInsetsDirectional.only(start: 4),
+      action: SizedBox(height: 48, child: trailing),
     );
   }
 }
@@ -917,10 +937,6 @@ class _HostSortMenu extends StatelessWidget {
       tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
-      style: IconButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
-        minimumSize: const Size(52, 52),
-      ),
       icon: const Icon(Icons.sort_rounded),
       itemBuilder: (context) => [
         for (final mode in HostListSortMode.values)

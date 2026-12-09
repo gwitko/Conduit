@@ -101,11 +101,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: a387ce8ad3ec222b90ba93918653339b1629bee6
-      resolved-ref: a387ce8ad3ec222b90ba93918653339b1629bee6
+      ref: ef7538e055d2adefe6875206e6a07343c4e1aad2
+      resolved-ref: ef7538e055d2adefe6875206e6a07343c4e1aad2
       url: "https://github.com/gwitko/conduit_vt.git"
     source: git
-    version: "0.1.1"
+    version: "0.2.1"
   connectivity_plus:
     dependency: "direct main"
     description:
@@ -166,10 +166,10 @@ packages:
     dependency: "direct main"
     description:
       name: dart_mosh
-      sha256: "3301f3c6537e265bc70cc703105657a401088fd405cbc9776b12da3a2124a52d"
+      sha256: "7de19e20463451b9c2a7f683aefb960831727381e1e1c96a00b2c10eae919653"
       url: "https://pub.dev"
     source: hosted
-    version: "0.0.4"
+    version: "0.1.0"
   dartssh2:
     dependency: "direct main"
     description:

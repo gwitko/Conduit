@@ -10,8 +10,24 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// `1.5.0 (43)`, from the version Flutter embeds at build time.
-String get _versionLabel => '${appBuildName ?? '?'} (${appBuildNumber ?? '?'})';
+/// The commit of a local dev build, passed as
+/// `--dart-define=CONDUIT_COMMIT=<short sha>`. Empty in release builds.
+const conduitBuildCommit = String.fromEnvironment('CONDUIT_COMMIT');
+
+/// ` · dev abc1234` for a dev build, nothing for a release.
+String get _devSuffix =>
+    conduitBuildCommit.isEmpty ? '' : ' · dev $conduitBuildCommit';
+
+/// `1.5.0 (43)`, from the version Flutter embeds at build time, plus the
+/// commit on dev builds.
+String get _versionLabel =>
+    '${appBuildName ?? '?'} (${appBuildNumber ?? '?'})$_devSuffix';
+
+/// "Version 1.5.0 (43)", with the commit on dev builds, so a glance tells
+/// which build is installed.
+String conduitVersionText(BuildContext context) =>
+    context.l10n.aboutVersion(appBuildName ?? '?', appBuildNumber ?? '?') +
+    _devSuffix;
 
 const _repoUrl = 'https://github.com/gwitko/Conduit';
 const _issuesUrl = 'https://github.com/gwitko/Conduit/issues/new';
@@ -50,8 +66,24 @@ Future<String> conduitDebugInfo() async {
   ].join('\n');
 }
 
+/// About Conduit as a page, opened from Settings.
+class AboutPage extends StatelessWidget {
+  const AboutPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.aboutTitle)),
+      body: const _AboutSheet(asPage: true),
+    );
+  }
+}
+
 class _AboutSheet extends StatefulWidget {
-  const _AboutSheet();
+  const _AboutSheet({this.asPage = false});
+
+  /// Inside [AboutPage], whose app bar carries the title.
+  final bool asPage;
 
   @override
   State<_AboutSheet> createState() => _AboutSheetState();
@@ -83,6 +115,7 @@ class _AboutSheetState extends State<_AboutSheet> {
     final scheme = theme.colorScheme;
     final l10n = context.l10n;
     return SafeArea(
+      top: !widget.asPage,
       bottom: shouldApplyBottomSafeArea(context),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
@@ -163,21 +196,20 @@ class _AboutSheetState extends State<_AboutSheet> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.aboutTitle,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Text(
-                    l10n.aboutVersion(
-                      appBuildName ?? '?',
-                      appBuildNumber ?? '?',
+                if (!widget.asPage) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      l10n.aboutTitle,
+                      style: theme.textTheme.headlineSmall,
                     ),
+                  ),
+                  const SizedBox(height: 4),
+                ],
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    conduitVersionText(context),
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),

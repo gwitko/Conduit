@@ -29,7 +29,8 @@ Termux package recipes, and the Conduit-side binary rewrite notes are included u
 | `libandroid-shmem.so` | [libandroid-shmem](https://github.com/termux/libandroid-shmem) | 0.7 | [`libandroid-shmem notice`](third_party/notices/libandroid-shmem.txt) |
 | `libandroid-selinux.so` | libandroid-selinux (AOSP libselinux port) | 14.0.0.11-1 | [`libandroid-selinux notice`](third_party/notices/libandroid-selinux.txt) |
 | `libpcre2-8.so` | [PCRE2](https://github.com/PCRE2Project/pcre2) | 10.47 | [`PCRE2 notice`](third_party/notices/pcre2.txt) |
-| `libacl.so`, `libattr.so` | acl/attr (GNU tar deps) | 2.5.2-1 | [`LGPL-2.1-or-later`](third_party/licenses/LGPL-2.1-or-later.txt) |
+| `libacl.so` | [acl](https://savannah.nongnu.org/projects/acl) (GNU tar dep) | 2.3.2 | [`LGPL-2.1-or-later`](third_party/licenses/LGPL-2.1-or-later.txt) |
+| `libattr.so` | [attr](https://savannah.nongnu.org/projects/attr) (acl dep) | 2.5.2-1 | [`LGPL-2.1-or-later`](third_party/licenses/LGPL-2.1-or-later.txt) |
 | `libiconv.so`, `libcharset.so` | [GNU libiconv](https://www.gnu.org/software/libiconv/) | 1.18-1 | [`LGPL-2.1-or-later`](third_party/licenses/LGPL-2.1-or-later.txt) |
 | `libandroid-glob.so` | libandroid-glob (Termux package) | 0.6-3 | [`libandroid-glob notice`](third_party/notices/libandroid-glob.txt) |
 

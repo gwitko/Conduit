@@ -201,6 +201,243 @@ class AppLocalizationsZh extends AppLocalizations {
   String get securityKeyPinBody => '请输入硬件安全密钥的 PIN 码。';
 
   @override
+  String get settingsTitle => '设置';
+
+  @override
+  String get settingsSectionGeneral => '通用';
+
+  @override
+  String get settingsSectionSecurity => '安全';
+
+  @override
+  String get settingsSectionData => '数据';
+
+  @override
+  String get settingsSectionAbout => '关于';
+
+  @override
+  String get settingsAppearanceHint => '主题、配色和主屏幕';
+
+  @override
+  String get settingsTerminalHint => '字体、附加键、鼠标和标签页';
+
+  @override
+  String get settingsKeysHint => '用于登录的密钥：SSH、安全密钥、新设备';
+
+  @override
+  String get settingsTrustedKeysHint => '你信任的服务器，按主机密钥或证书颁发机构';
+
+  @override
+  String get actionConnect => '连接';
+
+  @override
+  String get hostsAlreadySavedTitle => '机器已保存';
+
+  @override
+  String hostsAlreadySavedBody(String name, String endpoint) {
+    return '$name 已保存为 $endpoint。要直接连接它，而不是再添加一份吗？';
+  }
+
+  @override
+  String get sshPasswordAfterKeyHelper => '服务器在密钥认证之后要求输入此密码。';
+
+  @override
+  String get terminalUploadReadFailed => '无法读取所选文件。';
+
+  @override
+  String get uploadTitleConfirming => '上传到服务器';
+
+  @override
+  String get uploadTitleConnecting => '正在连接…';
+
+  @override
+  String get uploadTitleUploading => '正在上传…';
+
+  @override
+  String get uploadTitleSuccess => '已上传';
+
+  @override
+  String get uploadTitleFailed => '上传失败';
+
+  @override
+  String get uploadTitleCancelled => '上传已取消';
+
+  @override
+  String get uploadFailedBody => '上传失败。未插入任何内容；已上传的文件仍保留在服务器上。';
+
+  @override
+  String get uploadCopyPaths => '复制路径';
+
+  @override
+  String get uploadPathsCopied => '已复制远程路径。';
+
+  @override
+  String get uploadInsertPath => '插入路径';
+
+  @override
+  String uploadProgress(String sent, String total) {
+    return '$sent / $total';
+  }
+
+  @override
+  String get hardwareKeyChooseResident => '选择驻留密钥';
+
+  @override
+  String get keySourceFromKey => '从密钥读取';
+
+  @override
+  String get hostFormPasswordAfterKey => '密钥之后的密码（可选）';
+
+  @override
+  String get hostFormPasswordAfterKeyHint =>
+      '仅在服务器在密钥之后还要求密码时发送，例如 AuthenticationMethods publickey,password。留空则在连接时询问。';
+
+  @override
+  String get hostFormUploadDirectory => '上传目录';
+
+  @override
+  String get hostFormUploadDirectoryHint =>
+      '按键行中上传键存放手机文件的位置。留空则使用 ~/.conduit/uploads，每天一个文件夹。';
+
+  @override
+  String get hostFormUploadCleanup => '多久后删除我的上传';
+
+  @override
+  String get hostFormUploadCleanupHint => '只会删除 Conduit 自己上传的文件，在下次上传到这台机器时执行。';
+
+  @override
+  String get hostFormUploadCleanupNever => '从不';
+
+  @override
+  String hostFormUploadCleanupDays(int days) {
+    return '$days 天';
+  }
+
+  @override
+  String get bastionTitle => 'SSH 跳板机';
+
+  @override
+  String get bastionCaption => '此机器的可选跳板主机，类似 ssh -J。';
+
+  @override
+  String get bastionEnable => '通过跳板机连接';
+
+  @override
+  String get bastionEnableHint => '访问只能通过跳板主机到达的机器。';
+
+  @override
+  String get bastionSource => '跳板机来源';
+
+  @override
+  String get bastionSourceHint => '复用已保存的机器，或在下方输入一次性的跳板机。';
+
+  @override
+  String get bastionManual => '手动配置';
+
+  @override
+  String get bastionMissing => '机器不存在';
+
+  @override
+  String get bastionHost => '跳板机主机或 IP';
+
+  @override
+  String get bastionUsername => '跳板机用户名';
+
+  @override
+  String get bastionAuth => '跳板机认证方式';
+
+  @override
+  String get bastionPassword => '跳板机密码';
+
+  @override
+  String get bastionPrivateKey => '跳板机私钥';
+
+  @override
+  String get bastionPassphrase => '跳板机密钥口令';
+
+  @override
+  String get bastionPassphraseHint => '可选。未加密的密钥请留空。';
+
+  @override
+  String get terminalVoiceUnavailable => '未安装语音输入应用。';
+
+  @override
+  String get actionUndo => '撤销';
+
+  @override
+  String get keyRowsHint => '点按按键可修改。长按拖动可移动，也可拖到其他行。更改会自动保存。';
+
+  @override
+  String get keyRowsPreview => '预览';
+
+  @override
+  String get keyRowsAddKey => '添加按键';
+
+  @override
+  String get keyRowsShorter => '降低行高';
+
+  @override
+  String get keyRowsTaller => '增加行高';
+
+  @override
+  String get keyRowsMoveUp => '上移此行';
+
+  @override
+  String get keyRowsMoveDown => '下移此行';
+
+  @override
+  String get keyRowsRowOptions => '行选项';
+
+  @override
+  String get keyRowsEmpty => '此行为空。请添加按键，否则离开时将删除此行。';
+
+  @override
+  String get keyRowsResetDone => '按键行已恢复默认';
+
+  @override
+  String get keyMoveLeft => '左移';
+
+  @override
+  String get keyMoveRight => '右移';
+
+  @override
+  String keyMoveToRow(int index) {
+    return '移到第 $index 行';
+  }
+
+  @override
+  String keyPickerTitle(int index) {
+    return '添加按键到第 $index 行';
+  }
+
+  @override
+  String get keyPickerInUse => '已在某一行中';
+
+  @override
+  String get keyGroupEssentials => '常用';
+
+  @override
+  String get keyGroupNavigation => '导航';
+
+  @override
+  String get keyGroupControl => '控制键';
+
+  @override
+  String get keyGroupSymbols => '符号';
+
+  @override
+  String get keyGroupTools => '工具';
+
+  @override
+  String get keyGroupTmux => 'tmux';
+
+  @override
+  String get keyGroupCustom => '自定义';
+
+  @override
+  String get keyCustomHint => '发送文本、命令或任意 Ctrl 组合键';
+
+  @override
   String get languageTitle => '语言';
 
   @override
@@ -336,18 +573,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceRunOnConnect => '连接时执行';
 
   @override
-  String appearanceKeyRowsCount(int count) {
-    return '按键行（$count）';
-  }
-
-  @override
   String appearanceRowLabel(int index) {
     return '第 $index 行';
-  }
-
-  @override
-  String appearanceRowKeysTitle(int index) {
-    return '第 $index 行的按键';
   }
 
   @override
@@ -427,22 +654,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get paletteCaptionPoimandres => '深石板上的极简青绿';
 
   @override
-  String get hostsTrustedKeys => '已信任密钥';
-
-  @override
   String get hostsLock => '锁定';
 
   @override
   String get hostsStatSaved => '已保存';
 
   @override
-  String get hostsStatLiveSessions => '活动会话';
-
-  @override
   String get hostsResumeSessions => '恢复会话';
 
   @override
-  String get hostsSavedMachines => '已保存的设备';
+  String get hostsSavedMachines => '远程';
 
   @override
   String get hostsSavedMachinesHint => '你已保存的 SSH 与 Mosh 连接。';
@@ -613,7 +834,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sshErrorSavedKeyMissing => '这台机器没有密钥。它使用的已保存密钥可能已从“密钥”中删除。';
 
   @override
-  String get keysTitle => '密钥';
+  String get keysTitle => '我的密钥';
 
   @override
   String get keysAuthorizeTitle => '允许其他设备登录';
@@ -655,7 +876,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get publicKeyShowQr => '显示二维码';
 
   @override
-  String get publicKeyQrHint => '在已能访问你的机器的设备上,打开“密钥”→“允许其他设备登录”,并在那里粘贴此密钥。';
+  String get publicKeyQrHint =>
+      '在已能访问你的机器的设备上，打开“设置”→“我的密钥”→“允许其他设备登录”，并在那里粘贴此密钥。';
 
   @override
   String get keysAdd => '添加密钥';
@@ -974,6 +1196,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get terminalRecallLine => '调出已发送的行';
 
   @override
+  String get terminalVoiceInput => '语音输入';
+
+  @override
   String get terminalComposeHint => '输入一行，回车发送 …';
 
   @override
@@ -1049,7 +1274,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get commonWorking => '处理中…';
 
   @override
-  String get trustedKeysTitle => '已信任的主机密钥';
+  String get trustedKeysTitle => '已知服务器';
 
   @override
   String get trustedKeysSubtitle => 'Conduit 之前连接过的服务器。';
@@ -1058,7 +1283,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trustedKeysEmpty => '连接主机时会被要求信任其密钥，指纹会显示在这里。';
 
   @override
-  String get trustedKeysEmptyTitle => '还没有已信任的密钥';
+  String get trustedKeysEmptyTitle => '还没有已知服务器';
 
   @override
   String get trustedKeysHostKeys => '主机密钥';
@@ -1237,7 +1462,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get snippetEmpty => '没有保存的片段。';
 
   @override
-  String get backupBody => '备份包含外观、终端设置、已保存的设备、排序及已信任的主机密钥。';
+  String get backupBody => '备份包含外观、终端设置、已保存的设备、排序及已知服务器。';
 
   @override
   String get backupExportPlain => '导出（不含密钥）';
@@ -1661,7 +1886,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String backupImported(int hosts, int keys) {
-    return '已导入 $hosts 台设备和 $keys 个已信任密钥。';
+    return '已导入 $hosts 台设备和 $keys 个已知服务器密钥。';
   }
 
   @override

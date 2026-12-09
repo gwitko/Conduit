@@ -18,10 +18,30 @@ Future<void> showBackupSheet({
   );
 }
 
-class _BackupSheet extends StatefulWidget {
-  const _BackupSheet({required this.backupService});
+/// Backup and restore as a page, opened from Settings.
+class BackupPage extends StatelessWidget {
+  const BackupPage({required this.backupService, super.key});
 
   final AppBackupService backupService;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(context.l10n.backupTitle)),
+      body: SingleChildScrollView(
+        child: _BackupSheet(backupService: backupService, asPage: true),
+      ),
+    );
+  }
+}
+
+class _BackupSheet extends StatefulWidget {
+  const _BackupSheet({required this.backupService, this.asPage = false});
+
+  final AppBackupService backupService;
+
+  /// Inside [BackupPage], whose app bar carries the title and back button.
+  final bool asPage;
 
   @override
   State<_BackupSheet> createState() => _BackupSheetState();
@@ -35,28 +55,30 @@ class _BackupSheetState extends State<_BackupSheet> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return SafeArea(
+      top: !widget.asPage,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    context.l10n.backupTitle,
-                    style: theme.textTheme.headlineSmall,
+            if (!widget.asPage)
+              Row(
+                children: [
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      context.l10n.backupTitle,
+                      style: theme.textTheme.headlineSmall,
+                    ),
                   ),
-                ),
-                IconButton(
-                  tooltip: context.l10n.actionClose,
-                  onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
+                  IconButton(
+                    tooltip: context.l10n.actionClose,
+                    onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),

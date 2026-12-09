@@ -322,15 +322,14 @@ class HostAuthenticationSection extends StatelessWidget {
               TextFormField(
                 controller: passwordController,
                 decoration: InputDecoration(
-                  labelText: 'Password after key (optional)',
-                  helperText:
-                      'Only sent if the server also requires a password after '
-                      'the key, e.g. AuthenticationMethods publickey,password. '
-                      'Leave empty to be asked when connecting.',
+                  labelText: context.l10n.hostFormPasswordAfterKey,
+                  helperText: context.l10n.hostFormPasswordAfterKeyHint,
                   helperMaxLines: 3,
                   prefixIcon: const Icon(Icons.password_rounded),
                   suffixIcon: IconButton(
-                    tooltip: showPassword ? 'Hide' : 'Show',
+                    tooltip: showPassword
+                        ? context.l10n.actionHide
+                        : context.l10n.actionShow,
                     icon: Icon(
                       showPassword
                           ? Icons.visibility_off_outlined
@@ -705,14 +704,12 @@ class HostAdvancedSection extends StatelessWidget {
             children: [
               TextFormField(
                 controller: uploadDirectoryController,
-                decoration: const InputDecoration(
-                  labelText: 'Upload directory',
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormUploadDirectory,
                   hintText: '~/.conduit/uploads',
-                  helperText:
-                      'Where the key-row Upload key stores phone files. Empty uses '
-                      '~/.conduit/uploads with one folder per day.',
+                  helperText: context.l10n.hostFormUploadDirectoryHint,
                   helperMaxLines: 3,
-                  prefixIcon: Icon(Icons.drive_folder_upload_outlined),
+                  prefixIcon: const Icon(Icons.drive_folder_upload_outlined),
                 ),
                 autocorrect: false,
                 enableSuggestions: false,
@@ -720,19 +717,21 @@ class HostAdvancedSection extends StatelessWidget {
               ),
               DropdownButtonFormField<int?>(
                 initialValue: uploadCleanupDays,
-                decoration: const InputDecoration(
-                  labelText: 'Delete my uploads after',
-                  helperText:
-                      'Only files Conduit itself uploaded are ever deleted, on the '
-                      'next upload to this machine.',
+                decoration: InputDecoration(
+                  labelText: context.l10n.hostFormUploadCleanup,
+                  helperText: context.l10n.hostFormUploadCleanupHint,
                   helperMaxLines: 3,
-                  prefixIcon: Icon(Icons.auto_delete_outlined),
+                  prefixIcon: const Icon(Icons.auto_delete_outlined),
                 ),
-                items: const [
-                  DropdownMenuItem<int?>(child: Text('Never')),
-                  DropdownMenuItem<int?>(value: 7, child: Text('7 days')),
-                  DropdownMenuItem<int?>(value: 30, child: Text('30 days')),
-                  DropdownMenuItem<int?>(value: 90, child: Text('90 days')),
+                items: [
+                  DropdownMenuItem<int?>(
+                    child: Text(context.l10n.hostFormUploadCleanupNever),
+                  ),
+                  for (final days in const [7, 30, 90])
+                    DropdownMenuItem<int?>(
+                      value: days,
+                      child: Text(context.l10n.hostFormUploadCleanupDays(days)),
+                    ),
                 ],
                 onChanged: onUploadCleanupDaysChanged,
               ),
@@ -828,14 +827,12 @@ class HostBastionSection extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     return HostFormSectionCard(
       icon: Icons.hub_outlined,
-      title: 'SSH bastion',
-      caption: 'Optional jump host for this machine, like ssh -J.',
+      title: context.l10n.bastionTitle,
+      caption: context.l10n.bastionCaption,
       children: [
         SwitchListTile(
-          title: const Text('Connect through a bastion'),
-          subtitle: const Text(
-            'Reach machines that are only available behind a jump host.',
-          ),
+          title: Text(context.l10n.bastionEnable),
+          subtitle: Text(context.l10n.bastionEnableHint),
           value: enabled,
           onChanged: onEnabledChanged,
         ),
@@ -844,17 +841,16 @@ class HostBastionSection extends StatelessWidget {
             children: [
               DropdownButtonFormField<String>(
                 initialValue: bastionHostId,
-                decoration: const InputDecoration(
-                  labelText: 'Bastion source',
-                  helperText:
-                      'Reuse a saved machine, or enter a one-off bastion below.',
+                decoration: InputDecoration(
+                  labelText: context.l10n.bastionSource,
+                  helperText: context.l10n.bastionSourceHint,
                   helperMaxLines: 2,
-                  prefixIcon: Icon(Icons.alt_route_rounded),
+                  prefixIcon: const Icon(Icons.alt_route_rounded),
                 ),
                 items: [
-                  const DropdownMenuItem(
+                  DropdownMenuItem(
                     value: '',
-                    child: Text('Manual configuration'),
+                    child: Text(context.l10n.bastionManual),
                   ),
                   for (final host in candidates)
                     DropdownMenuItem(
@@ -868,7 +864,7 @@ class HostBastionSection extends StatelessWidget {
                   if (bastionHostId.isNotEmpty && _selectedBastion == null)
                     DropdownMenuItem(
                       value: bastionHostId,
-                      child: const Text('Missing machine'),
+                      child: Text(context.l10n.bastionMissing),
                     ),
                 ],
                 onChanged: (value) {
@@ -890,10 +886,10 @@ class HostBastionSection extends StatelessWidget {
                       flex: 3,
                       child: TextFormField(
                         controller: hostController,
-                        decoration: const InputDecoration(
-                          labelText: 'Bastion host or IP',
+                        decoration: InputDecoration(
+                          labelText: context.l10n.bastionHost,
                           hintText: 'jump.example.com',
-                          prefixIcon: Icon(Icons.public_rounded),
+                          prefixIcon: const Icon(Icons.public_rounded),
                         ),
                         keyboardType: TextInputType.url,
                         textInputAction: TextInputAction.next,
@@ -904,7 +900,9 @@ class HostBastionSection extends StatelessWidget {
                     Expanded(
                       child: TextFormField(
                         controller: portController,
-                        decoration: const InputDecoration(labelText: 'Port'),
+                        decoration: InputDecoration(
+                          labelText: context.l10n.hostFormPort,
+                        ),
                         keyboardType: TextInputType.number,
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
@@ -917,17 +915,17 @@ class HostBastionSection extends StatelessWidget {
                 ),
                 TextFormField(
                   controller: usernameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Bastion username',
-                    prefixIcon: Icon(Icons.person_outline_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.bastionUsername,
+                    prefixIcon: const Icon(Icons.person_outline_rounded),
                   ),
                   textInputAction: TextInputAction.next,
                 ),
                 DropdownButtonFormField<SshAuthMethod>(
                   initialValue: authMethod,
-                  decoration: const InputDecoration(
-                    labelText: 'Bastion authentication',
-                    prefixIcon: Icon(Icons.lock_outline_rounded),
+                  decoration: InputDecoration(
+                    labelText: context.l10n.bastionAuth,
+                    prefixIcon: const Icon(Icons.lock_outline_rounded),
                   ),
                   items: [
                     for (final method in authMethods)
@@ -946,10 +944,12 @@ class HostBastionSection extends StatelessWidget {
                   TextFormField(
                     controller: passwordController,
                     decoration: InputDecoration(
-                      labelText: 'Bastion password',
+                      labelText: context.l10n.bastionPassword,
                       prefixIcon: const Icon(Icons.key_outlined),
                       suffixIcon: IconButton(
-                        tooltip: showPassword ? 'Hide' : 'Show',
+                        tooltip: showPassword
+                            ? context.l10n.actionHide
+                            : context.l10n.actionShow,
                         icon: Icon(
                           showPassword
                               ? Icons.visibility_off_outlined
@@ -964,10 +964,10 @@ class HostBastionSection extends StatelessWidget {
                 if (authMethod == SshAuthMethod.privateKey) ...[
                   TextFormField(
                     controller: privateKeyController,
-                    decoration: const InputDecoration(
-                      labelText: 'Bastion private key',
+                    decoration: InputDecoration(
+                      labelText: context.l10n.bastionPrivateKey,
                       hintText: '-----BEGIN OPENSSH PRIVATE KEY-----',
-                      prefixIcon: Icon(Icons.vpn_key_outlined),
+                      prefixIcon: const Icon(Icons.vpn_key_outlined),
                       alignLabelWithHint: true,
                     ),
                     minLines: 3,
@@ -979,11 +979,13 @@ class HostBastionSection extends StatelessWidget {
                   TextFormField(
                     controller: passphraseController,
                     decoration: InputDecoration(
-                      labelText: 'Bastion key passphrase',
-                      helperText: 'Optional. Leave empty for unencrypted keys.',
+                      labelText: context.l10n.bastionPassphrase,
+                      helperText: context.l10n.bastionPassphraseHint,
                       prefixIcon: const Icon(Icons.password_rounded),
                       suffixIcon: IconButton(
-                        tooltip: showPassphrase ? 'Hide' : 'Show',
+                        tooltip: showPassphrase
+                            ? context.l10n.actionHide
+                            : context.l10n.actionShow,
                         icon: Icon(
                           showPassphrase
                               ? Icons.visibility_off_outlined

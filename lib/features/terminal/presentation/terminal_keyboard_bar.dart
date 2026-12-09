@@ -25,6 +25,7 @@ class TerminalKeyboardBar extends StatelessWidget {
     this.composeActive = false,
     this.onToggleCompose,
     this.onUpload,
+    this.onVoice,
     required this.onEnterTmuxScrollMode,
     required this.onExitTmuxScrollMode,
     required this.tmuxPrefixKey,
@@ -45,6 +46,9 @@ class TerminalKeyboardBar extends StatelessWidget {
 
   /// Starts the phone-file upload flow for the active session.
   final VoidCallback? onUpload;
+
+  /// Dictates into the compose bar (#112).
+  final VoidCallback? onVoice;
   final VoidCallback onEnterTmuxScrollMode;
   final VoidCallback onExitTmuxScrollMode;
   final TmuxPrefixKey tmuxPrefixKey;
@@ -216,6 +220,10 @@ class TerminalKeyboardBar extends StatelessWidget {
         icon: Icons.upload_file_rounded,
         onPressed: onUpload == null ? null : () => onUpload!(),
       ),
+      TerminalKeyboardAction.voice => _Key(
+        icon: Icons.mic_none_rounded,
+        onPressed: onVoice == null ? null : () => onVoice!(),
+      ),
       _ => _Key(
         label: action.label,
         repeat: _repeatableActions.contains(action),
@@ -271,6 +279,7 @@ class TerminalKeyboardBar extends StatelessWidget {
       case TerminalKeyboardAction.compose:
       case TerminalKeyboardAction.upload:
       case TerminalKeyboardAction.keyboard:
+      case TerminalKeyboardAction.voice:
         break;
     }
   }

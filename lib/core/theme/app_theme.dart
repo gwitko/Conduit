@@ -389,6 +389,10 @@ class AppTheme {
       color: color ?? foreground,
       fontSize: size,
       height: height / size,
+      // Split the extra line height evenly above and below the glyphs, so
+      // labels sit centred beside icons in buttons and chips rather than
+      // riding high or low with the font's ascent and descent.
+      leadingDistribution: TextLeadingDistribution.even,
       fontWeight: weight,
       letterSpacing: spacing,
     );

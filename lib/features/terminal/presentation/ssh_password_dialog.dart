@@ -1,3 +1,4 @@
+import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
 import 'package:flutter/material.dart';
 
@@ -60,13 +61,15 @@ class _SshPasswordDialogState extends State<_SshPasswordDialog> {
             autocorrect: false,
             keyboardType: TextInputType.visiblePassword,
             decoration: InputDecoration(
-              labelText: label.isEmpty ? 'Password' : label,
-              helperText: 'The server asks for this after key authentication.',
+              labelText: label.isEmpty ? context.l10n.labelPassword : label,
+              helperText: context.l10n.sshPasswordAfterKeyHelper,
               helperMaxLines: 2,
               suffixIcon: request.echo
                   ? null
                   : IconButton(
-                      tooltip: _show ? 'Hide' : 'Show',
+                      tooltip: _show
+                          ? context.l10n.actionHide
+                          : context.l10n.actionShow,
                       icon: Icon(
                         _show
                             ? Icons.visibility_off_outlined
@@ -82,11 +85,11 @@ class _SshPasswordDialogState extends State<_SshPasswordDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(context.l10n.actionCancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Continue'),
+          child: Text(context.l10n.actionContinue),
         ),
       ],
     );

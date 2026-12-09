@@ -1,57 +1,5 @@
-import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/theme/app_palette.dart';
 import 'package:flutter/material.dart';
-
-class ConduitWordmark extends StatelessWidget {
-  const ConduitWordmark({
-    super.key,
-    this.size = 28,
-    this.showSubtitle = false,
-    this.subtitle,
-  });
-
-  final double size;
-  final bool showSubtitle;
-  final String? subtitle;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ConduitGlyph(size: size * 0.95),
-        SizedBox(width: size * 0.4),
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Conduit',
-              style: theme.textTheme.headlineSmall?.copyWith(
-                fontSize: size * 0.78,
-                height: 1,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            if (showSubtitle) ...[
-              SizedBox(height: size * 0.18),
-              Text(
-                subtitle ?? context.l10n.brandTagline,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  fontSize: size * 0.4,
-                  color: theme.colorScheme.onSurfaceVariant,
-                  letterSpacing: 0.6,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
-    );
-  }
-}
 
 class ConduitGlyph extends StatelessWidget {
   const ConduitGlyph({super.key, this.size = 28, this.color});

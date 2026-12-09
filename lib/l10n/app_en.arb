@@ -64,6 +64,122 @@
   "securityKeyPinLabel": "FIDO2 PIN",
   "securityKeyPinTitle": "Security key PIN",
   "securityKeyPinBody": "Enter the PIN for your hardware security key.",
+  "settingsTitle": "Settings",
+  "settingsSectionGeneral": "General",
+  "settingsSectionSecurity": "Security",
+  "settingsSectionData": "Data",
+  "settingsSectionAbout": "About",
+  "settingsAppearanceHint": "Theme, palette and home screen",
+  "settingsTerminalHint": "Font, extra keys, mouse and tabs",
+  "settingsKeysHint": "Keys that sign you in: SSH, security keys, new devices",
+  "settingsTrustedKeysHint": "Servers you trust, by host key or certificate authority",
+  "actionConnect": "Connect",
+  "hostsAlreadySavedTitle": "Machine already saved",
+  "hostsAlreadySavedBody": "{name} is already saved as {endpoint}. Connect to it instead of adding a copy?",
+  "@hostsAlreadySavedBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "endpoint": {
+        "type": "String"
+      }
+    }
+  },
+  "sshPasswordAfterKeyHelper": "The server asks for this after key authentication.",
+  "terminalUploadReadFailed": "Could not read the selected files.",
+  "uploadTitleConfirming": "Upload to server",
+  "uploadTitleConnecting": "Connecting…",
+  "uploadTitleUploading": "Uploading…",
+  "uploadTitleSuccess": "Uploaded",
+  "uploadTitleFailed": "Upload failed",
+  "uploadTitleCancelled": "Upload cancelled",
+  "uploadFailedBody": "Upload failed. Nothing was inserted; already-uploaded files stay on the server.",
+  "uploadCopyPaths": "Copy paths",
+  "uploadPathsCopied": "Remote paths copied.",
+  "uploadInsertPath": "Insert path",
+  "uploadProgress": "{sent} of {total}",
+  "@uploadProgress": {
+    "placeholders": {
+      "sent": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "hardwareKeyChooseResident": "Choose a resident key",
+  "keySourceFromKey": "From key",
+  "hostFormPasswordAfterKey": "Password after key (optional)",
+  "hostFormPasswordAfterKeyHint": "Only sent if the server also requires a password after the key, e.g. AuthenticationMethods publickey,password. Leave empty to be asked when connecting.",
+  "hostFormUploadDirectory": "Upload directory",
+  "hostFormUploadDirectoryHint": "Where the key-row Upload key stores phone files. Empty uses ~/.conduit/uploads with one folder per day.",
+  "hostFormUploadCleanup": "Delete my uploads after",
+  "hostFormUploadCleanupHint": "Only files Conduit itself uploaded are ever deleted, on the next upload to this machine.",
+  "hostFormUploadCleanupNever": "Never",
+  "hostFormUploadCleanupDays": "{days} days",
+  "@hostFormUploadCleanupDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "bastionTitle": "SSH bastion",
+  "bastionCaption": "Optional jump host for this machine, like ssh -J.",
+  "bastionEnable": "Connect through a bastion",
+  "bastionEnableHint": "Reach machines that are only available behind a jump host.",
+  "bastionSource": "Bastion source",
+  "bastionSourceHint": "Reuse a saved machine, or enter a one-off bastion below.",
+  "bastionManual": "Manual configuration",
+  "bastionMissing": "Missing machine",
+  "bastionHost": "Bastion host or IP",
+  "bastionUsername": "Bastion username",
+  "bastionAuth": "Bastion authentication",
+  "bastionPassword": "Bastion password",
+  "bastionPrivateKey": "Bastion private key",
+  "bastionPassphrase": "Bastion key passphrase",
+  "bastionPassphraseHint": "Optional. Leave empty for unencrypted keys.",
+  "terminalVoiceUnavailable": "No voice input app is installed.",
+  "actionUndo": "Undo",
+  "keyRowsHint": "Tap a key to change it. Hold and drag to move it, even to another row. Changes save as you go.",
+  "keyRowsPreview": "Preview",
+  "keyRowsAddKey": "Add key",
+  "keyRowsShorter": "Shorter row",
+  "keyRowsTaller": "Taller row",
+  "keyRowsMoveUp": "Move row up",
+  "keyRowsMoveDown": "Move row down",
+  "keyRowsRowOptions": "Row options",
+  "keyRowsEmpty": "Empty. Add keys, or this row is dropped when you leave.",
+  "keyRowsResetDone": "Key rows reset to the defaults",
+  "keyMoveLeft": "Move left",
+  "keyMoveRight": "Move right",
+  "keyMoveToRow": "Move to row {index}",
+  "@keyMoveToRow": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "keyPickerTitle": "Add keys to row {index}",
+  "@keyPickerTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "keyPickerInUse": "Already on a row",
+  "keyGroupEssentials": "Essentials",
+  "keyGroupNavigation": "Navigation",
+  "keyGroupControl": "Control keys",
+  "keyGroupSymbols": "Symbols",
+  "keyGroupTools": "Tools",
+  "keyGroupTmux": "tmux",
+  "keyGroupCustom": "Your own",
+  "keyCustomHint": "Send text, a command, or any Ctrl key",
   "languageTitle": "Language",
   "languageSystem": "System default",
   "languageSubtitle": "Applies to the whole app immediately. No restart needed.",
@@ -93,7 +209,16 @@
   "aboutDebugInfoCopied": "Debug info copied",
   "aboutLinkCopied": "Link copied",
   "aboutLicenses": "Open source licenses",
-  "@aboutVersion": {"placeholders": {"version": {"type": "String"}, "build": {"type": "String"}}},
+  "@aboutVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
   "appearanceGlobalSnippets": "Global snippets",
   "appearanceGlobalSnippetsHint": "Shown from the Snip key-row menu on every machine.",
   "appearanceAddRow": "Add row",
@@ -109,24 +234,8 @@
   "appearanceTmuxAutostart": "Conduit attaches to this session, or creates it.",
   "appearanceDisableRunOnConnect": "Disable run on connect",
   "appearanceRunOnConnect": "Run on connect",
-  "appearanceKeyRowsCount": "Key Rows ({count})",
-  "@appearanceKeyRowsCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "appearanceRowLabel": "Row {index}",
   "@appearanceRowLabel": {
-    "placeholders": {
-      "index": {
-        "type": "int"
-      }
-    }
-  },
-  "appearanceRowKeysTitle": "Row {index} Keys",
-  "@appearanceRowKeysTitle": {
     "placeholders": {
       "index": {
         "type": "int"
@@ -163,12 +272,10 @@
   "paletteCaptionZenburn": "Low-contrast classic calm",
   "paletteCaptionCarbonfox": "Carbon black, neon glow",
   "paletteCaptionPoimandres": "Minimal teal on deep slate",
-  "hostsTrustedKeys": "Trusted keys",
   "hostsLock": "Lock",
   "hostsStatSaved": "Saved",
-  "hostsStatLiveSessions": "Live sessions",
   "hostsResumeSessions": "Resume sessions",
-  "hostsSavedMachines": "Saved machines",
+  "hostsSavedMachines": "Remote",
   "hostsSavedMachinesHint": "SSH and Mosh connections you have saved.",
   "hostsSortMachines": "Sort machines",
   "hostsErrorTitle": "Something went wrong",
@@ -248,7 +355,7 @@
   "hostFormMoshPorts": "Mosh UDP ports",
   "hostFormMoshPortsHint": "Port or range like 60000:61000. Empty uses 60001:60999.",
   "sshErrorSavedKeyMissing": "This machine has no key. Its saved key may have been deleted from Keys.",
-  "keysTitle": "Keys",
+  "keysTitle": "Your keys",
   "keysAuthorizeTitle": "Let another device in",
   "keysAuthorizeHint": "Add its public key to your machines' authorized_keys.",
   "authorizeKeyBody": "On the new device, open its key and tap Show QR code. Scan it here with any QR scanner (or copy the key over), paste it below, and pick the machines it may log in to.",
@@ -256,16 +363,28 @@
   "authorizeKeyInvalid": "Paste an OpenSSH public key, like ssh-ed25519 AAAA…",
   "authorizeKeyMachines": "Machines",
   "authorizeKeyAdd": "{count, plural, =0{Add to machines} =1{Add to 1 machine} other{Add to {count} machines}}",
-  "@authorizeKeyAdd": {"placeholders": {"count": {"type": "int"}}},
+  "@authorizeKeyAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "authorizeKeyAdded": "Added to authorized_keys",
   "authorizeKeyPresent": "Already in authorized_keys",
   "publicKeyShowQr": "Show QR code",
-  "publicKeyQrHint": "On a device that already reaches your machines, open Keys → Let another device in and paste this key there.",
+  "publicKeyQrHint": "On a device that already reaches your machines, open Settings → Your keys → Let another device in and paste this key there.",
   "keysAdd": "Add key",
   "keysCaption": "Save a key once and use it on many machines. Edit it here to rotate it everywhere at once.",
   "keysImportTitle": "Move my machines' keys here",
   "keysImportHint": "{count, plural, =1{1 machine stores its own key. Identical keys become one entry.} other{{count} machines store their own keys. Identical keys become one entry.}}",
-  "@keysImportHint": {"placeholders": {"count": {"type": "int"}}},
+  "@keysImportHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysEmpty": "No saved keys yet.",
   "keysAddPrivate": "Private key",
   "keysAddPrivateHint": "Import a file, paste, or generate a new Ed25519 key",
@@ -274,21 +393,51 @@
   "keysDefaultHardwareName": "Security key",
   "keysMachines": "Machines",
   "keysUsedBy": "{count, plural, =0{Not used yet} =1{Used by 1 machine} other{Used by {count} machines}}",
-  "@keysUsedBy": {"placeholders": {"count": {"type": "int"}}},
+  "@keysUsedBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysPublicKey": "Public key",
   "keysEdit": "Edit key",
   "keysEditHint": "Rename, or replace it to rotate the key on every machine",
   "keysMachinesTitle": "Machines using {name}",
-  "@keysMachinesTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@keysMachinesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "keysNoKeyMachines": "No machine uses key authentication yet. Choose Private key in a machine's settings first.",
   "keysNoHardwareMachines": "No machine uses security key authentication yet. Choose Security key in a machine's settings first.",
   "keysDeleteTitle": "Delete {name}?",
-  "@keysDeleteTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@keysDeleteTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "keysDeleteUnused": "No machine uses this key.",
   "keysDeleteUsed": "It will be removed from: {machines}. Those machines need another key to connect.",
-  "@keysDeleteUsed": {"placeholders": {"machines": {"type": "String"}}},
+  "@keysDeleteUsed": {
+    "placeholders": {
+      "machines": {
+        "type": "String"
+      }
+    }
+  },
   "keysImported": "{count, plural, =0{Machines now use their saved keys} =1{Saved 1 key from your machines} other{Saved {count} keys from your machines}}",
-  "@keysImported": {"placeholders": {"count": {"type": "int"}}},
+  "@keysImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "keysSaveFailed": "Could not update keys",
   "keysEncrypted": "Encrypted key",
   "keysNeedsPassphrase": "This key is encrypted. Enter its passphrase.",
@@ -373,6 +522,7 @@
   "addHardwareKeyLabelHint": "Shown when Conduit asks for this key, e.g. \"5C work\" or \"NFC backup\".",
   "addHardwareKeySubmit": "Add key",
   "terminalRecallLine": "Recall a sent line",
+  "terminalVoiceInput": "Voice input",
   "terminalComposeHint": "Compose a line, Enter to send …",
   "terminalNoSessions": "No sessions open",
   "terminalBackToMachines": "Back to machines",
@@ -398,10 +548,10 @@
   "tmuxActionDetach": "Detach",
   "terminalNoSnippets": "No snippets saved",
   "commonWorking": "Working…",
-  "trustedKeysTitle": "Trusted host keys",
+  "trustedKeysTitle": "Known servers",
   "trustedKeysSubtitle": "Servers Conduit has connected to before.",
   "trustedKeysEmpty": "Connect to a host and you’ll be asked to trust its key - the fingerprint lands here.",
-  "trustedKeysEmptyTitle": "No trusted keys yet",
+  "trustedKeysEmptyTitle": "No known servers yet",
   "trustedKeysHostKeys": "Host keys",
   "certAuthoritiesTitle": "Certificate authorities",
   "certAuthoritiesHint": "Hosts with a certificate signed by one of these are trusted without asking.",
@@ -515,7 +665,7 @@
   "snippetHidden": "Hidden snippet",
   "snippetHiddenHint": "Use for passwords or other secrets.",
   "snippetEmpty": "No snippets saved.",
-  "backupBody": "Backups include appearance, terminal settings, saved machines, order, and trusted host keys.",
+  "backupBody": "Backups include appearance, terminal settings, saved machines, order, and known servers.",
   "backupExportPlain": "Export without secrets",
   "backupExportPlainHint": "Passwords and private key material are removed.",
   "backupExportEncrypted": "Export encrypted with secrets",
@@ -852,7 +1002,7 @@
   "backupExportCancelled": "Export cancelled.",
   "backupExported": "Backup exported.",
   "backupImportCancelled": "Import cancelled.",
-  "backupImported": "Imported {hosts} machines and {keys} trusted keys.",
+  "backupImported": "Imported {hosts} machines and {keys} known server keys.",
   "@backupImported": {
     "placeholders": {
       "hosts": {
@@ -1008,7 +1158,13 @@
     }
   },
   "terminalBannerLink": "{host} sent a link",
-  "@terminalBannerLink": {"placeholders": {"host": {"type": "String"}}},
+  "@terminalBannerLink": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "actionOpen": "Open",
   "terminalLinkCopied": "Link copied",
   "terminalShellExited": "Shell exited.",

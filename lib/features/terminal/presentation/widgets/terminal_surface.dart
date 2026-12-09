@@ -189,7 +189,7 @@ class _TerminalSurfaceState extends State<TerminalSurface> {
                       fontFamily: widget.fontFamily,
                       fontSize: widget.fontSize,
                     ),
-                    padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
+                    padding: const EdgeInsets.fromLTRB(0, 0, 0, 4),
                     cursorType: overlays.isEmpty
                         ? TerminalCursorType.block
                         : TerminalCursorType.verticalBar,
