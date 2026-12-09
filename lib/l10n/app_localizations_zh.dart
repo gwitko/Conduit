@@ -663,7 +663,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostsResumeSessions => '恢复会话';
 
   @override
-  String get hostsSavedMachines => '已保存的设备';
+  String get hostsSavedMachines => '远程';
 
   @override
   String get hostsSavedMachinesHint => '你已保存的 SSH 与 Mosh 连接。';
@@ -1135,7 +1135,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostKeyPassphraseMismatch => '口令与该密钥不匹配。';
 
   @override
-  String get hostsSearchHint => '搜索设备';
+  String get hostsSearchHint => '搜索设备、主机、标签…';
 
   @override
   String get hostFormTagsHint => 'production, edge, eu-west…  回车添加';

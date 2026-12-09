@@ -688,7 +688,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hostsResumeSessions => 'Resume sessions';
 
   @override
-  String get hostsSavedMachines => 'Saved machines';
+  String get hostsSavedMachines => 'Remote';
 
   @override
   String get hostsSavedMachinesHint =>
@@ -1202,7 +1202,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'That passphrase did not match this key.';
 
   @override
-  String get hostsSearchHint => 'Search machines';
+  String get hostsSearchHint => 'Search machines, hosts, tags…';
 
   @override
   String get hostFormTagsHint =>

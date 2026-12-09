@@ -25,7 +25,7 @@ class SessionTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 40,
+      height: 44,
       child: ShaderMask(
         // Fade the ends so tabs scrolled past the edge read as more.
         shaderCallback: (bounds) => const LinearGradient(
@@ -40,7 +40,7 @@ class SessionTabs extends StatelessWidget {
         blendMode: BlendMode.dstIn,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           itemCount: workspace.sessions.length,
           separatorBuilder: (context, index) => const SizedBox(width: 6),
           itemBuilder: (context, index) {

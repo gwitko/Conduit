@@ -35,49 +35,38 @@ class TerminalHeader extends StatelessWidget {
     return ColoredBox(
       color: scheme.surface,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(4, 6, 12, 6),
-        child: Row(
-          children: [
-            IconButton(
-              tooltip: context.l10n.labelMachines,
-              color: scheme.onSurface,
-              icon: const Icon(Icons.arrow_back_rounded),
-              onPressed: onBack,
-            ),
-            Expanded(child: tabs),
-            const SizedBox(width: 8),
-            // One tonal toolbar for the header actions, like the home
-            // screen's Lock and Settings pill.
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: scheme.surfaceContainerHigh,
-                shape: const StadiumBorder(),
+        padding: const EdgeInsets.fromLTRB(0, 0, 4, 0),
+        child: SizedBox(
+          height: 44,
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: context.l10n.labelMachines,
+                color: scheme.onSurface,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: onBack,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (onEditKeys != null)
-                      IconButton(
-                        tooltip: context.l10n.appearanceEditKeys,
-                        color: scheme.onSurface,
-                        visualDensity: VisualDensity.compact,
-                        icon: const Icon(Icons.keyboard_alt_outlined, size: 22),
-                        onPressed: onEditKeys,
-                      ),
-                    IconButton(
-                      tooltip: context.l10n.actionReconnect,
-                      color: scheme.onSurface,
-                      visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.refresh_rounded, size: 22),
-                      onPressed: onReconnect,
-                    ),
-                  ],
+              Expanded(child: tabs),
+              // Plain icons, no pill: the header is one 48dp row so the
+              // terminal gets the height.
+              if (onEditKeys != null)
+                IconButton(
+                  tooltip: context.l10n.appearanceEditKeys,
+                  color: scheme.onSurfaceVariant,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.keyboard_alt_outlined),
+                  onPressed: onEditKeys,
                 ),
+              IconButton(
+                tooltip: context.l10n.actionReconnect,
+                color: scheme.onSurfaceVariant,
+                visualDensity: VisualDensity.compact,
+                icon: const Icon(Icons.refresh_rounded),
+                onPressed: onReconnect,
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

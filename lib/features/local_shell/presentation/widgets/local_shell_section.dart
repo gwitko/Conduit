@@ -30,7 +30,7 @@ class LocalShellSection extends StatelessWidget {
         if (controller.isUnsupported) return const SizedBox.shrink();
         final instances = controller.instances;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -38,14 +38,15 @@ class LocalShellSection extends StatelessWidget {
                 showAdd: !controller.isChecking && instances.isNotEmpty,
                 onAdd: onAdd,
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 4),
               if (controller.isChecking)
                 const _CheckingCard()
               else if (instances.isEmpty)
                 _SetupPromptCard(onTap: onAdd)
               else
-                for (final instance in instances) ...[
+                for (final (index, instance) in instances.indexed) ...[
                   _InstanceCard(
+                    radius: expressiveGroupRadius(index, instances.length),
                     instance: instance,
                     distroName:
                         controller.distroById(instance.distroId)?.name ??
@@ -73,33 +74,19 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(context.l10n.labelDevice, style: theme.textTheme.titleLarge),
-              const SizedBox(height: 2),
-              Text(
-                context.l10n.localShellHint,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (showAdd)
-          IconButton.filledTonal(
-            tooltip: context.l10n.localShellNew,
-            onPressed: onAdd,
-            icon: const Icon(Icons.add_rounded),
-          ),
-      ],
+    return ExpressiveSectionHeader(
+      title: context.l10n.labelDevice,
+      padding: const EdgeInsetsDirectional.only(start: 4),
+      action: SizedBox(
+        height: 48,
+        child: showAdd
+            ? IconButton(
+                tooltip: context.l10n.localShellNew,
+                onPressed: onAdd,
+                icon: const Icon(Icons.add_rounded),
+              )
+            : null,
+      ),
     );
   }
 }
@@ -208,6 +195,7 @@ class _SetupPromptCard extends StatelessWidget {
 
 class _InstanceCard extends StatelessWidget {
   const _InstanceCard({
+    required this.radius,
     required this.instance,
     required this.distroName,
     required this.state,
@@ -216,6 +204,7 @@ class _InstanceCard extends StatelessWidget {
     required this.onManage,
   });
 
+  final BorderRadius radius;
   final LocalShellInstance instance;
   final String distroName;
   final LocalShellState state;
@@ -237,6 +226,7 @@ class _InstanceCard extends StatelessWidget {
         }
       },
       highlighted: ready && active,
+      radius: radius,
       child: Row(
         children: [
           _Avatar(ready: ready),
@@ -251,7 +241,6 @@ class _InstanceCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 2),
                 Text(
                   _statusLine(context.l10n),
                   maxLines: 1,
@@ -325,8 +314,11 @@ class _CardShell extends StatelessWidget {
     required this.highlighted,
     required this.child,
     this.onTap,
+    this.radius,
   });
 
+  /// Corners for this card's place in the list; a lone card by default.
+  final BorderRadius? radius;
   final bool highlighted;
   final Widget child;
   final VoidCallback? onTap;
@@ -336,12 +328,12 @@ class _CardShell extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return Material(
       color: highlighted ? scheme.primaryContainer : scheme.surfaceContainer,
-      borderRadius: BorderRadius.circular(ExpressiveRadii.groupOuter),
+      borderRadius: radius ?? BorderRadius.circular(ExpressiveRadii.groupOuter),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 8, 14),
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: child,
         ),
       ),
@@ -358,6 +350,7 @@ class _Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ShapeAvatar(
       icon: Icons.terminal_rounded,
+      size: 40,
       shape: ExpressiveShapeKind.clover4,
       tone: ready ? ExpressiveTone.tertiary : ExpressiveTone.neutral,
     );

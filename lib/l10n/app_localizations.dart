@@ -1361,7 +1361,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostsSavedMachines.
   ///
   /// In en, this message translates to:
-  /// **'Saved machines'**
+  /// **'Remote'**
   String get hostsSavedMachines;
 
   /// No description provided for @hostsSavedMachinesHint.
@@ -2183,7 +2183,7 @@ abstract class AppLocalizations {
   /// No description provided for @hostsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search machines'**
+  /// **'Search machines, hosts, tags…'**
   String get hostsSearchHint;
 
   /// No description provided for @hostFormTagsHint.

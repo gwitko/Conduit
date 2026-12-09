@@ -5,6 +5,7 @@ import 'package:conduit/core/l10n/locale_controller.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/core/presentation/system_navigation_insets.dart';
+import 'package:conduit/core/theme/app_palette.dart';
 import 'package:conduit/core/theme/theme_controller.dart';
 import 'package:conduit/features/app_lock/presentation/app_lock_controller.dart';
 import 'package:conduit/features/backup/data/app_backup_service.dart';
@@ -19,6 +20,7 @@ import 'package:conduit/features/hosts/presentation/keys_page.dart';
 import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/connection_fab.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
+import 'package:conduit/features/hosts/presentation/widgets/host_search_field.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hosts_hero.dart';
 import 'package:conduit/features/hosts/presentation/widgets/message_state.dart';
 import 'package:conduit/features/hosts/presentation/widgets/tag_filter_bar.dart';
@@ -300,27 +302,42 @@ class _HostsPageState extends State<HostsPage> {
               onNotification: _handleScroll,
               child: CustomScrollView(
                 slivers: [
+                  SliverAppBar(
+                    pinned: true,
+                    backgroundColor: palette.canvasFor(
+                      Theme.of(context).brightness,
+                    ),
+                    titleSpacing: 20,
+                    title: Text(context.l10n.labelMachines),
+                    actions: [
+                      IconButton(
+                        tooltip: context.l10n.hostsLock,
+                        onPressed: _lock,
+                        icon: const Icon(Icons.lock_outline_rounded),
+                      ),
+                      IconButton(
+                        tooltip: context.l10n.settingsTitle,
+                        onPressed: _openSettings,
+                        icon: const Icon(Icons.settings_outlined),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                  ),
                   SliverToBoxAdapter(
                     child: ListenableBuilder(
-                      listenable: Listenable.merge([
-                        widget.hostsController,
-                        widget.workspaceController,
-                      ]),
+                      listenable: widget.workspaceController,
                       builder: (context, _) {
-                        return HostsHero(
-                          activeSessionCount:
-                              widget.workspaceController.sessions.length,
-                          onSettings: _openSettings,
-                          onLock: _lock,
-                          onOpenSessions: widget.workspaceController.hasSessions
-                              ? _openTerminalWorkspace
-                              : null,
-                          searchController: _searchController,
-                          onSearchChanged: (value) =>
-                              setState(() => _query = value),
-                          searchHasContent:
-                              _query.isNotEmpty || _selectedTag != null,
-                          onSearchClear: _clearFilters,
+                        final count =
+                            widget.workspaceController.sessions.length;
+                        if (count == 0) {
+                          return const SizedBox(height: 4);
+                        }
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
+                          child: ResumeSessionsCard(
+                            activeSessionCount: count,
+                            onOpenSessions: _openTerminalWorkspace,
+                          ),
                         );
                       },
                     ),
@@ -398,7 +415,7 @@ class _HostsPageState extends State<HostsPage> {
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
         sliver: SliverList(
           delegate: SliverChildListDelegate.fixed([
-            _MachineSectionHeader(count: controller.hosts.length),
+            const _MachineSectionHeader(),
             const SizedBox(height: 24),
             MessageState(
               icon: Icons.dns_outlined,
@@ -427,11 +444,17 @@ class _HostsPageState extends State<HostsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _MachineSectionHeader(
-                  count: controller.hosts.length,
                   trailing: _HostSortMenu(
                     value: controller.sortMode,
                     onChanged: widget.hostsController.setSortMode,
                   ),
+                ),
+                const SizedBox(height: 4),
+                HostSearchField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  hasContent: _query.isNotEmpty || _selectedTag != null,
+                  onClear: _clearFilters,
                 ),
                 if (tags.isNotEmpty) ...[
                   const SizedBox(height: 10),
@@ -888,69 +911,16 @@ class _HostsPageState extends State<HostsPage> {
 }
 
 class _MachineSectionHeader extends StatelessWidget {
-  const _MachineSectionHeader({required this.count, this.trailing});
+  const _MachineSectionHeader({this.trailing});
 
-  final int count;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    // Laid out like the Device header above it: title and hint on the
-    // left, one tonal action on the right.
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      context.l10n.hostsSavedMachines,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  if (count > 0) ...[
-                    const SizedBox(width: 10),
-                    DecoratedBox(
-                      decoration: ShapeDecoration(
-                        color: colorScheme.secondaryContainer,
-                        shape: const StadiumBorder(),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 2,
-                        ),
-                        child: Text(
-                          '$count',
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: colorScheme.onSecondaryContainer,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                context.l10n.hostsSavedMachinesHint,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ?trailing,
-      ],
+    return ExpressiveSectionHeader(
+      title: context.l10n.hostsSavedMachines,
+      padding: const EdgeInsetsDirectional.only(start: 4),
+      action: SizedBox(height: 48, child: trailing),
     );
   }
 }
@@ -967,11 +937,6 @@ class _HostSortMenu extends StatelessWidget {
       tooltip: context.l10n.hostsSortMachines,
       initialValue: value,
       onSelected: onChanged,
-      // The same tonal circle as the Device header's add button.
-      style: IconButton.styleFrom(
-        backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
-        foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
-      ),
       icon: const Icon(Icons.sort_rounded),
       itemBuilder: (context) => [
         for (final mode in HostListSortMode.values)

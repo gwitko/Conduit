@@ -100,7 +100,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('Saved machines'), findsOneWidget);
+    expect(find.text('Remote'), findsOneWidget);
     expect(find.text('No saved machines yet'), findsOneWidget);
     expect(find.text('Add machine'), findsOneWidget);
     expect(find.text('New machine'), findsNothing);
@@ -152,7 +152,7 @@ void main() {
 
     expect(find.text('Device'), findsNothing);
     expect(find.text('Local shell'), findsNothing);
-    expect(find.text('Saved machines'), findsOneWidget);
+    expect(find.text('Remote'), findsOneWidget);
   });
 
   test('workspace opens, focuses, and closes machine tabs', () async {

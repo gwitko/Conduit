@@ -44,12 +44,16 @@ class HostCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final authIcon = switch (host.authMethod) {
-      SshAuthMethod.password => Icons.password_rounded,
-      SshAuthMethod.privateKey => Icons.vpn_key_outlined,
-      SshAuthMethod.hardwareKey => Icons.usb_rounded,
-      SshAuthMethod.external => Icons.link_rounded,
-    };
+    final lastConnected = host.lastConnectedAt;
+    final hasPills =
+        host.sftpOnly ||
+        (host.portForwards.isNotEmpty && !host.sftpOnly) ||
+        host.tags.isNotEmpty;
+    final mutedStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: active
+          ? colorScheme.onPrimaryContainer.withValues(alpha: 0.8)
+          : colorScheme.onSurfaceVariant,
+    );
 
     return Material(
       color: active
@@ -60,12 +64,12 @@ class HostCard extends StatelessWidget {
       child: InkWell(
         onTap: onConnect,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 14, 4, 14),
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               ShapeAvatar(
                 icon: Icons.dns_rounded,
+                size: 40,
                 shape: active
                     ? ExpressiveShapeKind.softBurst
                     : ExpressiveShapeKind.cookie9,
@@ -76,70 +80,70 @@ class HostCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      host.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: active
-                            ? colorScheme.onPrimaryContainer
-                            : colorScheme.onSurface,
-                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            host.name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: active
+                                  ? colorScheme.onPrimaryContainer
+                                  : colorScheme.onSurface,
+                            ),
+                          ),
+                        ),
+                        // Last use at the end of the name line, like a
+                        // date in a mail list, so long addresses keep it.
+                        if (lastConnected != null) ...[
+                          const SizedBox(width: 8),
+                          Text(
+                            _lastConnectedLabel(context.l10n, lastConnected),
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: mutedStyle?.color,
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       host.endpoint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontFamily: 'monospace',
-                        color: colorScheme.onSurfaceVariant,
-                      ),
+                      style: mutedStyle?.copyWith(fontFamily: 'monospace'),
                     ),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 6,
-                      children: [
-                        TonalPill(
-                          icon: authIcon,
-                          label: _authLabel(context.l10n, host),
-                          tone: active
-                              ? ExpressiveTone.primary
-                              : ExpressiveTone.neutral,
-                        ),
-                        if (host.sftpOnly)
-                          TonalPill(
-                            icon: Icons.folder_open_outlined,
-                            label: context.l10n.hostFormSftpOnly,
-                            tone: ExpressiveTone.tertiary,
-                          ),
-                        if (host.portForwards.isNotEmpty && !host.sftpOnly)
-                          TonalPill(
-                            icon: Icons.swap_horiz_rounded,
-                            label: host.portForwards
-                                .map((forward) => forward.label)
-                                .join(' · '),
-                            tone: ExpressiveTone.secondary,
-                          ),
-                        for (final tag in host.tags)
-                          TonalPill(
-                            icon: Icons.tag_rounded,
-                            label: tag,
-                            tone: ExpressiveTone.secondary,
-                            selected: selectedTag == tag,
-                            onTap: () => onTagTap(tag),
-                          ),
-                        if (host.lastConnectedAt != null)
-                          TonalPill(
-                            icon: Icons.history_rounded,
-                            label: _lastConnectedLabel(
-                              context.l10n,
-                              host.lastConnectedAt!,
+                    if (hasPills) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: [
+                          if (host.sftpOnly)
+                            TonalPill(
+                              icon: Icons.folder_open_outlined,
+                              label: context.l10n.hostFormSftpOnly,
+                              tone: ExpressiveTone.tertiary,
                             ),
-                          ),
-                      ],
-                    ),
+                          if (host.portForwards.isNotEmpty && !host.sftpOnly)
+                            TonalPill(
+                              icon: Icons.swap_horiz_rounded,
+                              label: host.portForwards
+                                  .map((forward) => forward.label)
+                                  .join(' · '),
+                              tone: ExpressiveTone.secondary,
+                            ),
+                          for (final tag in host.tags)
+                            TonalPill(
+                              icon: Icons.tag_rounded,
+                              label: tag,
+                              tone: ExpressiveTone.secondary,
+                              selected: selectedTag == tag,
+                              onTap: () => onTagTap(tag),
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -244,19 +248,6 @@ class HostCard extends StatelessWidget {
       ),
     );
   }
-
-  String _authLabel(AppLocalizations l10n, SavedHost host) =>
-      switch (host.authMethod) {
-        SshAuthMethod.password => l10n.labelPassword,
-        SshAuthMethod.privateKey => l10n.hostFormPrivateKey,
-        SshAuthMethod.hardwareKey =>
-          host.effectiveHardwareKeys.length + host.keyIds.length > 1
-              ? l10n.hardwareKeysCount(
-                  host.effectiveHardwareKeys.length + host.keyIds.length,
-                )
-              : l10n.authHardwareKey,
-        SshAuthMethod.external => l10n.authExternal,
-      };
 
   String _lastConnectedLabel(AppLocalizations l10n, DateTime last) {
     final diff = DateTime.now().difference(last);
