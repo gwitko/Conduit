@@ -1,8 +1,10 @@
-Conduit is a local-first terminal workspace for SSH, Mosh, SFTP, and local shells.
+Conduit is an open-source terminal for running coding agents and servers from your phone, over SSH, Mosh, and SFTP.
 
-It is built for people who need terminals from a phone without creating an account, syncing credentials through a service, or paying a subscription to open a shell.
+Start Claude Code, Codex, or any other agent on the machine where your code lives, then steer it from anywhere. Mosh keeps the session alive through dead zones and network changes, tmux reattaches on connect, and Conduit notifies you when the agent finishes a turn or needs your input. Dictate prompts by voice, and use Esc, Shift+Tab, and Ctrl+C from the key row.
 
-Connect to remote machines over SSH or Mosh, browse files with SFTP, or run a full Arch Linux shell right on the device - pacman and all - with no root and no remote server.
+No account, no cloud sync, no subscription. Hosts, keys, and trusted fingerprints stay on your device.
+
+You can also run a full Arch Linux shell right on the device - pacman and all - with no root and no remote server.
 
 Features:
 
@@ -25,6 +27,8 @@ Features:
 * Fullscreen terminal mode
 * Terminal themes
 * Background keepalive through a foreground service
+* Notifications when a session goes quiet, rings the bell, or a program like a coding agent asks for attention (OSC 9 and OSC 777, also through tmux)
+* Voice input in compose
 
 Conduit does not require a Conduit account and does not use a Conduit sync service. Saved connection profiles, credentials, and trusted host keys are stored on device using platform secure storage.
 

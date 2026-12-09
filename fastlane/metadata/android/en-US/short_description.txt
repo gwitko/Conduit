@@ -1,1 +1,1 @@
-SSH, Mosh, SFTP & local Linux terminal
+Run AI coding agents from your phone over SSH & Mosh, with tmux and SFTP

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Conduit：适用于 iOS 和 Android 的 SSH、Mosh 与 SFTP 终端",
-    "description": "快速、开源的移动终端，支持 SSH、Mosh 和 SFTP。在手机上运行编程智能体、用 nvim 编辑、使用硬件安全密钥，甚至启动本地 Arch Linux shell。"
+    "title": "Conduit：用手机通过 SSH 和 Mosh 运行编程智能体",
+    "description": "开源的移动终端，支持 SSH、Mosh 和 SFTP。用手机指挥 Claude Code 或 Codex，在它们需要你时收到通知，信号盲区也不会断开会话。无需账号，无需订阅。"
   },
   "nav": {
     "features": "功能",
@@ -19,8 +19,8 @@
     }
   },
   "hero": {
-    "title": "你的服务器值得一个好终端，现在就在你手中。",
-    "body": "Conduit 是为移动端打造的 SSH、Mosh 与 SFTP 工作空间。硬件安全密钥、tmux 和真正的 Linux shell 一应俱全，让你用手机工作时不必再将就。",
+    "title": "你的编程智能体，随身携带。",
+    "body": "在代码所在的机器上启动 Claude Code 或 Codex，然后随时随地指挥它。Conduit 是开源的 SSH、Mosh 与 SFTP 终端：会话撑得过信号盲区，连接时自动接回 tmux，智能体需要你时手机会提醒你。",
     "trust": [
       "开源",
       "无遥测",
@@ -43,12 +43,12 @@
       },
       "ai-agents": {
         "eyebrow": "工作流",
-        "title": "在火车上运行编程智能体",
-        "body": "在代码仓库所在的机器上启动 Claude Code 或 Codex，然后用手机指挥它。它运行在 SSH 或 Mosh 之上的真实 shell 中，地铁里的信号盲区不会打断任务。",
+        "title": "离开工位，智能体照常工作",
+        "body": "智能体在你自己机器上的真实 shell 中运行，通过 SSH 或 Mosh 连接，地铁里的信号盲区不会打断任务。它完成一轮或需要授权时，Conduit 会把它的消息作为通知推送给你。点一下就回到会话。",
         "points": [
-          "Claude Code 和 Codex 的终端界面完整呈现",
+          "智能体完成或需要输入时推送通知",
           "网络中断时长任务照常运行",
-          "随时随地批准操作、调整方向、查看 diff"
+          "语音输入、Shift+Tab 和 Esc 就在按键栏里"
         ],
         "alt": "Conduit 通过 SSH 运行编程智能体"
       },
