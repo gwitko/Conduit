@@ -497,7 +497,11 @@ class InMemoryUploadManifest implements UploadManifestRepository {
 
 class NoNetworkSftpRepository implements SftpRepository {
   @override
-  Future<SftpSession> connect(SavedHost host) {
+  Future<SftpSession> connect(
+    SavedHost host, {
+    SftpProgressCallback? onProgress,
+    Future<void>? cancelled,
+  }) {
     throw StateError('This test does not open SFTP connections.');
   }
 }
@@ -508,12 +512,20 @@ class FakeSftpRepository implements SftpRepository {
   final FakeSftpSession session;
 
   @override
-  Future<SftpSession> connect(SavedHost host) async => session;
+  Future<SftpSession> connect(
+    SavedHost host, {
+    SftpProgressCallback? onProgress,
+    Future<void>? cancelled,
+  }) async => session;
 }
 
 class ThrowingSftpRepository implements SftpRepository {
   @override
-  Future<SftpSession> connect(SavedHost host) async => throw StateError('boom');
+  Future<SftpSession> connect(
+    SavedHost host, {
+    SftpProgressCallback? onProgress,
+    Future<void>? cancelled,
+  }) async => throw StateError('boom');
 }
 
 class FakeSftpSession implements SftpSession {

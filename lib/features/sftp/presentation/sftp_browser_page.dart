@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/core/presentation/conduit_brand.dart';
 import 'package:conduit/core/presentation/expressive.dart';
@@ -125,7 +127,7 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
                     onClearSearch: _clearSearch,
                     onSortChanged: _controller.setSortMode,
                     onRefresh: _controller.status == SftpBrowserStatus.ready
-                        ? _controller.refresh
+                        ? _refresh
                         : null,
                   ),
                   Expanded(child: _buildBody(context)),
@@ -149,20 +151,40 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
     );
   }
 
+  String _stageLabel(AppLocalizations l10n) =>
+      switch (_controller.connectionStage) {
+        SftpConnectionStage.connecting => l10n.sftpConnecting,
+        SftpConnectionStage.authenticating => l10n.sftpAuthenticating,
+        SftpConnectionStage.openingSftp => l10n.sftpStartingSubsystem,
+        SftpConnectionStage.resolvingDirectory => l10n.sftpResolvingDirectory,
+        SftpConnectionStage.listingDirectory => l10n.sftpReadingDirectory,
+      };
+
   Widget _buildBody(BuildContext context) {
     switch (_controller.status) {
       case SftpBrowserStatus.connecting:
         return CenterMessage(
           icon: Icons.folder_open_rounded,
           title: context.l10n.sftpOpening,
-          message: _controller.securityKeyMessage,
+          message: [
+            _stageLabel(context.l10n),
+            if (_controller.securityKeyMessage != null)
+              _controller.securityKeyMessage!,
+          ].join('\n'),
           showSpinner: true,
+          actionLabel: context.l10n.actionCancel,
+          onAction: () => Navigator.of(context).pop(),
         );
       case SftpBrowserStatus.failed:
         return CenterMessage(
           icon: Icons.error_outline_rounded,
           title: context.l10n.sftpOpenFailed,
-          message: _controller.errorMessage,
+          message: _controller.timedOutAfter != null
+              ? context.l10n.sftpTimeoutAtStage(
+                  _controller.timedOutAfter!.inSeconds,
+                  _stageLabel(context.l10n),
+                )
+              : '${_stageLabel(context.l10n)}\n${_controller.errorMessage ?? ''}',
           actionLabel: context.l10n.actionRetry,
           onAction: _controller.connect,
         );
@@ -198,6 +220,24 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
             );
           },
         );
+    }
+  }
+
+  Future<void> _refresh() async {
+    try {
+      await _controller.refresh();
+    } catch (error) {
+      if (!mounted) return;
+      if (error is TimeoutException) {
+        _showSnack(
+          context.l10n.sftpTimeoutAtStage(
+            error.duration?.inSeconds ?? widget.host.connectionTimeoutSeconds,
+            context.l10n.sftpReadingDirectory,
+          ),
+        );
+      } else {
+        _showError(error);
+      }
     }
   }
 

@@ -611,6 +611,13 @@
       }
     }
   },
+  "sftpConnecting": "Connecting to the SSH server…",
+  "sftpAuthenticating": "Authenticating SSH and verifying the host key…",
+  "sftpStartingSubsystem": "Starting the SFTP subsystem…",
+  "sftpResolvingDirectory": "Resolving the starting directory…",
+  "sftpReadingDirectory": "Reading the directory…",
+  "sftpTimeoutAtStage": "No response after {seconds} seconds.\nLast step: {stage}\nCheck the server and network, then retry.",
+  "@sftpTimeoutAtStage": {"placeholders": {"seconds": {"type": "int"}, "stage": {"type": "String"}}},
   "sftpOpening": "Opening files…",
   "sftpOpenFailed": "Could not open files",
   "sftpEmptyTitle": "Empty folder",

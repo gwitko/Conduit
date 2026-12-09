@@ -9,6 +9,7 @@ import 'package:conduit/features/hosts/presentation/ssh_link_controller.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_card.dart';
 import 'package:conduit/features/local_shell/presentation/local_shell_controller.dart';
 import 'package:conduit/features/sftp/domain/sftp_entry.dart';
+import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
 import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
@@ -67,9 +68,13 @@ class _SftpRepository extends FakeSftpRepository {
   final connectedHosts = <SavedHost>[];
 
   @override
-  Future<SftpSession> connect(SavedHost host) {
+  Future<SftpSession> connect(
+    SavedHost host, {
+    SftpProgressCallback? onProgress,
+    Future<void>? cancelled,
+  }) {
     connectedHosts.add(host);
-    return super.connect(host);
+    return super.connect(host, onProgress: onProgress, cancelled: cancelled);
   }
 }
 
