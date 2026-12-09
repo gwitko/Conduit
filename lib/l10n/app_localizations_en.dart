@@ -513,6 +513,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.';
 
   @override
+  String get appearanceComposeVoiceButton => 'Voice input in compose';
+
+  @override
+  String get appearanceComposeVoiceButtonHint =>
+      'Show a mic next to the compose field when a speech recognizer is installed.';
+
+  @override
   String get aboutTitle => 'About Conduit';
 
   @override

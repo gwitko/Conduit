@@ -17,6 +17,7 @@ class ThemePreferences {
     this.showLocalShell = true,
     this.terminalMouseInput = false,
     this.closeTabOnExit = false,
+    this.composeVoiceButton = true,
     this.terminalEnterSequence = TerminalEnterSequence.cr,
   });
 
@@ -29,6 +30,9 @@ class ThemePreferences {
   final bool showLocalShell;
   final bool terminalMouseInput;
   final bool closeTabOnExit;
+
+  /// Whether the compose bar shows its mic when a recognizer is installed.
+  final bool composeVoiceButton;
   final TerminalEnterSequence terminalEnterSequence;
 }
 
@@ -48,6 +52,7 @@ class ThemePreferencesRepository {
   static const _showLocalShellKey = 'conduit.show_local_shell.v1';
   static const _terminalMouseInputKey = 'conduit.terminal_mouse_input.v1';
   static const _closeTabOnExitKey = 'conduit.close_tab_on_exit.v1';
+  static const _composeVoiceButtonKey = 'conduit.compose_voice_button.v1';
   static const _terminalEnterSequenceKey = 'conduit.terminal_enter_sequence.v1';
 
   final FlutterSecureStorage _storage;
@@ -69,6 +74,9 @@ class ThemePreferencesRepository {
     final rawTerminalSnippets = await _storage.read(key: _terminalSnippetsKey);
     final rawShowLocalShell = await _storage.read(key: _showLocalShellKey);
     final rawCloseTabOnExit = await _storage.read(key: _closeTabOnExitKey);
+    final rawComposeVoiceButton = await _storage.read(
+      key: _composeVoiceButtonKey,
+    );
     final rawTerminalMouseInput = await _storage.read(
       key: _terminalMouseInputKey,
     );
@@ -105,6 +113,7 @@ class ThemePreferencesRepository {
       showLocalShell: rawShowLocalShell == null || rawShowLocalShell == 'true',
       terminalMouseInput: rawTerminalMouseInput == 'true',
       closeTabOnExit: rawCloseTabOnExit == 'true',
+      composeVoiceButton: rawComposeVoiceButton != 'false',
       terminalEnterSequence: TerminalEnterSequence.values.firstWhere(
         (sequence) => sequence.name == rawTerminalEnterSequence,
         orElse: () => TerminalEnterSequence.cr,
@@ -158,6 +167,10 @@ class ThemePreferencesRepository {
     await _storage.write(
       key: _closeTabOnExitKey,
       value: preferences.closeTabOnExit.toString(),
+    );
+    await _storage.write(
+      key: _composeVoiceButtonKey,
+      value: preferences.composeVoiceButton.toString(),
     );
     await _storage.write(
       key: _terminalEnterSequenceKey,

@@ -495,6 +495,17 @@ class _TerminalAppearanceControls extends StatelessWidget {
               value: controller.closeTabOnExit,
               onChanged: controller.setCloseTabOnExit,
             ),
+            SwitchListTile(
+              contentPadding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+              secondary: const _SettingIcon(
+                Icons.mic_none_rounded,
+                shape: ExpressiveShapeKind.cookie4,
+              ),
+              title: Text(context.l10n.appearanceComposeVoiceButton),
+              subtitle: Text(context.l10n.appearanceComposeVoiceButtonHint),
+              value: controller.composeVoiceButton,
+              onChanged: controller.setComposeVoiceButton,
+            ),
           ],
         ),
         const SizedBox(height: 24),

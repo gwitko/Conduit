@@ -158,6 +158,8 @@
   "appearanceSendMouseTapsHint": "当应用启用鼠标跟踪时，把终端中的点击转发为鼠标点击。",
   "appearanceCloseTabOnExit": "Shell 退出时关闭标签页",
   "appearanceCloseTabOnExitHint": "输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。",
+  "appearanceComposeVoiceButton": "撰写栏语音输入",
+  "appearanceComposeVoiceButtonHint": "安装了语音识别应用时，在撰写输入框旁显示麦克风按钮。",
   "aboutTitle": "关于 Conduit",
   "aboutVersion": "版本 {version}（{build}）",
   "aboutSource": "源代码",

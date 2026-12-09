@@ -496,6 +496,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。';
 
   @override
+  String get appearanceComposeVoiceButton => '撰写栏语音输入';
+
+  @override
+  String get appearanceComposeVoiceButtonHint => '安装了语音识别应用时，在撰写输入框旁显示麦克风按钮。';
+
+  @override
   String get aboutTitle => '关于 Conduit';
 
   @override

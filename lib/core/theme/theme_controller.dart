@@ -18,6 +18,7 @@ class ThemeController extends ChangeNotifier {
   bool _showLocalShell = true;
   bool _terminalMouseInput = false;
   bool _closeTabOnExit = false;
+  bool _composeVoiceButton = true;
   TerminalEnterSequence _terminalEnterSequence = TerminalEnterSequence.cr;
 
   ThemeMode get themeMode => _themeMode;
@@ -31,6 +32,7 @@ class ThemeController extends ChangeNotifier {
   bool get showLocalShell => _showLocalShell;
   bool get terminalMouseInput => _terminalMouseInput;
   bool get closeTabOnExit => _closeTabOnExit;
+  bool get composeVoiceButton => _composeVoiceButton;
   TerminalEnterSequence get terminalEnterSequence => _terminalEnterSequence;
 
   Future<void> load() async {
@@ -44,6 +46,7 @@ class ThemeController extends ChangeNotifier {
     _showLocalShell = preferences.showLocalShell;
     _terminalMouseInput = preferences.terminalMouseInput;
     _closeTabOnExit = preferences.closeTabOnExit;
+    _composeVoiceButton = preferences.composeVoiceButton;
     _terminalEnterSequence = preferences.terminalEnterSequence;
     notifyListeners();
   }
@@ -167,6 +170,15 @@ class ThemeController extends ChangeNotifier {
     await _save();
   }
 
+  Future<void> setComposeVoiceButton(bool enabled) async {
+    if (_composeVoiceButton == enabled) {
+      return;
+    }
+    _composeVoiceButton = enabled;
+    notifyListeners();
+    await _save();
+  }
+
   Future<void> setTerminalEnterSequence(TerminalEnterSequence sequence) async {
     if (_terminalEnterSequence == sequence) {
       return;
@@ -188,6 +200,7 @@ class ThemeController extends ChangeNotifier {
         showLocalShell: _showLocalShell,
         terminalMouseInput: _terminalMouseInput,
         closeTabOnExit: _closeTabOnExit,
+        composeVoiceButton: _composeVoiceButton,
         terminalEnterSequence: _terminalEnterSequence,
       ),
     );
