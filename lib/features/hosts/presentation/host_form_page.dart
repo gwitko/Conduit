@@ -80,6 +80,8 @@ class _HostFormPageState extends State<HostFormPage> {
     text: defaultTmuxSessionName,
   );
   final _tmuxStartDirectoryController = TextEditingController();
+  final _tmuxCustomPrefixController = TextEditingController();
+  final _sftpStartDirectoryController = TextEditingController();
   final _uploadDirectoryController = TextEditingController();
   final FocusNode _tagFocusNode = FocusNode();
   SshAuthMethod _authMethod = SshAuthMethod.password;
@@ -167,6 +169,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _timeoutController.text = host.connectionTimeoutSeconds.toString();
       _authMethod = host.authMethod;
       _sftpOnly = host.sftpOnly;
+      _sftpStartDirectoryController.text = host.sftpStartDirectory;
       _useMosh = host.useMosh;
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
@@ -181,6 +184,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _tmuxPrefixKey = host.tmuxPrefixKey;
       _tmuxSessionNameController.text = host.tmuxSessionName;
       _tmuxStartDirectoryController.text = host.tmuxStartDirectory;
+      _tmuxCustomPrefixController.text = host.tmuxCustomPrefix;
       _snippets = List<TerminalSnippet>.from(host.snippets);
       _connectSnippetId = host.connectSnippetId;
       _uploadDirectoryController.text = host.uploadDirectory;
@@ -282,7 +286,9 @@ class _HostFormPageState extends State<HostFormPage> {
     _wakeOnLanController.dispose();
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
+    _tmuxCustomPrefixController.dispose();
     _uploadDirectoryController.dispose();
+    _sftpStartDirectoryController.dispose();
     super.dispose();
   }
 
@@ -417,8 +423,10 @@ class _HostFormPageState extends State<HostFormPage> {
               wakeOnLanValidator: _validateWakeOnLan,
               tmuxSessionNameController: _tmuxSessionNameController,
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
+              tmuxCustomPrefixController: _tmuxCustomPrefixController,
               uploadDirectoryController: _uploadDirectoryController,
               sftpOnly: _sftpOnly,
+              sftpStartDirectoryController: _sftpStartDirectoryController,
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
@@ -941,6 +949,7 @@ class _HostFormPageState extends State<HostFormPage> {
           ? defaultTmuxSessionName
           : _tmuxSessionNameController.text.trim(),
       tmuxStartDirectory: _tmuxStartDirectoryController.text.trim(),
+      tmuxCustomPrefix: _tmuxCustomPrefixController.text.trim(),
       uploadDirectory: _uploadDirectoryController.text.trim(),
       uploadCleanupDays: _uploadCleanupDays,
       snippets: List<TerminalSnippet>.unmodifiable(_snippets),
@@ -950,6 +959,7 @@ class _HostFormPageState extends State<HostFormPage> {
           : '',
       lastConnectedAt: currentHost?.lastConnectedAt,
       sftpOnly: _sftpOnly,
+      sftpStartDirectory: _sftpStartDirectoryController.text.trim(),
       bastion: bastion,
       bastionHostId: bastionHostId,
     );

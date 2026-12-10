@@ -932,6 +932,48 @@ abstract class AppLocalizations {
   /// **'Send text, a command, or any Ctrl key'**
   String get keyCustomHint;
 
+  /// No description provided for @hostFormSftpStartDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'SFTP starting folder'**
+  String get hostFormSftpStartDirectory;
+
+  /// No description provided for @hostFormSftpStartDirectoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.'**
+  String get hostFormSftpStartDirectoryHint;
+
+  /// No description provided for @hostFormSftpStartDirectoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an absolute server path starting with /.'**
+  String get hostFormSftpStartDirectoryError;
+
+  /// No description provided for @hostFormTmuxPrefixCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get hostFormTmuxPrefixCustom;
+
+  /// No description provided for @hostFormTmuxCustomPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom prefix'**
+  String get hostFormTmuxCustomPrefix;
+
+  /// No description provided for @hostFormTmuxCustomPrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As in tmux.conf, like C-Space, C-s, M-a or `'**
+  String get hostFormTmuxCustomPrefixHint;
+
+  /// No description provided for @hostFormTmuxCustomPrefixError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use tmux key names, like C-s, C-Space or M-a'**
+  String get hostFormTmuxCustomPrefixError;
+
   /// No description provided for @languageTitle.
   ///
   /// In en, this message translates to:
@@ -1045,6 +1087,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.'**
   String get appearanceCloseTabOnExitHint;
+
+  /// No description provided for @appearanceComposeVoiceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input in compose'**
+  String get appearanceComposeVoiceButton;
+
+  /// No description provided for @appearanceComposeVoiceButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a mic next to the compose field when a speech recognizer is installed.'**
+  String get appearanceComposeVoiceButtonHint;
 
   /// No description provided for @aboutTitle.
   ///
@@ -2587,6 +2641,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update packages from inside the shell with  {command} . '**
   String localShellUpdateHint(String command);
+
+  /// No description provided for @sftpConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to the SSH server…'**
+  String get sftpConnecting;
+
+  /// No description provided for @sftpAuthenticating.
+  ///
+  /// In en, this message translates to:
+  /// **'Authenticating SSH and verifying the host key…'**
+  String get sftpAuthenticating;
+
+  /// No description provided for @sftpStartingSubsystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the SFTP subsystem…'**
+  String get sftpStartingSubsystem;
+
+  /// No description provided for @sftpResolvingDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolving the starting directory…'**
+  String get sftpResolvingDirectory;
+
+  /// No description provided for @sftpReadingDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the directory…'**
+  String get sftpReadingDirectory;
+
+  /// No description provided for @sftpTimeoutAtStage.
+  ///
+  /// In en, this message translates to:
+  /// **'No response after {seconds} seconds.\nLast step: {stage}\nCheck the server and network, then retry.'**
+  String sftpTimeoutAtStage(int seconds, String stage);
 
   /// No description provided for @sftpOpening.
   ///

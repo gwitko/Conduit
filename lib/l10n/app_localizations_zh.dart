@@ -438,6 +438,30 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keyCustomHint => '发送文本、命令或任意 Ctrl 组合键';
 
   @override
+  String get hostFormSftpStartDirectory => 'SFTP 起始文件夹';
+
+  @override
+  String get hostFormSftpStartDirectoryHint =>
+      '留空以使用服务器的主文件夹。设置绝对服务器路径（例如 /incoming）以跳过主文件夹查找。';
+
+  @override
+  String get hostFormSftpStartDirectoryError => '请输入以 / 开头的服务器绝对路径。';
+
+  @override
+  String get hostFormTmuxPrefixCustom => '自定义';
+
+  @override
+  String get hostFormTmuxCustomPrefix => '自定义前缀';
+
+  @override
+  String get hostFormTmuxCustomPrefixHint =>
+      '按 tmux.conf 的写法填写，例如 C-Space、C-s、M-a 或 `';
+
+  @override
+  String get hostFormTmuxCustomPrefixError =>
+      '请使用 tmux 按键写法，例如 C-s、C-Space 或 M-a';
+
+  @override
   String get languageTitle => '语言';
 
   @override
@@ -494,6 +518,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get appearanceCloseTabOnExitHint =>
       '输入 exit 或按 Ctrl-D 会关闭标签页。连接意外断开时保持打开。';
+
+  @override
+  String get appearanceComposeVoiceButton => '撰写栏语音输入';
+
+  @override
+  String get appearanceComposeVoiceButtonHint => '安装了语音识别应用时，在撰写输入框旁显示麦克风按钮。';
 
   @override
   String get aboutTitle => '关于 Conduit';
@@ -1349,6 +1379,26 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String localShellUpdateHint(String command) {
     return '在 Shell 内用  $command  更新软件包。 ';
+  }
+
+  @override
+  String get sftpConnecting => '正在连接 SSH 服务器…';
+
+  @override
+  String get sftpAuthenticating => '正在进行 SSH 身份验证并验证主机密钥…';
+
+  @override
+  String get sftpStartingSubsystem => '正在启动 SFTP 子系统…';
+
+  @override
+  String get sftpResolvingDirectory => '正在解析起始目录…';
+
+  @override
+  String get sftpReadingDirectory => '正在读取目录…';
+
+  @override
+  String sftpTimeoutAtStage(int seconds, String stage) {
+    return '等待 $seconds 秒后仍未收到响应。\n最后步骤：$stage\n请检查服务器和网络，然后重试。';
   }
 
   @override

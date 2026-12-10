@@ -860,6 +860,7 @@ final List<_KeyGroup> _keyGroups = [
       TerminalKeyboardAction.control,
       TerminalKeyboardAction.alt,
       TerminalKeyboardAction.tab,
+      TerminalKeyboardAction.backTab,
       TerminalKeyboardAction.enter,
     ],
   ),

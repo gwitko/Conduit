@@ -29,6 +29,7 @@ class TerminalKeyboardBar extends StatelessWidget {
     required this.onEnterTmuxScrollMode,
     required this.onExitTmuxScrollMode,
     required this.tmuxPrefixKey,
+    this.tmuxCustomPrefix = '',
     required this.tmuxScrollMode,
     super.key,
   });
@@ -52,6 +53,7 @@ class TerminalKeyboardBar extends StatelessWidget {
   final VoidCallback onEnterTmuxScrollMode;
   final VoidCallback onExitTmuxScrollMode;
   final TmuxPrefixKey tmuxPrefixKey;
+  final String tmuxCustomPrefix;
   final bool tmuxScrollMode;
 
   @override
@@ -238,6 +240,8 @@ class TerminalKeyboardBar extends StatelessWidget {
         _sendKey(TerminalKey.escape);
       case TerminalKeyboardAction.tab:
         _sendKey(TerminalKey.tab);
+      case TerminalKeyboardAction.backTab:
+        _sendText('\x1b[Z');
       case TerminalKeyboardAction.home:
         _sendKey(TerminalKey.home);
       case TerminalKeyboardAction.end:
@@ -417,10 +421,18 @@ class TerminalKeyboardBar extends StatelessWidget {
   }
 
   void _sendTmuxPrefix() {
-    controller.sendControl(switch (tmuxPrefixKey) {
-      TmuxPrefixKey.controlB => TerminalKey.keyB,
-      TmuxPrefixKey.controlA => TerminalKey.keyA,
-    });
+    switch (tmuxPrefixKey) {
+      case TmuxPrefixKey.controlB:
+        controller.sendControl(TerminalKey.keyB);
+      case TmuxPrefixKey.controlA:
+        controller.sendControl(TerminalKey.keyA);
+      case TmuxPrefixKey.custom:
+        controller.sendText(
+          String.fromCharCodes(
+            tmuxPrefixBytes(tmuxPrefixKey, tmuxCustomPrefix),
+          ),
+        );
+    }
     _focusTerminal();
   }
 

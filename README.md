@@ -84,6 +84,43 @@ Dart implementation of the protocol, and the terminal is
   permission.
 - Local-first storage: no account, no cloud sync, no subscription.
 
+## Coding agents
+
+Conduit works well for steering Claude Code, Codex, and other terminal agents
+running on your own machine. Use Mosh so a run survives network drops, and tmux
+so you can reattach from anywhere.
+
+On Android, Conduit notifies you when a session in the background rings the
+bell, goes quiet after being busy, or sends a notification of its own with
+`OSC 9` or `OSC 777`. With the settings below, the notification shows the
+agent's own message, and tapping it opens the session.
+
+Claude Code, in `~/.claude/settings.json` on the machine running it:
+
+```json
+{
+  "preferredNotifChannel": "iterm2"
+}
+```
+
+Codex, in `~/.codex/config.toml`:
+
+```toml
+[tui]
+notification_method = "osc9"
+```
+
+Inside tmux, also add these to `~/.tmux.conf` so the notification and focus
+changes get through:
+
+```
+set -g allow-passthrough on
+set -g focus-events on
+```
+
+Add the `⇧Tab` key from the key row editor to switch agent modes, and the
+`Voice` key to dictate prompts.
+
 ## Acknowledgements
 
 The local shell uses Android builds of open-source tools maintained and packaged
@@ -124,16 +161,16 @@ for acknowledgements.
 ## Screenshots
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-terminal-nvim.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-theme.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-appearance.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-sftp.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-terminal-claude-code.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-terminal-codex.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-terminal-nvim.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-theme.png" width="200">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-machines.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-terminal-btop.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-terminal-claude-code.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-terminal-codex.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-appearance.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-sftp.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-machines.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-terminal-btop.png" width="200">
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09-terminal-unimatrix.png" width="200">

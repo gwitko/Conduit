@@ -345,6 +345,7 @@ void main() {
         ],
         connectSnippetId: 'snippet:deploy',
         sftpOnly: true,
+        sftpStartDirectory: '/incoming',
         uploadDirectory: '~/drops',
         uploadCleanupDays: 30,
         lastConnectedAt: DateTime.parse('2025-01-02T03:04:05Z'),
@@ -383,6 +384,8 @@ void main() {
       expect(decoded.snippets, original.snippets);
       expect(decoded.connectSnippetId, original.connectSnippetId);
       expect(decoded.sftpOnly, isTrue);
+      expect(decoded.sftpStartDirectory, '/incoming');
+      expect(decoded.copyWith(name: 'Copy').sftpStartDirectory, '/incoming');
       expect(decoded.uploadDirectory, original.uploadDirectory);
       expect(decoded.uploadCleanupDays, original.uploadCleanupDays);
       expect(decoded.lastConnectedAt, original.lastConnectedAt);
@@ -406,6 +409,7 @@ void main() {
 
       expect(decoded.bastion, isNull);
       expect(decoded.sftpOnly, isFalse);
+      expect(decoded.sftpStartDirectory, isEmpty);
       expect(decoded.hasBastion, isFalse);
     });
 
@@ -653,6 +657,7 @@ void main() {
             authMethod: SshAuthMethod.password,
             password: 'secret',
             sftpOnly: true,
+            sftpStartDirectory: '/incoming',
             useMosh: true,
             startTmuxOnConnect: true,
             predictiveEchoEnabled: true,
@@ -687,6 +692,15 @@ void main() {
             find.widgetWithText(SwitchListTile, l10n.hostFormSftpOnly),
           );
           expect(sftpSwitch.value, isTrue);
+          final folder = find.widgetWithText(
+            TextFormField,
+            l10n.hostFormSftpStartDirectory,
+          );
+          await tester.ensureVisible(folder);
+          expect(
+            tester.widget<TextFormField>(folder).controller!.text,
+            '/incoming',
+          );
           expect(find.text(l10n.hostFormConnectWithMosh), findsNothing);
           expect(find.text(l10n.hostFormStartTmux), findsNothing);
           expect(find.text(l10n.hostFormHostSnippets), findsNothing);
@@ -757,13 +771,27 @@ void main() {
       await tester.tap(sftpFinder);
       await tester.pumpAndSettle();
 
+      final folder = find.widgetWithText(TextFormField, 'SFTP starting folder');
+      await tester.ensureVisible(folder);
+      await tester.enterText(folder, 'relative');
       final save = find.text('Save changes');
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter an absolute server path starting with /.'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(folder);
+      await tester.enterText(folder, ' /incoming ');
+
       await tester.ensureVisible(save);
       await tester.tap(save);
       await tester.pumpAndSettle();
 
       expect(saved, isNotNull);
       expect(saved!.sftpOnly, isTrue);
+      expect(saved!.sftpStartDirectory, '/incoming');
       expect(saved!.useMosh, isFalse);
       expect(saved!.predictiveEchoEnabled, isFalse);
       expect(saved!.startTmuxOnConnect, isFalse);

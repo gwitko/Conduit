@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Conduit: Mobile SSH, Mosh & SFTP terminal for iOS and Android",
-    "description": "A fast, open-source mobile terminal for SSH, Mosh, and SFTP. Run coding agents, edit in nvim, use hardware security keys, and even boot a local Arch Linux shell on your phone."
+    "title": "Conduit: Run coding agents from your phone over SSH & Mosh",
+    "description": "An open-source mobile terminal for SSH, Mosh, and SFTP. Steer Claude Code or Codex from your phone, get notified when they need you, and keep sessions alive through dead zones. No account, no subscription."
   },
   "nav": {
     "features": "Features",
@@ -19,8 +19,8 @@
     }
   },
   "hero": {
-    "title": "The terminal your servers deserve, on the phone in your hand.",
-    "body": "Conduit is a mobile-first workspace for SSH, Mosh, and SFTP. Hardware security keys, tmux, and a real Linux shell, engineered so working from your phone never feels like a compromise.",
+    "title": "Your coding agents, in your pocket.",
+    "body": "Start Claude Code or Codex on the machine where your code lives, then steer it from anywhere. Conduit is an open-source terminal for SSH, Mosh, and SFTP: sessions survive dead zones, tmux reattaches on connect, and your phone buzzes when the agent needs you.",
     "trust": [
       "Open source",
       "No telemetry",
@@ -43,12 +43,12 @@
       },
       "ai-agents": {
         "eyebrow": "Workflow",
-        "title": "Run coding agents from the train",
-        "body": "Start Claude Code or Codex on the machine where your repo actually lives, then steer it from your phone. It runs in a real shell over SSH or Mosh, so a subway dead zone never kills the run.",
+        "title": "Leave the desk, keep the agent working",
+        "body": "Your agent runs in a real shell on your own machine, over SSH or Mosh, so a subway dead zone never kills the run. When it finishes a turn or wants a permission, Conduit sends a notification with its message. Tap it and you are back in the session.",
         "points": [
-          "Full-fidelity TUIs for Claude Code and Codex",
+          "Notifications when the agent is done or needs input",
           "Long runs keep going through network drops",
-          "Approve, redirect, and read diffs on the go"
+          "Voice prompts, Shift+Tab, and Esc right in the key row"
         ],
         "alt": "Conduit running a coding agent over SSH"
       },

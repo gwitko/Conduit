@@ -193,6 +193,25 @@ void main() {
       },
     );
 
+    test('defaults the compose mic on and persists turning it off', () async {
+      final storage = InMemorySecureStorage();
+      final repository = ThemePreferencesRepository(storage);
+
+      final defaults = await repository.load();
+      expect(defaults.composeVoiceButton, isTrue);
+
+      await repository.save(
+        const ThemePreferences(
+          themeMode: ThemeMode.dark,
+          palette: AppPalette.synthwave,
+          composeVoiceButton: false,
+        ),
+      );
+
+      final preferences = await repository.load();
+      expect(preferences.composeVoiceButton, isFalse);
+    });
+
     test('defaults enter sequence to CR and persists changes', () async {
       final storage = InMemorySecureStorage();
       final repository = ThemePreferencesRepository(storage);

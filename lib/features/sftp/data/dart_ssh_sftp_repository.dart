@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:conduit/core/app_failure.dart';
@@ -17,27 +18,63 @@ class DartSshSftpRepository implements SftpRepository {
     this._hostKeyVerifier, {
     this.resolveBastionHost,
     this.resolveKey,
+    this.clientFactory,
   });
 
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
   final SavedKeyResolver? resolveKey;
-  SshClientFactory get _clientFactory => SshClientFactory(
-    _hostKeyVerifier,
-    resolveBastionHost: resolveBastionHost,
-    resolveKey: resolveKey,
-  );
+  final SshClientFactory? clientFactory;
 
   @override
-  Future<SftpSession> connect(SavedHost host) async {
+  Future<SftpSession> connect(
+    SavedHost host, {
+    SftpProgressCallback? onProgress,
+    Future<void>? cancelled,
+  }) async {
     SSHClient? client;
+    final factory =
+        clientFactory ??
+        SshClientFactory(
+          _hostKeyVerifier,
+          resolveBastionHost: resolveBastionHost,
+          resolveKey: resolveKey,
+        );
+    var wasCancelled = false;
+    final cancellation = cancelled?.then<Never>((_) {
+      wasCancelled = true;
+      client?.close();
+      throw StateError('SFTP connection cancelled');
+    });
+    Future<T> wait<T>(Future<T> operation) => cancellation == null
+        ? operation
+        : Future.any<T>([operation, cancellation]);
     try {
-      client = await _clientFactory.connect(host);
-
-      final sftp = await client.sftp();
-      return DartSshSftpSession(client: client, sftp: sftp);
+      onProgress?.call(SftpConnectionStage.connecting);
+      final connecting = factory.connect(host).then((connected) {
+        client = connected;
+        if (wasCancelled) {
+          connected.close();
+          throw StateError('SFTP connection cancelled');
+        }
+        return connected;
+      });
+      final connected = await wait(connecting);
+      onProgress?.call(SftpConnectionStage.authenticating);
+      await wait(connected.authenticated);
+      onProgress?.call(SftpConnectionStage.openingSftp);
+      final sftp = await wait(
+        connected.sftp(),
+      ).timeout(Duration(seconds: host.connectionTimeoutSeconds));
+      // Creating the client starts negotiation but does not wait for VERSION.
+      // Wait for negotiation explicitly before attempting any path request.
+      await wait(
+        sftp.handshake,
+      ).timeout(Duration(seconds: host.connectionTimeoutSeconds));
+      return DartSshSftpSession(client: connected, sftp: sftp);
     } catch (error) {
       client?.close();
+      if (error is TimeoutException) rethrow;
       throw AppFailure(
         AppLocalizationsHolder.current.sftpErrorOpenFailed(
           '${host.host}:${host.port}',

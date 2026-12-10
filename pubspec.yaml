@@ -1,7 +1,7 @@
 name: conduit
 description: "A mobile terminal workspace for SSH, Mosh, SFTP, and local shells."
 publish_to: 'none'
-version: 1.5.2+45
+version: 1.5.3+46
 
 environment:
   sdk: ^3.12.0
@@ -20,11 +20,11 @@ dependencies:
   dartssh2:
     git:
       url: https://github.com/gwitko/dartssh2_conduit.git
-      ref: f9646f3844069880a33fc873d041da6b3144f8bb
+      ref: 13ccd1d4bc9995f9aa45a711dfe73bde3500e10d
   conduit_vt:
     git:
       url: https://github.com/gwitko/conduit_vt.git
-      ref: ef7538e055d2adefe6875206e6a07343c4e1aad2 # v0.2.1
+      ref: fc367a1d02405b635fb426ed619abeb2b3e6a3f3 # v0.2.2
   dart_mosh: ^0.1.0
   flutter_pty: ^0.4.2
   ffi: ^2.2.0

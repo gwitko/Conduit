@@ -41,6 +41,36 @@ Mosh 功能基于 [dart_mosh](https://github.com/gwitko/dart_mosh) 运行（这�
 - 本地 Arch Linux shell（仅支持 Android arm64）：内置 pacman，通过 proot 在非特权模式下运行——无需 Root 权限，也无需配置服务器。使用 Termux 打包的工具链。
 - 本地优先设计：数据完全离线存储在设备本地，无需注册账号、无需云端同步，亦无订阅费用，永久免费。
 
+## 编程智能体
+
+Conduit 适合用来指挥在你自己机器上运行的 Claude Code、Codex 等终端智能体。使用 Mosh 让任务撑过网络中断，使用 tmux 让你随时随地重新接入。
+
+在 Android 上，当后台会话响铃、忙碌后变得安静，或通过 `OSC 9` 或 `OSC 777` 发出自己的通知时，Conduit 会提醒你。按下面的设置配置后，通知会显示智能体自己的消息，点按即可打开该会话。
+
+Claude Code：在运行它的机器上编辑 `~/.claude/settings.json`：
+
+```json
+{
+  "preferredNotifChannel": "iterm2"
+}
+```
+
+Codex：编辑 `~/.codex/config.toml`：
+
+```toml
+[tui]
+notification_method = "osc9"
+```
+
+如果在 tmux 中运行，还需要在 `~/.tmux.conf` 中加入以下设置，让通知和焦点变化能够传出来：
+
+```
+set -g allow-passthrough on
+set -g focus-events on
+```
+
+在按键栏编辑器中添加 `⇧Tab` 键可切换智能体模式，添加 `Voice` 键可语音输入提示词。
+
 ## 致谢
 
 本地 shell 使用了由 [Termux](https://termux.dev) 项目打包和维护的 Android 版开源工具：
@@ -62,16 +92,16 @@ Conduit 得益于社区的共同参与而不断完善。完整的贡献者致谢
 ## 截图
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-terminal-nvim.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-theme.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-appearance.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-sftp.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/01-terminal-claude-code.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/02-terminal-codex.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/03-terminal-nvim.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/04-theme.png" width="200">
 </p>
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-machines.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-terminal-btop.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-terminal-claude-code.png" width="200">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-terminal-codex.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/05-appearance.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/06-sftp.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/07-machines.png" width="200">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/08-terminal-btop.png" width="200">
 </p>
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/09-terminal-unimatrix.png" width="200">

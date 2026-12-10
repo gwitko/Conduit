@@ -450,6 +450,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get keyCustomHint => 'Send text, a command, or any Ctrl key';
 
   @override
+  String get hostFormSftpStartDirectory => 'SFTP starting folder';
+
+  @override
+  String get hostFormSftpStartDirectoryHint =>
+      'Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.';
+
+  @override
+  String get hostFormSftpStartDirectoryError =>
+      'Enter an absolute server path starting with /.';
+
+  @override
+  String get hostFormTmuxPrefixCustom => 'Custom';
+
+  @override
+  String get hostFormTmuxCustomPrefix => 'Custom prefix';
+
+  @override
+  String get hostFormTmuxCustomPrefixHint =>
+      'As in tmux.conf, like C-Space, C-s, M-a or `';
+
+  @override
+  String get hostFormTmuxCustomPrefixError =>
+      'Use tmux key names, like C-s, C-Space or M-a';
+
+  @override
   String get languageTitle => 'Language';
 
   @override
@@ -511,6 +536,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get appearanceCloseTabOnExitHint =>
       'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.';
+
+  @override
+  String get appearanceComposeVoiceButton => 'Voice input in compose';
+
+  @override
+  String get appearanceComposeVoiceButtonHint =>
+      'Show a mic next to the compose field when a speech recognizer is installed.';
 
   @override
   String get aboutTitle => 'About Conduit';
@@ -1424,6 +1456,27 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String localShellUpdateHint(String command) {
     return 'Update packages from inside the shell with  $command . ';
+  }
+
+  @override
+  String get sftpConnecting => 'Connecting to the SSH server…';
+
+  @override
+  String get sftpAuthenticating =>
+      'Authenticating SSH and verifying the host key…';
+
+  @override
+  String get sftpStartingSubsystem => 'Starting the SFTP subsystem…';
+
+  @override
+  String get sftpResolvingDirectory => 'Resolving the starting directory…';
+
+  @override
+  String get sftpReadingDirectory => 'Reading the directory…';
+
+  @override
+  String sftpTimeoutAtStage(int seconds, String stage) {
+    return 'No response after $seconds seconds.\nLast step: $stage\nCheck the server and network, then retry.';
   }
 
   @override

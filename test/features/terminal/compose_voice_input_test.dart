@@ -29,6 +29,7 @@ void main() {
     WidgetTester tester, {
     required bool recognizer,
     bool tapCompose = true,
+    bool composeVoiceButton = true,
   }) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (
       call,
@@ -50,6 +51,7 @@ void main() {
       ImmediateTerminalRepository(session),
     );
     final themeController = ThemeController(InMemoryThemePreferences());
+    await themeController.setComposeVoiceButton(composeVoiceButton);
     final controller = workspace.open(buildHost('h1'));
     await tester.runAsync(controller.connect);
     addTearDown(workspace.dispose);
@@ -102,6 +104,13 @@ void main() {
 
   testWidgets('no mic without a speech recognizer', (tester) async {
     await openCompose(tester, recognizer: false);
+    expect(find.byTooltip('Voice input'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('no mic in compose when the setting is off', (tester) async {
+    await openCompose(tester, recognizer: true, composeVoiceButton: false);
+    expect(find.byType(TextField), findsOneWidget);
     expect(find.byTooltip('Voice input'), findsNothing);
     await tester.pump(const Duration(milliseconds: 300));
   });

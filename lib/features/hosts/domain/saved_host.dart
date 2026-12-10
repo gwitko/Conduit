@@ -1,9 +1,11 @@
 import 'package:conduit/features/hosts/domain/port_forward.dart';
+import 'package:conduit/features/hosts/domain/tmux_key.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 
 enum SshAuthMethod { password, privateKey, hardwareKey, external }
 
-enum TmuxPrefixKey { controlB, controlA }
+/// [custom] uses [SavedHost.tmuxCustomPrefix], written as in tmux.conf.
+enum TmuxPrefixKey { controlB, controlA, custom }
 
 /// The terminal multiplexer started on connect (#139, #140).
 enum SessionManager {
@@ -131,6 +133,17 @@ extension TmuxPrefixKeyDetails on TmuxPrefixKey {
   String get label => switch (this) {
     TmuxPrefixKey.controlB => 'Ctrl-B',
     TmuxPrefixKey.controlA => 'Ctrl-A',
+    TmuxPrefixKey.custom => 'Custom',
+  };
+}
+
+/// What pressing the tmux prefix sends. A custom prefix that does not parse
+/// falls back to tmux's default, Ctrl-B.
+List<int> tmuxPrefixBytes(TmuxPrefixKey key, String customPrefix) {
+  return switch (key) {
+    TmuxPrefixKey.controlB => const [0x02],
+    TmuxPrefixKey.controlA => const [0x01],
+    TmuxPrefixKey.custom => tmuxKeyBytes(customPrefix) ?? const [0x02],
   };
 }
 
@@ -287,6 +300,7 @@ class SavedHost {
     this.startTmuxOnConnect = false,
     this.sessionManager = SessionManager.tmux,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
+    this.tmuxCustomPrefix = '',
     this.tmuxSessionName = defaultTmuxSessionName,
     this.tmuxStartDirectory = '',
     this.snippets = const [],
@@ -295,6 +309,7 @@ class SavedHost {
     this.uploadCleanupDays,
     this.lastConnectedAt,
     this.sftpOnly = false,
+    this.sftpStartDirectory = '',
     this.isLocal = false,
     this.bastion,
     this.bastionHostId = '',
@@ -351,6 +366,9 @@ class SavedHost {
   final bool startTmuxOnConnect;
   final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
+  final String tmuxCustomPrefix;
+
+  List<int> get tmuxPrefix => tmuxPrefixBytes(tmuxPrefixKey, tmuxCustomPrefix);
   final String tmuxSessionName;
   final String tmuxStartDirectory;
   final List<TerminalSnippet> snippets;
@@ -366,6 +384,7 @@ class SavedHost {
 
   final DateTime? lastConnectedAt;
   final bool sftpOnly;
+  final String sftpStartDirectory;
   final bool isLocal;
   final SshBastion? bastion;
   final String bastionHostId;
@@ -471,6 +490,7 @@ class SavedHost {
     bool? startTmuxOnConnect,
     SessionManager? sessionManager,
     TmuxPrefixKey? tmuxPrefixKey,
+    String? tmuxCustomPrefix,
     String? tmuxSessionName,
     String? tmuxStartDirectory,
     List<TerminalSnippet>? snippets,
@@ -481,6 +501,7 @@ class SavedHost {
     DateTime? lastConnectedAt,
     bool clearLastConnectedAt = false,
     bool? sftpOnly,
+    String? sftpStartDirectory,
     bool? isLocal,
     SshBastion? bastion,
     bool clearBastion = false,
@@ -514,6 +535,7 @@ class SavedHost {
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
       sessionManager: sessionManager ?? this.sessionManager,
       tmuxPrefixKey: tmuxPrefixKey ?? this.tmuxPrefixKey,
+      tmuxCustomPrefix: tmuxCustomPrefix ?? this.tmuxCustomPrefix,
       tmuxSessionName: tmuxSessionName ?? this.tmuxSessionName,
       tmuxStartDirectory: tmuxStartDirectory ?? this.tmuxStartDirectory,
       snippets: snippets ?? this.snippets,
@@ -526,6 +548,7 @@ class SavedHost {
           ? null
           : lastConnectedAt ?? this.lastConnectedAt,
       sftpOnly: sftpOnly ?? this.sftpOnly,
+      sftpStartDirectory: sftpStartDirectory ?? this.sftpStartDirectory,
       isLocal: isLocal ?? this.isLocal,
       bastion: clearBastion ? null : bastion ?? this.bastion,
       bastionHostId: bastionHostId ?? this.bastionHostId,
@@ -566,6 +589,7 @@ class SavedHost {
       'startTmuxOnConnect': startTmuxOnConnect,
       'sessionManager': sessionManager.name,
       'tmuxPrefixKey': tmuxPrefixKey.name,
+      'tmuxCustomPrefix': tmuxCustomPrefix,
       'tmuxSessionName': tmuxSessionName,
       'tmuxStartDirectory': tmuxStartDirectory,
       'snippets': [for (final snippet in snippets) snippet.toJson()],
@@ -574,6 +598,7 @@ class SavedHost {
       'uploadCleanupDays': uploadCleanupDays,
       'lastConnectedAt': lastConnectedAt?.toIso8601String(),
       'sftpOnly': sftpOnly,
+      'sftpStartDirectory': sftpStartDirectory,
       'isLocal': isLocal,
       if (bastion != null) 'bastion': bastion!.toJson(),
       'bastionHostId': bastionHostId,
@@ -633,6 +658,7 @@ class SavedHost {
         (key) => key.name == json['tmuxPrefixKey'],
         orElse: () => defaultTmuxPrefixKey,
       ),
+      tmuxCustomPrefix: json['tmuxCustomPrefix'] as String? ?? '',
       tmuxSessionName:
           (json['tmuxSessionName'] as String?)?.trim().isNotEmpty == true
           ? (json['tmuxSessionName'] as String).trim()
@@ -652,6 +678,7 @@ class SavedHost {
           ? null
           : DateTime.tryParse(lastConnectedAtRaw),
       sftpOnly: json['sftpOnly'] as bool? ?? false,
+      sftpStartDirectory: json['sftpStartDirectory'] as String? ?? '',
       isLocal: json['isLocal'] as bool? ?? false,
       bastion: SshBastion.fromJson(json['bastion']),
       bastionHostId: json['bastionHostId'] as String? ?? '',

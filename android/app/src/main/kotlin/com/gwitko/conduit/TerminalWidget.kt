@@ -198,7 +198,18 @@ object TerminalWidgetBridge {
         }
     }
 
-    fun notifyWaiting(context: Context, hostId: String, title: String, line: String) {
+    /**
+     * [message] and [heading] come from the program itself (OSC 9 or 777),
+     * for example a coding agent saying its turn is done.
+     */
+    fun notifyWaiting(
+        context: Context,
+        hostId: String,
+        title: String,
+        line: String,
+        message: String? = null,
+        heading: String? = null,
+    ) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
@@ -206,7 +217,8 @@ object TerminalWidgetBridge {
                 "Session waiting for input",
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Tells you when a busy terminal session goes quiet."
+                description = "Tells you when a busy terminal session goes quiet " +
+                    "or a program in it, like a coding agent, asks for attention."
             }
             manager.createNotificationChannel(channel)
         }
@@ -216,13 +228,22 @@ object TerminalWidgetBridge {
             @Suppress("DEPRECATION")
             Notification.Builder(context)
         }
-        val notification = builder
+        builder
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle("$title is waiting")
-            .setContentText(line.ifBlank { "Output stopped. Tap to open the session." })
             .setContentIntent(openSessionIntent(context, hostId))
             .setAutoCancel(true)
-            .build()
+        if (message.isNullOrBlank()) {
+            builder
+                .setContentTitle("$title is waiting")
+                .setContentText(line.ifBlank { "Output stopped. Tap to open the session." })
+        } else {
+            builder
+                .setContentTitle(heading ?: title)
+                .setContentText(message)
+                .setStyle(Notification.BigTextStyle().bigText(message))
+            if (heading != null) builder.setSubText(title)
+        }
+        val notification = builder.build()
         manager.notify(waitingNotificationId(hostId), notification)
     }
 

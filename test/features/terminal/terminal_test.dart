@@ -160,6 +160,27 @@ void main() {
       controller.dispose();
     });
 
+    test('detaches with a custom tmux prefix', () async {
+      final session = TrackableTerminalSession(completeAfterSends: 2);
+      final controller = TerminalSessionController(
+        host: buildHost('mosh-tmux').copyWith(
+          useMosh: true,
+          startTmuxOnConnect: true,
+          tmuxPrefixKey: TmuxPrefixKey.custom,
+          tmuxCustomPrefix: 'C-Space',
+        ),
+        repository: ImmediateTerminalRepository(session),
+      );
+
+      await controller.connect();
+      session.sent.clear();
+      await controller.disconnect();
+
+      expect(session.sent.map(String.fromCharCodes), ['\x00d', 'exit\r']);
+
+      controller.dispose();
+    });
+
     test('runs the selected host snippet after connect', () async {
       final session = TrackableTerminalSession();
       final controller = TerminalSessionController(
@@ -757,6 +778,49 @@ void main() {
         'ls -la',
         'secret-password',
       ]);
+    });
+
+    testWidgets('tmux keys send a custom prefix', (tester) async {
+      final controller = _RecordingTerminalSessionController();
+      final focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      addTearDown(controller.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: TerminalKeyboardBar(
+              controller: controller,
+              focusNode: focusNode,
+              palette: AppPalette.catppuccin,
+              brightness: Brightness.dark,
+              rows: const [
+                TerminalKeyboardRow(
+                  items: [
+                    TerminalKeyboardItem.builtIn(
+                      TerminalKeyboardAction.tmuxScrollback,
+                    ),
+                  ],
+                ),
+              ],
+              globalSnippets: const [],
+              fullscreen: false,
+              onToggleFullscreen: () {},
+              onEnterTmuxScrollMode: () {},
+              onExitTmuxScrollMode: () {},
+              tmuxPrefixKey: TmuxPrefixKey.custom,
+              tmuxCustomPrefix: 'M-a',
+              tmuxScrollMode: false,
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Scroll'));
+
+      expect(controller.sentControlKeys, isEmpty);
+      expect(controller.sentText, ['\x1ba', '[']);
     });
 
     testWidgets('tmux scroll key enters scrollback mode', (tester) async {

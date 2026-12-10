@@ -101,11 +101,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: ef7538e055d2adefe6875206e6a07343c4e1aad2
-      resolved-ref: ef7538e055d2adefe6875206e6a07343c4e1aad2
+      ref: fc367a1d02405b635fb426ed619abeb2b3e6a3f3
+      resolved-ref: fc367a1d02405b635fb426ed619abeb2b3e6a3f3
       url: "https://github.com/gwitko/conduit_vt.git"
     source: git
-    version: "0.2.1"
+    version: "0.2.2"
   connectivity_plus:
     dependency: "direct main"
     description:
@@ -174,8 +174,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: f9646f3844069880a33fc873d041da6b3144f8bb
-      resolved-ref: f9646f3844069880a33fc873d041da6b3144f8bb
+      ref: "13ccd1d4bc9995f9aa45a711dfe73bde3500e10d"
+      resolved-ref: "13ccd1d4bc9995f9aa45a711dfe73bde3500e10d"
       url: "https://github.com/gwitko/dartssh2_conduit.git"
     source: git
     version: "2.18.0"

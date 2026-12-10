@@ -443,6 +443,8 @@ class _TerminalPageState extends State<TerminalPage> {
                         key: _composeBarKey,
                         history: _composeHistory,
                         initialText: _composeDraft,
+                        showVoiceButton:
+                            widget.themeController.composeVoiceButton,
                         onSend: (line) {
                           // Send the line, then deliver Enter as a SEPARATE write a
                           // short moment later. Some remote TUIs (e.g. Claude Code
@@ -493,6 +495,7 @@ class _TerminalPageState extends State<TerminalPage> {
                             unawaited(_openUploadFlow(activeSession)),
                         onVoice: () => unawaited(_dictateFromKeyRow()),
                         tmuxPrefixKey: activeSession.host.tmuxPrefixKey,
+                        tmuxCustomPrefix: activeSession.host.tmuxCustomPrefix,
                         tmuxScrollMode: _tmuxScrollMode,
                         onEnterTmuxScrollMode: () {
                           setState(() => _tmuxScrollMode = true);
@@ -521,6 +524,7 @@ class _ComposeInputBar extends StatefulWidget {
     required this.onClose,
     this.history = const <String>[],
     this.initialText = '',
+    this.showVoiceButton = true,
   });
 
   final ValueChanged<String> onSend;
@@ -536,18 +540,37 @@ class _ComposeInputBar extends StatefulWidget {
   /// Draft text to restore into the field when compose reopens.
   final String initialText;
 
+  /// Whether to offer the mic when a recognizer is installed (a setting).
+  final bool showVoiceButton;
+
   @override
   State<_ComposeInputBar> createState() => _ComposeInputBarState();
 }
 
-class _ComposeInputBarState extends State<_ComposeInputBar> {
+class _ComposeInputBarState extends State<_ComposeInputBar>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   bool _voiceAvailable = false;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the on-screen keyboard was up when Conduit last lost the
+  /// foreground. Android hides it on the way out and does not bring it back
+  /// for the compose field, so the bar does that itself on return.
+  bool _keyboardUpWhenLeft = false;
+
+  /// Set when the bar asks for the keyboard on return, cleared once the
+  /// keyboard has risen. Leaving again before then still counts as up.
+  bool _keyboardRequested = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _lifecycle = AppLifecycleListener(
+      onInactive: _noteKeyboardOnLeave,
+      onResume: _restoreKeyboardOnReturn,
+    );
     if (widget.initialText.isNotEmpty) {
       _controller.value = TextEditingValue(
         text: widget.initialText,
@@ -588,8 +611,34 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
     _focusNode.requestFocus();
   }
 
+  // Read from the window: the Scaffold strips the keyboard inset from its
+  // body's MediaQuery.
+  bool get _keyboardShowing => View.of(context).viewInsets.bottom > 0;
+
+  @override
+  void didChangeMetrics() {
+    if (_keyboardRequested && _keyboardShowing) _keyboardRequested = false;
+  }
+
+  void _noteKeyboardOnLeave() {
+    _keyboardUpWhenLeft = _keyboardRequested || _keyboardShowing;
+  }
+
+  void _restoreKeyboardOnReturn() {
+    if (!_keyboardUpWhenLeft) return;
+    _keyboardUpWhenLeft = false;
+    _keyboardRequested = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _focusNode.requestFocus();
+      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
+    });
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _lifecycle.dispose();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -700,7 +749,7 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
                 ),
               ),
             ),
-            if (_voiceAvailable)
+            if (_voiceAvailable && widget.showVoiceButton)
               IconButton(
                 icon: const Icon(Icons.mic_none_rounded),
                 tooltip: context.l10n.terminalVoiceInput,
