@@ -438,6 +438,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keyCustomHint => '发送文本、命令或任意 Ctrl 组合键';
 
   @override
+  String get hostFormSftpStartDirectory => 'SFTP 起始文件夹';
+
+  @override
+  String get hostFormSftpStartDirectoryHint =>
+      '留空以使用服务器的主文件夹。设置绝对服务器路径（例如 /incoming）以跳过主文件夹查找。';
+
+  @override
+  String get hostFormSftpStartDirectoryError => '请输入以 / 开头的服务器绝对路径。';
+
+  @override
   String get languageTitle => '语言';
 
   @override
@@ -2309,14 +2319,4 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get supportButton => '支持 Conduit';
-
-  @override
-  String get hostFormSftpStartDirectory => 'SFTP 起始文件夹';
-
-  @override
-  String get hostFormSftpStartDirectoryHint =>
-      '留空以使用服务器的主文件夹。设置绝对服务器路径（例如 /incoming）以跳过主文件夹查找。';
-
-  @override
-  String get hostFormSftpStartDirectoryError => '请输入以 / 开头的服务器绝对路径。';
 }

@@ -180,6 +180,9 @@
   "keyGroupTmux": "tmux",
   "keyGroupCustom": "Your own",
   "keyCustomHint": "Send text, a command, or any Ctrl key",
+  "hostFormSftpStartDirectory": "SFTP starting folder",
+  "hostFormSftpStartDirectoryHint": "Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.",
+  "hostFormSftpStartDirectoryError": "Enter an absolute server path starting with /.",
   "languageTitle": "Language",
   "languageSystem": "System default",
   "languageSubtitle": "Applies to the whole app immediately. No restart needed.",
@@ -1364,8 +1367,5 @@
     }
   },
   "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying...",
-  "supportButton": "Support Conduit",
-  "hostFormSftpStartDirectory": "SFTP starting folder",
-  "hostFormSftpStartDirectoryHint": "Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.",
-  "hostFormSftpStartDirectoryError": "Enter an absolute server path starting with /."
+  "supportButton": "Support Conduit"
 }
