@@ -21,7 +21,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   WakelockPlusPlatformInterface.instance = _NoopWakelock();
 
-  Future<void> openCompose(WidgetTester tester) async {
+  Future<void> openTerminal(WidgetTester tester) async {
     final session = TrackableTerminalSession();
     final workspace = TerminalWorkspaceController(
       ImmediateTerminalRepository(session),
@@ -51,6 +51,10 @@ void main() {
       ),
     ]);
     await tester.pump();
+  }
+
+  Future<void> openCompose(WidgetTester tester) async {
+    await openTerminal(tester);
     await tester.tap(find.text('Compose'));
     await tester.pump();
     await tester.pump();
@@ -159,6 +163,28 @@ void main() {
     await tester.pump();
 
     expect(showRequested(tester), isFalse);
+    await tester.pump(const Duration(milliseconds: 300));
+  });
+
+  testWidgets('the keyboard comes back with the terminal after an app switch', (
+    tester,
+  ) async {
+    await openTerminal(tester);
+    final terminalFocus = FocusManager.instance.primaryFocus;
+    expect(terminalFocus, isNotNull);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pump();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump();
+    tester.testTextInput.log.clear();
+    await leaveAndReturn(tester);
+    await tester.pump();
+
+    expect(showRequested(tester), isTrue);
+    expect(FocusManager.instance.primaryFocus, same(terminalFocus));
     await tester.pump(const Duration(milliseconds: 300));
   });
 
