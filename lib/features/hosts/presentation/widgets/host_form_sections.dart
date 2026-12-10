@@ -426,6 +426,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.tmuxStartDirectoryController,
     required this.uploadDirectoryController,
     required this.sftpOnly,
+    required this.sftpStartDirectoryController,
     required this.useMosh,
     required this.predictiveEchoEnabled,
     required this.startTmuxOnConnect,
@@ -465,6 +466,7 @@ class HostAdvancedSection extends StatelessWidget {
   final TextEditingController tmuxStartDirectoryController;
   final TextEditingController uploadDirectoryController;
   final bool sftpOnly;
+  final TextEditingController sftpStartDirectoryController;
   final bool useMosh;
   final bool predictiveEchoEnabled;
   final bool startTmuxOnConnect;
@@ -537,6 +539,24 @@ class HostAdvancedSection extends StatelessWidget {
           subtitle: Text(context.l10n.hostFormSftpOnlyHint),
           value: sftpOnly,
           onChanged: onSftpOnlyChanged,
+        ),
+        TextFormField(
+          controller: sftpStartDirectoryController,
+          decoration: InputDecoration(
+            labelText: context.l10n.hostFormSftpStartDirectory,
+            hintText: '/incoming',
+            helperText: context.l10n.hostFormSftpStartDirectoryHint,
+            helperMaxLines: 4,
+            prefixIcon: const Icon(Icons.folder_outlined),
+          ),
+          autocorrect: false,
+          enableSuggestions: false,
+          validator: (value) =>
+              value != null &&
+                  value.trim().isNotEmpty &&
+                  !value.trim().startsWith('/')
+              ? context.l10n.hostFormSftpStartDirectoryError
+              : null,
         ),
         if (!sftpOnly) ...[
           SwitchListTile(

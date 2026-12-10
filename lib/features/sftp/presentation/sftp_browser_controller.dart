@@ -158,7 +158,10 @@ class SftpBrowserController extends ChangeNotifier {
         return;
       }
       _session = session;
-      final home = await _resolveHome(session);
+      final configuredDirectory = host.sftpStartDirectory.trim();
+      final home = configuredDirectory.isEmpty
+          ? await _resolveHome(session)
+          : configuredDirectory;
       await _stopSecurityKeyStatus();
       await _load(home);
     } catch (error) {
