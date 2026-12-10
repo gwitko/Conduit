@@ -1,0 +1,4 @@
+Coding agents: notifications show the agent's own message, also through tmux, and an optional Shift+Tab key. opencode scrolls with a swipe.
+SFTP: opens on servers that send binary extension data, shows each startup step with Cancel, and can start in a chosen folder.
+tmux: a custom prefix key, written as in tmux.conf.
+Compose: the keyboard comes back after switching apps, and the mic can be hidden.
