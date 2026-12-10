@@ -144,7 +144,7 @@ void main() {
 
   for (final resolving in [true, false]) {
     testWidgets(
-      '${resolving ? 'home resolution' : 'initial listing'} timeout closes session and ignores late results',
+      'a slow ${resolving ? 'home resolution' : 'initial listing'} keeps waiting instead of timing out',
       (tester) async {
         final repository = _Repository();
         final controller = controllerFor(repository);
@@ -160,18 +160,15 @@ void main() {
             ? SftpConnectionStage.resolvingDirectory
             : SftpConnectionStage.listingDirectory;
         expect(controller.connectionStage, stage);
-        await tester.pump(const Duration(seconds: 4));
+        await tester.pump(const Duration(minutes: 5));
         await _flush(tester);
-        await connecting;
-        expect(controller.status, SftpBrowserStatus.failed);
-        expect(controller.connectionStage, stage);
-        expect(controller.timedOutAfter, const Duration(seconds: 3));
-        expect(session.closeCount, 1);
-        home?.complete('/late');
+        expect(controller.status, SftpBrowserStatus.connecting);
+        expect(session.closeCount, 0);
+        home?.complete('/home/user');
         listing?.complete([entry(SftpEntryKind.file)]);
         await _flush(tester);
-        expect(controller.status, SftpBrowserStatus.failed);
-        expect(controller.entries, isEmpty);
+        await connecting;
+        expect(controller.status, SftpBrowserStatus.ready);
       },
     );
   }
@@ -238,34 +235,27 @@ void main() {
     expect(controller.path, '/');
   });
 
-  testWidgets(
-    'a refresh timeout releases busy state and ignores a late listing',
-    (tester) async {
-      final repository = _Repository();
-      final controller = controllerFor(repository);
-      addTearDown(controller.dispose);
-      final connecting = controller.connect();
-      await _flush(tester);
-      final session = _Session();
-      repository.attempts.single.result.complete(session);
-      await _flush(tester);
-      await connecting;
-      final listing = Completer<List<SftpEntry>>();
-      session.listResult = listing;
-      final refresh = expectLater(
-        controller.refresh(),
-        throwsA(isA<TimeoutException>()),
-      );
-      await tester.pump(const Duration(seconds: 4));
-      await _flush(tester);
-      await refresh;
-      expect(controller.busy, isFalse);
-      expect(controller.status, SftpBrowserStatus.ready);
-      listing.complete([entry(SftpEntryKind.file)]);
-      await _flush(tester);
-      expect(controller.entries, isEmpty);
-    },
-  );
+  testWidgets('a slow refresh keeps waiting for a big folder', (tester) async {
+    final repository = _Repository();
+    final controller = controllerFor(repository);
+    addTearDown(controller.dispose);
+    final connecting = controller.connect();
+    await _flush(tester);
+    final session = _Session();
+    repository.attempts.single.result.complete(session);
+    await _flush(tester);
+    await connecting;
+    final listing = Completer<List<SftpEntry>>();
+    session.listResult = listing;
+    final refresh = controller.refresh();
+    await tester.pump(const Duration(minutes: 5));
+    await _flush(tester);
+    expect(controller.busy, isTrue);
+    listing.complete([entry(SftpEntryKind.file)]);
+    await refresh;
+    expect(controller.busy, isFalse);
+    expect(controller.entries, hasLength(1));
+  });
 
   testWidgets('Cancel leaves the browser and closes a late session', (
     tester,
@@ -313,42 +303,6 @@ void main() {
     expect(late.closeCount, 1);
   });
 
-  testWidgets('refresh shows a timeout instead of an unhandled error', (
-    tester,
-  ) async {
-    final repository = _Repository();
-    final theme = ThemeController(InMemoryThemePreferences());
-    addTearDown(theme.dispose);
-    await tester.pumpWidget(
-      MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: SftpBrowserPage(
-          host: host,
-          repository: repository,
-          fileExport: RecordingFileExport(),
-          themeController: theme,
-        ),
-      ),
-    );
-    await _flush(tester);
-    final session = _Session();
-    repository.attempts.single.result.complete(session);
-    await _flush(tester);
-    session.listResult = Completer<List<SftpEntry>>();
-    await tester.tap(find.byTooltip('Refresh'));
-    await tester.pump(const Duration(seconds: 4));
-    await _flush(tester);
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    expect(
-      find.text(l10n.sftpTimeoutAtStage(3, l10n.sftpReadingDirectory)),
-      findsOneWidget,
-    );
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    await tester.pumpWidget(const SizedBox.shrink());
-    await _flush(tester);
-  });
-
   for (final locale in [const Locale('en'), const Locale('zh')]) {
     testWidgets(
       'browser shows localized startup stages and timeout in ${locale.languageCode}',
@@ -380,29 +334,18 @@ void main() {
         attempt.progress!(SftpConnectionStage.openingSftp);
         await tester.pump();
         expect(find.text(l10n.sftpStartingSubsystem), findsOneWidget);
-        final session = _Session(homeResult: Completer<String>());
-        attempt.result.complete(session);
-        await _flush(tester);
-        expect(find.text(l10n.sftpResolvingDirectory), findsOneWidget);
-        await tester.pump(const Duration(seconds: 4));
+        await tester.pump(const Duration(minutes: 2, seconds: 1));
         await _flush(tester);
         expect(
-          find.text(l10n.sftpTimeoutAtStage(3, l10n.sftpResolvingDirectory)),
+          find.text(l10n.sftpTimeoutAtStage(120, l10n.sftpStartingSubsystem)),
           findsOneWidget,
         );
         expect(find.text(l10n.actionRetry), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        expect(session.closeCount, 1);
-        await tester.tap(find.text(l10n.sftpDiagnostics));
-        await tester.pumpAndSettle();
-        expect(find.byType(SelectableText), findsOneWidget);
-        final diagnosticText = tester
-            .widget<SelectableText>(find.byType(SelectableText))
-            .data!;
-        expect(diagnosticText, contains(l10n.sftpStartingSubsystem));
-        expect(diagnosticText, contains(l10n.sftpResolvingDirectory));
-        await tester.tap(find.text(l10n.actionCancel));
-        await tester.pumpAndSettle();
+        final late = _Session();
+        attempt.result.complete(late);
+        await _flush(tester);
+        expect(late.closeCount, 1);
         await tester.tap(find.text(l10n.actionRetry));
         await _flush(tester);
         expect(repository.attempts, hasLength(2));

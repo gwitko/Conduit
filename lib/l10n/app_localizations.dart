@@ -4249,42 +4249,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support Conduit'**
   String get supportButton;
-
-  /// No description provided for @sftpWaitingVersion.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the SFTP version response…'**
-  String get sftpWaitingVersion;
-
-  /// No description provided for @sftpSubsystemAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Server accepted the SFTP subsystem request.'**
-  String get sftpSubsystemAccepted;
-
-  /// No description provided for @sftpSubsystemRejected.
-  ///
-  /// In en, this message translates to:
-  /// **'Server rejected the SFTP subsystem request.'**
-  String get sftpSubsystemRejected;
-
-  /// No description provided for @sftpReceivedData.
-  ///
-  /// In en, this message translates to:
-  /// **'Received data on the SFTP channel.'**
-  String get sftpReceivedData;
-
-  /// No description provided for @sftpChannelClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'Server closed the SFTP channel.'**
-  String get sftpChannelClosed;
-
-  /// No description provided for @sftpDiagnostics.
-  ///
-  /// In en, this message translates to:
-  /// **'Connection diagnostics'**
-  String get sftpDiagnostics;
 }
 
 class _AppLocalizationsDelegate

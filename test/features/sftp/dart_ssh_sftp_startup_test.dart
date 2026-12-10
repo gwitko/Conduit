@@ -64,38 +64,6 @@ class _Subsystem implements SftpClient {
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
-  test('diagnostic metadata ignores raw payloads and credentials', () {
-    expect(
-      DartSshSftpRepository.diagnosticStage(
-        'SSHChannel._handleRequestSuccessMessage',
-      ),
-      SftpConnectionStage.subsystemAccepted,
-    );
-    expect(
-      DartSshSftpRepository.diagnosticStage(
-        'SSHChannel._handleRequestFailureMessage',
-      ),
-      SftpConnectionStage.subsystemRejected,
-    );
-    expect(
-      DartSshSftpRepository.diagnosticStage(
-        'SSHChannel._handleDataMessage: len=42',
-      ),
-      SftpConnectionStage.receivingSftpData,
-    );
-    expect(
-      DartSshSftpRepository.diagnosticStage('SSHChannel._handleEOFMessage'),
-      SftpConnectionStage.sftpChannelClosed,
-    );
-    for (final message in [
-      'password=secret',
-      'SSHChannel._handleDataMessage: len=42 payload=secret',
-      'SSHClient._authWithPublicKey',
-    ]) {
-      expect(DartSshSftpRepository.diagnosticStage(message), isNull);
-    }
-  });
-
   test('waits for SSH authentication before reporting SFTP startup', () async {
     final client = _Client();
     final stages = <SftpConnectionStage>[];
@@ -144,7 +112,7 @@ void main() {
       client.sftpResult.complete(_Subsystem(negotiation: negotiation.future));
       await _flush();
       expect(ready, isFalse);
-      expect(stages.last, SftpConnectionStage.awaitingSftpVersion);
+      expect(stages.last, SftpConnectionStage.openingSftp);
       negotiation.complete(SftpHandsake(3, {}));
       final session = await connecting;
       expect(ready, isTrue);

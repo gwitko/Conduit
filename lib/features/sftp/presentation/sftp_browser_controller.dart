@@ -81,8 +81,6 @@ class SftpBrowserController extends ChangeNotifier {
 
   SftpConnectionStage get connectionStage => _stage;
   Duration? get timedOutAfter => _timedOutAfter;
-  Duration get _requestTimeout =>
-      Duration(seconds: host.connectionTimeoutSeconds);
 
   SftpSession? _session;
   SftpBrowserStatus _status = SftpBrowserStatus.connecting;
@@ -158,8 +156,6 @@ class SftpBrowserController extends ChangeNotifier {
     final cancellation = Completer<void>();
     _cancellation = cancellation;
     _status = SftpBrowserStatus.connecting;
-    _startupEvents.clear();
-    _startupEvents.add(SftpConnectionStage.connecting);
     _stage = SftpConnectionStage.connecting;
     _timedOutAfter = null;
     _errorMessage = null;
@@ -201,11 +197,7 @@ class SftpBrowserController extends ChangeNotifier {
       _setStage(SftpConnectionStage.resolvingDirectory);
       final home = configuredDirectory.isNotEmpty
           ? configuredDirectory
-          : await _wait(
-              _resolveHome(session),
-              _requestTimeout,
-              cancellation.future,
-            );
+          : await _wait(_resolveHome(session), null, cancellation.future);
       if (!_isCurrent(attempt)) return;
       await _stopSecurityKeyStatus();
       if (!_isCurrent(attempt)) return;
@@ -224,34 +216,28 @@ class SftpBrowserController extends ChangeNotifier {
 
   bool _isCurrent(int attempt) => !_disposed && attempt == _attempt;
 
-  final List<SftpConnectionStage> _startupEvents = [];
-  List<SftpConnectionStage> get startupEvents =>
-      List.unmodifiable(_startupEvents);
-
   void _setStage(SftpConnectionStage stage) {
-    if ((_startupEvents.isEmpty || _startupEvents.last != stage) &&
-        _startupEvents.length < 32) {
-      _startupEvents.add(stage);
-    }
     _stage = stage;
     _securityKeyMessage = null;
     _safeNotify();
   }
 
+  /// Waits for [operation] until [cancelled] completes. Only startup has a
+  /// [timeout]: listing a big folder on a slow link may take a while.
   Future<T> _wait<T>(
     Future<T> operation,
-    Duration timeout,
+    Duration? timeout,
     Future<void>? cancelled,
   ) {
-    return (cancelled == null
-            ? operation
-            : Future.any<T>([
-                operation,
-                cancelled.then<T>(
-                  (_) => throw StateError('SFTP attempt cancelled'),
-                ),
-              ]))
-        .timeout(timeout);
+    final waiting = cancelled == null
+        ? operation
+        : Future.any<T>([
+            operation,
+            cancelled.then<T>(
+              (_) => throw StateError('SFTP attempt cancelled'),
+            ),
+          ]);
+    return timeout == null ? waiting : waiting.timeout(timeout);
   }
 
   void _closeSession(SftpSession? session) {
@@ -504,7 +490,7 @@ class SftpBrowserController extends ChangeNotifier {
     try {
       final entries = await _wait(
         session.list(path),
-        _requestTimeout,
+        null,
         _cancellation?.future,
       );
       if (!_isCurrent(attempt)) return;
@@ -529,7 +515,7 @@ class SftpBrowserController extends ChangeNotifier {
     final attempt = _attempt;
     final entries = await _wait(
       session.list(path),
-      _requestTimeout,
+      null,
       _cancellation?.future,
     );
     if (!_isCurrent(attempt)) return;

@@ -1,16 +1,11 @@
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
 
-/// Startup milestones, without credentials or protocol payloads.
+/// Where opening SFTP has got to, shown under the spinner.
 enum SftpConnectionStage {
   connecting,
   authenticating,
   openingSftp,
-  awaitingSftpVersion,
-  subsystemAccepted,
-  subsystemRejected,
-  receivingSftpData,
-  sftpChannelClosed,
   resolvingDirectory,
   listingDirectory,
 }

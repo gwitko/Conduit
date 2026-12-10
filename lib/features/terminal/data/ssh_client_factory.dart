@@ -20,10 +20,8 @@ import 'package:dartssh2/dartssh2.dart';
 import 'package:flutter/foundation.dart' show Uint8List, visibleForTesting;
 import 'package:pinenacl/ed25519.dart' as ed25519;
 
-typedef SshKeyPairParser = List<SSHKeyPair> Function(
-  String pemText,
-  String? passphrase,
-);
+typedef SshKeyPairParser =
+    List<SSHKeyPair> Function(String pemText, String? passphrase);
 
 /// Looks up a saved machine by id so it can be used as a bastion.
 typedef BastionHostResolver = SavedHost? Function(String id);
@@ -33,7 +31,6 @@ class SshClientFactory {
     this._hostKeyVerifier, {
     this.resolveBastionHost,
     this.resolveKey,
-    this.debugHandler,
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
     SshPasswordPrompt? passwordPrompt,
@@ -53,7 +50,6 @@ class SshClientFactory {
            ),
        _keyPairParser = keyPairParser ?? SSHKeyPair.fromPem;
 
-  final void Function(String)? debugHandler;
   final HostKeyVerifier _hostKeyVerifier;
   final BastionHostResolver? resolveBastionHost;
 
@@ -82,11 +78,6 @@ class SshClientFactory {
       final authorities = await _certAuthoritiesFor(host);
       return SSHClient(
         socket,
-        printDebug: debugHandler == null
-            ? null
-            : (message) {
-                if (message != null) debugHandler!(message);
-              },
         username: host.username.trim(),
         identities: identities,
         agentHandler: _agentHandlerFor(host, identities),

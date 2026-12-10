@@ -151,64 +151,29 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
     );
   }
 
-  String _stageLabel(AppLocalizations l10n, [SftpConnectionStage? stage]) =>
-      switch (stage ?? _controller.connectionStage) {
+  String _stageLabel(AppLocalizations l10n) =>
+      switch (_controller.connectionStage) {
         SftpConnectionStage.connecting => l10n.sftpConnecting,
         SftpConnectionStage.authenticating => l10n.sftpAuthenticating,
         SftpConnectionStage.openingSftp => l10n.sftpStartingSubsystem,
-        SftpConnectionStage.awaitingSftpVersion => l10n.sftpWaitingVersion,
-        SftpConnectionStage.subsystemAccepted => l10n.sftpSubsystemAccepted,
-        SftpConnectionStage.subsystemRejected => l10n.sftpSubsystemRejected,
-        SftpConnectionStage.receivingSftpData => l10n.sftpReceivedData,
-        SftpConnectionStage.sftpChannelClosed => l10n.sftpChannelClosed,
         SftpConnectionStage.resolvingDirectory => l10n.sftpResolvingDirectory,
         SftpConnectionStage.listingDirectory => l10n.sftpReadingDirectory,
       };
 
-  Widget _withDiagnostics(Widget body) => Column(
-    children: [
-      Expanded(
-        child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: body,
-            ),
-          ),
-        ),
+  /// Lets a long error scroll on a short screen.
+  Widget _scrollable(Widget body) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: body,
       ),
-      TextButton.icon(
-        icon: const Icon(Icons.info_outline),
-        label: Text(context.l10n.sftpDiagnostics),
-        onPressed: () => showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: Text(context.l10n.sftpDiagnostics),
-            content: SingleChildScrollView(
-              child: SelectableText(
-                [
-                  for (final (index, stage)
-                      in _controller.startupEvents.indexed)
-                    '${index + 1}. ${_stageLabel(context.l10n, stage)}',
-                ].join('\n'),
-              ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(context.l10n.actionCancel),
-              ),
-            ],
-          ),
-        ),
-      ),
-    ],
+    ),
   );
 
   Widget _buildBody(BuildContext context) {
     switch (_controller.status) {
       case SftpBrowserStatus.connecting:
-        return _withDiagnostics(
+        return _scrollable(
           CenterMessage(
             icon: Icons.folder_open_rounded,
             title: context.l10n.sftpOpening,
@@ -223,7 +188,7 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
           ),
         );
       case SftpBrowserStatus.failed:
-        return _withDiagnostics(
+        return _scrollable(
           CenterMessage(
             icon: Icons.error_outline_rounded,
             title: context.l10n.sftpOpenFailed,
@@ -276,17 +241,7 @@ class _SftpBrowserPageState extends State<SftpBrowserPage> {
     try {
       await _controller.refresh();
     } catch (error) {
-      if (!mounted) return;
-      if (error is TimeoutException) {
-        _showSnack(
-          context.l10n.sftpTimeoutAtStage(
-            error.duration?.inSeconds ?? widget.host.connectionTimeoutSeconds,
-            context.l10n.sftpReadingDirectory,
-          ),
-        );
-      } else {
-        _showError(error);
-      }
+      if (mounted) _showError(error);
     }
   }
 
