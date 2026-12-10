@@ -1064,6 +1064,18 @@ abstract class AppLocalizations {
   /// **'Typing exit or Ctrl-D closes the tab. Dropped connections stay open.'**
   String get appearanceCloseTabOnExitHint;
 
+  /// No description provided for @appearanceComposeVoiceButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice input in compose'**
+  String get appearanceComposeVoiceButton;
+
+  /// No description provided for @appearanceComposeVoiceButtonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a mic next to the compose field when a speech recognizer is installed.'**
+  String get appearanceComposeVoiceButtonHint;
+
   /// No description provided for @aboutTitle.
   ///
   /// In en, this message translates to:

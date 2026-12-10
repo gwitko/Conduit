@@ -181,6 +181,7 @@ class AppBackupService {
       'showLocalShell': _themeController.showLocalShell,
       'terminalMouseInput': _themeController.terminalMouseInput,
       'closeTabOnExit': _themeController.closeTabOnExit,
+      'composeVoiceButton': _themeController.composeVoiceButton,
       'terminalEnterSequence': _themeController.terminalEnterSequence.name,
     };
   }
@@ -232,6 +233,10 @@ class AppBackupService {
     final closeTabOnExit = json['closeTabOnExit'];
     if (closeTabOnExit is bool) {
       await _themeController.setCloseTabOnExit(closeTabOnExit);
+    }
+    final composeVoiceButton = json['composeVoiceButton'];
+    if (composeVoiceButton is bool) {
+      await _themeController.setComposeVoiceButton(composeVoiceButton);
     }
     final terminalMouseInput = json['terminalMouseInput'];
     if (terminalMouseInput is bool) {

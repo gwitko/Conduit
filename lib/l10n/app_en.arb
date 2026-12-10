@@ -202,6 +202,8 @@
   "appearanceSendMouseTapsHint": "Forward terminal taps as mouse clicks when apps enable mouse tracking.",
   "appearanceCloseTabOnExit": "Close tab when the shell exits",
   "appearanceCloseTabOnExitHint": "Typing exit or Ctrl-D closes the tab. Dropped connections stay open.",
+  "appearanceComposeVoiceButton": "Voice input in compose",
+  "appearanceComposeVoiceButtonHint": "Show a mic next to the compose field when a speech recognizer is installed.",
   "aboutTitle": "About Conduit",
   "aboutVersion": "Version {version} ({build})",
   "aboutSource": "Source code",

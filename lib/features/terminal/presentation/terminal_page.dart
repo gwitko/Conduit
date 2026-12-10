@@ -443,6 +443,8 @@ class _TerminalPageState extends State<TerminalPage> {
                         key: _composeBarKey,
                         history: _composeHistory,
                         initialText: _composeDraft,
+                        showVoiceButton:
+                            widget.themeController.composeVoiceButton,
                         onSend: (line) {
                           // Send the line, then deliver Enter as a SEPARATE write a
                           // short moment later. Some remote TUIs (e.g. Claude Code
@@ -521,6 +523,7 @@ class _ComposeInputBar extends StatefulWidget {
     required this.onClose,
     this.history = const <String>[],
     this.initialText = '',
+    this.showVoiceButton = true,
   });
 
   final ValueChanged<String> onSend;
@@ -535,6 +538,9 @@ class _ComposeInputBar extends StatefulWidget {
 
   /// Draft text to restore into the field when compose reopens.
   final String initialText;
+
+  /// Whether to offer the mic when a recognizer is installed (a setting).
+  final bool showVoiceButton;
 
   @override
   State<_ComposeInputBar> createState() => _ComposeInputBarState();
@@ -700,7 +706,7 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
                 ),
               ),
             ),
-            if (_voiceAvailable)
+            if (_voiceAvailable && widget.showVoiceButton)
               IconButton(
                 icon: const Icon(Icons.mic_none_rounded),
                 tooltip: context.l10n.terminalVoiceInput,
