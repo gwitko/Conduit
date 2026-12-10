@@ -2339,4 +2339,22 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get supportButton => '支持 Conduit';
+
+  @override
+  String get sftpWaitingVersion => '等待 SFTP 版本响应…';
+
+  @override
+  String get sftpSubsystemAccepted => '服务器已接受 SFTP 子系统请求。';
+
+  @override
+  String get sftpSubsystemRejected => '服务器已拒绝 SFTP 子系统请求。';
+
+  @override
+  String get sftpReceivedData => '已收到 SFTP 通道数据。';
+
+  @override
+  String get sftpChannelClosed => '服务器已关闭 SFTP 通道。';
+
+  @override
+  String get sftpDiagnostics => '连接诊断';
 }

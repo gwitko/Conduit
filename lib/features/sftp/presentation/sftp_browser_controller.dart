@@ -158,6 +158,8 @@ class SftpBrowserController extends ChangeNotifier {
     final cancellation = Completer<void>();
     _cancellation = cancellation;
     _status = SftpBrowserStatus.connecting;
+    _startupEvents.clear();
+    _startupEvents.add(SftpConnectionStage.connecting);
     _stage = SftpConnectionStage.connecting;
     _timedOutAfter = null;
     _errorMessage = null;
@@ -222,7 +224,15 @@ class SftpBrowserController extends ChangeNotifier {
 
   bool _isCurrent(int attempt) => !_disposed && attempt == _attempt;
 
+  final List<SftpConnectionStage> _startupEvents = [];
+  List<SftpConnectionStage> get startupEvents =>
+      List.unmodifiable(_startupEvents);
+
   void _setStage(SftpConnectionStage stage) {
+    if ((_startupEvents.isEmpty || _startupEvents.last != stage) &&
+        _startupEvents.length < 32) {
+      _startupEvents.add(stage);
+    }
     _stage = stage;
     _securityKeyMessage = null;
     _safeNotify();

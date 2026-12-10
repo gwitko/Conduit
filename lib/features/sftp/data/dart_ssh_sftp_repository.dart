@@ -25,13 +25,25 @@ class DartSshSftpRepository implements SftpRepository {
   final BastionHostResolver? resolveBastionHost;
   final SavedKeyResolver? resolveKey;
   final SshClientFactory? clientFactory;
-  SshClientFactory get _clientFactory =>
-      clientFactory ??
-      SshClientFactory(
-        _hostKeyVerifier,
-        resolveBastionHost: resolveBastionHost,
-        resolveKey: resolveKey,
-      );
+
+  /// Allowlisted metadata only: never forward raw SSH messages or payloads.
+  static SftpConnectionStage? diagnosticStage(String message) {
+    if (message == 'SSHChannel._handleRequestSuccessMessage') {
+      return SftpConnectionStage.subsystemAccepted;
+    }
+    if (message == 'SSHChannel._handleRequestFailureMessage') {
+      return SftpConnectionStage.subsystemRejected;
+    }
+    if (RegExp(r'^SSHChannel\._handleDataMessage: len=\d+$')
+        .hasMatch(message)) {
+      return SftpConnectionStage.receivingSftpData;
+    }
+    if (message == 'SSHChannel._handleEOFMessage' ||
+        message == 'SSHChannel._handleCLoseMessage') {
+      return SftpConnectionStage.sftpChannelClosed;
+    }
+    return null;
+  }
 
   @override
   Future<SftpSession> connect(
@@ -40,6 +52,19 @@ class DartSshSftpRepository implements SftpRepository {
     Future<void>? cancelled,
   }) async {
     SSHClient? client;
+    var tracingSftp = false;
+    final factory =
+        clientFactory ??
+        SshClientFactory(
+          _hostKeyVerifier,
+          resolveBastionHost: resolveBastionHost,
+          resolveKey: resolveKey,
+          debugHandler: (message) {
+            if (!tracingSftp) return;
+            final stage = diagnosticStage(message);
+            if (stage != null) onProgress?.call(stage);
+          },
+        );
     var wasCancelled = false;
     final cancellation = cancelled?.then<Never>((_) {
       wasCancelled = true;
@@ -51,7 +76,7 @@ class DartSshSftpRepository implements SftpRepository {
         : Future.any<T>([operation, cancellation]);
     try {
       onProgress?.call(SftpConnectionStage.connecting);
-      final connecting = _clientFactory.connect(host).then((connected) {
+      final connecting = factory.connect(host).then((connected) {
         client = connected;
         if (wasCancelled) {
           connected.close();
@@ -62,12 +87,19 @@ class DartSshSftpRepository implements SftpRepository {
       final connected = await wait(connecting);
       onProgress?.call(SftpConnectionStage.authenticating);
       await wait(connected.authenticated);
+      tracingSftp = true;
       onProgress?.call(SftpConnectionStage.openingSftp);
-      final sftp = await wait(
-        connected.sftp(),
-      ).timeout(Duration(seconds: host.connectionTimeoutSeconds));
+      final sftp = await wait(connected.sftp())
+          .timeout(Duration(seconds: host.connectionTimeoutSeconds));
+      onProgress?.call(SftpConnectionStage.awaitingSftpVersion);
+      // Creating the client starts negotiation but does not wait for VERSION.
+      // Wait for negotiation explicitly before attempting any path request.
+      await wait(sftp.handshake)
+          .timeout(Duration(seconds: host.connectionTimeoutSeconds));
+      tracingSftp = false;
       return DartSshSftpSession(client: connected, sftp: sftp);
     } catch (error) {
+      tracingSftp = false;
       client?.close();
       if (error is TimeoutException) rethrow;
       throw AppFailure(

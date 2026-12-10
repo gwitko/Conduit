@@ -39,15 +39,21 @@ class _Session extends FakeSftpSession {
   _Session({this.homeResult, this.listResult})
     : super(home: '/home/user', tree: {'/home/user': [], '/': []});
   final Completer<String>? homeResult;
+  final resolvedPaths = <String>[];
+  final listedPaths = <String>[];
   Completer<List<SftpEntry>>? listResult;
 
   @override
-  Future<String> resolve(String path) =>
-      homeResult?.future ?? super.resolve(path);
+  Future<String> resolve(String path) {
+    resolvedPaths.add(path);
+    return homeResult?.future ?? super.resolve(path);
+  }
 
   @override
-  Future<List<SftpEntry>> list(String path) =>
-      listResult?.future ?? super.list(path);
+  Future<List<SftpEntry>> list(String path) {
+    listedPaths.add(path);
+    return listResult?.future ?? super.list(path);
+  }
 }
 
 // Broadcast stream cancellation may complete in the real event loop.
@@ -387,6 +393,16 @@ void main() {
         expect(find.text(l10n.actionRetry), findsOneWidget);
         expect(find.byType(CircularProgressIndicator), findsNothing);
         expect(session.closeCount, 1);
+        await tester.tap(find.text(l10n.sftpDiagnostics));
+        await tester.pumpAndSettle();
+        expect(find.byType(SelectableText), findsOneWidget);
+        final diagnosticText = tester
+            .widget<SelectableText>(find.byType(SelectableText))
+            .data!;
+        expect(diagnosticText, contains(l10n.sftpStartingSubsystem));
+        expect(diagnosticText, contains(l10n.sftpResolvingDirectory));
+        await tester.tap(find.text(l10n.actionCancel));
+        await tester.pumpAndSettle();
         await tester.tap(find.text(l10n.actionRetry));
         await _flush(tester);
         expect(repository.attempts, hasLength(2));

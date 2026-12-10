@@ -1040,5 +1040,11 @@
   "securityKeyMalformedSignature": "DER ECDSA 签名格式错误。",
   "securityKeyNotHoldLabel": "出示的安全密钥中没有「{label}」。",
   "securityKeyNfcRetrying": "NFC 读取被中断。请保持密钥贴近手机不动，正在重试…",
-  "supportButton": "支持 Conduit"
+  "supportButton": "支持 Conduit",
+  "sftpWaitingVersion": "等待 SFTP 版本响应…",
+  "sftpSubsystemAccepted": "服务器已接受 SFTP 子系统请求。",
+  "sftpSubsystemRejected": "服务器已拒绝 SFTP 子系统请求。",
+  "sftpReceivedData": "已收到 SFTP 通道数据。",
+  "sftpChannelClosed": "服务器已关闭 SFTP 通道。",
+  "sftpDiagnostics": "连接诊断"
 }

@@ -47,6 +47,13 @@ class _Client implements SSHClient {
 }
 
 class _Subsystem implements SftpClient {
+  _Subsystem({Future<SftpHandsake>? negotiation})
+    : negotiation = negotiation ?? Future.value(SftpHandsake(3, {}));
+  final Future<SftpHandsake> negotiation;
+
+  @override
+  Future<SftpHandsake> get handshake => negotiation;
+
   @override
   void close() {}
 
@@ -57,6 +64,38 @@ class _Subsystem implements SftpClient {
 Future<void> _flush() => Future<void>.delayed(Duration.zero);
 
 void main() {
+  test('diagnostic metadata ignores raw payloads and credentials', () {
+    expect(
+      DartSshSftpRepository.diagnosticStage(
+        'SSHChannel._handleRequestSuccessMessage',
+      ),
+      SftpConnectionStage.subsystemAccepted,
+    );
+    expect(
+      DartSshSftpRepository.diagnosticStage(
+        'SSHChannel._handleRequestFailureMessage',
+      ),
+      SftpConnectionStage.subsystemRejected,
+    );
+    expect(
+      DartSshSftpRepository.diagnosticStage(
+        'SSHChannel._handleDataMessage: len=42',
+      ),
+      SftpConnectionStage.receivingSftpData,
+    );
+    expect(
+      DartSshSftpRepository.diagnosticStage('SSHChannel._handleEOFMessage'),
+      SftpConnectionStage.sftpChannelClosed,
+    );
+    for (final message in [
+      'password=secret',
+      'SSHChannel._handleDataMessage: len=42 payload=secret',
+      'SSHClient._authWithPublicKey',
+    ]) {
+      expect(DartSshSftpRepository.diagnosticStage(message), isNull);
+    }
+  });
+
   test('waits for SSH authentication before reporting SFTP startup', () async {
     final client = _Client();
     final stages = <SftpConnectionStage>[];
@@ -81,6 +120,73 @@ void main() {
     client.sftpResult.complete(_Subsystem());
     final session = await connecting;
     await session.close();
+    expect(client.closed, isTrue);
+  });
+
+  test(
+    'keeps startup pending until SFTP protocol handshake completes',
+    () async {
+      final client = _Client();
+      final negotiation = Completer<SftpHandsake>();
+      final stages = <SftpConnectionStage>[];
+      final repository = DartSshSftpRepository(
+        NoopVerifier(),
+        clientFactory: _Factory(Future.value(client)),
+      );
+      var ready = false;
+      final connecting = repository
+          .connect(buildHost('files'), onProgress: stages.add)
+          .then((session) {
+            ready = true;
+            return session;
+          });
+      client.authentication.complete();
+      client.sftpResult.complete(_Subsystem(negotiation: negotiation.future));
+      await _flush();
+      expect(ready, isFalse);
+      expect(stages.last, SftpConnectionStage.awaitingSftpVersion);
+      negotiation.complete(SftpHandsake(3, {}));
+      final session = await connecting;
+      expect(ready, isTrue);
+      await session.close();
+    },
+  );
+
+  test('SFTP handshake timeout closes SSH and preserves timeout', () async {
+    final client = _Client();
+    final negotiation = Completer<SftpHandsake>();
+    final repository = DartSshSftpRepository(
+      NoopVerifier(),
+      clientFactory: _Factory(Future.value(client)),
+    );
+    final connecting = repository.connect(
+      buildHost('files').copyWith(connectionTimeoutSeconds: 1),
+    );
+    final failed = expectLater(connecting, throwsA(isA<TimeoutException>()));
+    client.authentication.complete();
+    client.sftpResult.complete(_Subsystem(negotiation: negotiation.future));
+    await failed;
+    expect(client.closed, isTrue);
+  });
+
+  test('cancellation during SFTP handshake closes SSH', () async {
+    final client = _Client();
+    final negotiation = Completer<SftpHandsake>();
+    final cancelled = Completer<void>();
+    final repository = DartSshSftpRepository(
+      NoopVerifier(),
+      clientFactory: _Factory(Future.value(client)),
+    );
+    final connecting = repository.connect(
+      buildHost('files'),
+      cancelled: cancelled.future,
+    );
+    final failed = expectLater(connecting, throwsA(isA<AppFailure>()));
+    client.authentication.complete();
+    client.sftpResult.complete(_Subsystem(negotiation: negotiation.future));
+    await _flush();
+    cancelled.complete();
+    await failed;
     expect(client.closed, isTrue);
   });
 

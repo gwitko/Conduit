@@ -6,6 +6,11 @@ enum SftpConnectionStage {
   connecting,
   authenticating,
   openingSftp,
+  awaitingSftpVersion,
+  subsystemAccepted,
+  subsystemRejected,
+  receivingSftpData,
+  sftpChannelClosed,
   resolvingDirectory,
   listingDirectory,
 }

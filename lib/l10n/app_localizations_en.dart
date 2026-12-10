@@ -2492,4 +2492,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportButton => 'Support Conduit';
+
+  @override
+  String get sftpWaitingVersion => 'Waiting for the SFTP version response…';
+
+  @override
+  String get sftpSubsystemAccepted =>
+      'Server accepted the SFTP subsystem request.';
+
+  @override
+  String get sftpSubsystemRejected =>
+      'Server rejected the SFTP subsystem request.';
+
+  @override
+  String get sftpReceivedData => 'Received data on the SFTP channel.';
+
+  @override
+  String get sftpChannelClosed => 'Server closed the SFTP channel.';
+
+  @override
+  String get sftpDiagnostics => 'Connection diagnostics';
 }

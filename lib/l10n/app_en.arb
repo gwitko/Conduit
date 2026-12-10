@@ -1374,5 +1374,11 @@
     }
   },
   "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying...",
-  "supportButton": "Support Conduit"
+  "supportButton": "Support Conduit",
+  "sftpWaitingVersion": "Waiting for the SFTP version response…",
+  "sftpSubsystemAccepted": "Server accepted the SFTP subsystem request.",
+  "sftpSubsystemRejected": "Server rejected the SFTP subsystem request.",
+  "sftpReceivedData": "Received data on the SFTP channel.",
+  "sftpChannelClosed": "Server closed the SFTP channel.",
+  "sftpDiagnostics": "Connection diagnostics"
 }
