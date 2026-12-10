@@ -546,14 +546,30 @@ class _ComposeInputBar extends StatefulWidget {
   State<_ComposeInputBar> createState() => _ComposeInputBarState();
 }
 
-class _ComposeInputBarState extends State<_ComposeInputBar> {
+class _ComposeInputBarState extends State<_ComposeInputBar>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   bool _voiceAvailable = false;
+  late final AppLifecycleListener _lifecycle;
+
+  /// Whether the on-screen keyboard was up when Conduit last lost the
+  /// foreground. Android hides it on the way out and does not bring it back
+  /// for the compose field, so the bar does that itself on return.
+  bool _keyboardUpWhenLeft = false;
+
+  /// Set when the bar asks for the keyboard on return, cleared once the
+  /// keyboard has risen. Leaving again before then still counts as up.
+  bool _keyboardRequested = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _lifecycle = AppLifecycleListener(
+      onInactive: _noteKeyboardOnLeave,
+      onResume: _restoreKeyboardOnReturn,
+    );
     if (widget.initialText.isNotEmpty) {
       _controller.value = TextEditingValue(
         text: widget.initialText,
@@ -594,8 +610,34 @@ class _ComposeInputBarState extends State<_ComposeInputBar> {
     _focusNode.requestFocus();
   }
 
+  // Read from the window: the Scaffold strips the keyboard inset from its
+  // body's MediaQuery.
+  bool get _keyboardShowing => View.of(context).viewInsets.bottom > 0;
+
+  @override
+  void didChangeMetrics() {
+    if (_keyboardRequested && _keyboardShowing) _keyboardRequested = false;
+  }
+
+  void _noteKeyboardOnLeave() {
+    _keyboardUpWhenLeft = _keyboardRequested || _keyboardShowing;
+  }
+
+  void _restoreKeyboardOnReturn() {
+    if (!_keyboardUpWhenLeft) return;
+    _keyboardUpWhenLeft = false;
+    _keyboardRequested = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _focusNode.requestFocus();
+      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
+    });
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _lifecycle.dispose();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
