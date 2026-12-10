@@ -448,6 +448,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get hostFormSftpStartDirectoryError => '请输入以 / 开头的服务器绝对路径。';
 
   @override
+  String get hostFormTmuxPrefixCustom => '自定义';
+
+  @override
+  String get hostFormTmuxCustomPrefix => '自定义前缀';
+
+  @override
+  String get hostFormTmuxCustomPrefixHint =>
+      '按 tmux.conf 的写法填写，例如 C-Space、C-s、M-a 或 `';
+
+  @override
+  String get hostFormTmuxCustomPrefixError =>
+      '请使用 tmux 按键写法，例如 C-s、C-Space 或 M-a';
+
+  @override
   String get languageTitle => '语言';
 
   @override

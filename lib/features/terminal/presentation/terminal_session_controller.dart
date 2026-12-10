@@ -396,13 +396,7 @@ class TerminalSessionController extends ChangeNotifier {
     }
   }
 
-  List<int> _tmuxDetachBytes() {
-    final prefix = switch (host.tmuxPrefixKey) {
-      TmuxPrefixKey.controlA => 0x01,
-      TmuxPrefixKey.controlB => 0x02,
-    };
-    return [prefix, 0x64];
-  }
+  List<int> _tmuxDetachBytes() => [...host.tmuxPrefix, 0x64];
 
   @visibleForTesting
   String? buildTmuxCommandForTesting() => _buildTmuxCommand();

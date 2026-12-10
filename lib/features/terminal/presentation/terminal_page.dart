@@ -495,6 +495,7 @@ class _TerminalPageState extends State<TerminalPage> {
                             unawaited(_openUploadFlow(activeSession)),
                         onVoice: () => unawaited(_dictateFromKeyRow()),
                         tmuxPrefixKey: activeSession.host.tmuxPrefixKey,
+                        tmuxCustomPrefix: activeSession.host.tmuxCustomPrefix,
                         tmuxScrollMode: _tmuxScrollMode,
                         onEnterTmuxScrollMode: () {
                           setState(() => _tmuxScrollMode = true);

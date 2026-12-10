@@ -461,6 +461,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter an absolute server path starting with /.';
 
   @override
+  String get hostFormTmuxPrefixCustom => 'Custom';
+
+  @override
+  String get hostFormTmuxCustomPrefix => 'Custom prefix';
+
+  @override
+  String get hostFormTmuxCustomPrefixHint =>
+      'As in tmux.conf, like C-Space, C-s, M-a or `';
+
+  @override
+  String get hostFormTmuxCustomPrefixError =>
+      'Use tmux key names, like C-s, C-Space or M-a';
+
+  @override
   String get languageTitle => 'Language';
 
   @override

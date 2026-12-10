@@ -1,9 +1,11 @@
 import 'package:conduit/features/hosts/domain/port_forward.dart';
+import 'package:conduit/features/hosts/domain/tmux_key.dart';
 import 'package:conduit/features/snippets/domain/terminal_snippet.dart';
 
 enum SshAuthMethod { password, privateKey, hardwareKey, external }
 
-enum TmuxPrefixKey { controlB, controlA }
+/// [custom] uses [SavedHost.tmuxCustomPrefix], written as in tmux.conf.
+enum TmuxPrefixKey { controlB, controlA, custom }
 
 /// The terminal multiplexer started on connect (#139, #140).
 enum SessionManager {
@@ -131,6 +133,17 @@ extension TmuxPrefixKeyDetails on TmuxPrefixKey {
   String get label => switch (this) {
     TmuxPrefixKey.controlB => 'Ctrl-B',
     TmuxPrefixKey.controlA => 'Ctrl-A',
+    TmuxPrefixKey.custom => 'Custom',
+  };
+}
+
+/// What pressing the tmux prefix sends. A custom prefix that does not parse
+/// falls back to tmux's default, Ctrl-B.
+List<int> tmuxPrefixBytes(TmuxPrefixKey key, String customPrefix) {
+  return switch (key) {
+    TmuxPrefixKey.controlB => const [0x02],
+    TmuxPrefixKey.controlA => const [0x01],
+    TmuxPrefixKey.custom => tmuxKeyBytes(customPrefix) ?? const [0x02],
   };
 }
 
@@ -287,6 +300,7 @@ class SavedHost {
     this.startTmuxOnConnect = false,
     this.sessionManager = SessionManager.tmux,
     this.tmuxPrefixKey = defaultTmuxPrefixKey,
+    this.tmuxCustomPrefix = '',
     this.tmuxSessionName = defaultTmuxSessionName,
     this.tmuxStartDirectory = '',
     this.snippets = const [],
@@ -352,6 +366,9 @@ class SavedHost {
   final bool startTmuxOnConnect;
   final SessionManager sessionManager;
   final TmuxPrefixKey tmuxPrefixKey;
+  final String tmuxCustomPrefix;
+
+  List<int> get tmuxPrefix => tmuxPrefixBytes(tmuxPrefixKey, tmuxCustomPrefix);
   final String tmuxSessionName;
   final String tmuxStartDirectory;
   final List<TerminalSnippet> snippets;
@@ -473,6 +490,7 @@ class SavedHost {
     bool? startTmuxOnConnect,
     SessionManager? sessionManager,
     TmuxPrefixKey? tmuxPrefixKey,
+    String? tmuxCustomPrefix,
     String? tmuxSessionName,
     String? tmuxStartDirectory,
     List<TerminalSnippet>? snippets,
@@ -517,6 +535,7 @@ class SavedHost {
       startTmuxOnConnect: startTmuxOnConnect ?? this.startTmuxOnConnect,
       sessionManager: sessionManager ?? this.sessionManager,
       tmuxPrefixKey: tmuxPrefixKey ?? this.tmuxPrefixKey,
+      tmuxCustomPrefix: tmuxCustomPrefix ?? this.tmuxCustomPrefix,
       tmuxSessionName: tmuxSessionName ?? this.tmuxSessionName,
       tmuxStartDirectory: tmuxStartDirectory ?? this.tmuxStartDirectory,
       snippets: snippets ?? this.snippets,
@@ -570,6 +589,7 @@ class SavedHost {
       'startTmuxOnConnect': startTmuxOnConnect,
       'sessionManager': sessionManager.name,
       'tmuxPrefixKey': tmuxPrefixKey.name,
+      'tmuxCustomPrefix': tmuxCustomPrefix,
       'tmuxSessionName': tmuxSessionName,
       'tmuxStartDirectory': tmuxStartDirectory,
       'snippets': [for (final snippet in snippets) snippet.toJson()],
@@ -638,6 +658,7 @@ class SavedHost {
         (key) => key.name == json['tmuxPrefixKey'],
         orElse: () => defaultTmuxPrefixKey,
       ),
+      tmuxCustomPrefix: json['tmuxCustomPrefix'] as String? ?? '',
       tmuxSessionName:
           (json['tmuxSessionName'] as String?)?.trim().isNotEmpty == true
           ? (json['tmuxSessionName'] as String).trim()

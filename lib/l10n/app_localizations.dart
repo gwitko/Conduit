@@ -950,6 +950,30 @@ abstract class AppLocalizations {
   /// **'Enter an absolute server path starting with /.'**
   String get hostFormSftpStartDirectoryError;
 
+  /// No description provided for @hostFormTmuxPrefixCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get hostFormTmuxPrefixCustom;
+
+  /// No description provided for @hostFormTmuxCustomPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom prefix'**
+  String get hostFormTmuxCustomPrefix;
+
+  /// No description provided for @hostFormTmuxCustomPrefixHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As in tmux.conf, like C-Space, C-s, M-a or `'**
+  String get hostFormTmuxCustomPrefixHint;
+
+  /// No description provided for @hostFormTmuxCustomPrefixError.
+  ///
+  /// In en, this message translates to:
+  /// **'Use tmux key names, like C-s, C-Space or M-a'**
+  String get hostFormTmuxCustomPrefixError;
+
   /// No description provided for @languageTitle.
   ///
   /// In en, this message translates to:

@@ -3,6 +3,7 @@ import 'package:conduit/core/presentation/expressive.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/ssh_key.dart';
+import 'package:conduit/features/hosts/domain/tmux_key.dart';
 import 'package:conduit/features/hosts/presentation/widgets/auth_method_picker.dart';
 import 'package:conduit/features/hosts/presentation/widgets/hardware_key_list.dart';
 import 'package:conduit/features/hosts/presentation/widgets/host_form_chrome.dart';
@@ -424,6 +425,7 @@ class HostAdvancedSection extends StatelessWidget {
     required this.portForwardsValidator,
     required this.tmuxSessionNameController,
     required this.tmuxStartDirectoryController,
+    required this.tmuxCustomPrefixController,
     required this.uploadDirectoryController,
     required this.sftpOnly,
     required this.sftpStartDirectoryController,
@@ -464,6 +466,7 @@ class HostAdvancedSection extends StatelessWidget {
   final FormFieldValidator<String> portForwardsValidator;
   final TextEditingController tmuxSessionNameController;
   final TextEditingController tmuxStartDirectoryController;
+  final TextEditingController tmuxCustomPrefixController;
   final TextEditingController uploadDirectoryController;
   final bool sftpOnly;
   final TextEditingController sftpStartDirectoryController;
@@ -709,7 +712,14 @@ class HostAdvancedSection extends StatelessWidget {
                 ),
                 items: [
                   for (final key in TmuxPrefixKey.values)
-                    DropdownMenuItem(value: key, child: Text(key.label)),
+                    DropdownMenuItem(
+                      value: key,
+                      child: Text(
+                        key == TmuxPrefixKey.custom
+                            ? context.l10n.hostFormTmuxPrefixCustom
+                            : key.label,
+                      ),
+                    ),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -717,6 +727,22 @@ class HostAdvancedSection extends StatelessWidget {
                   }
                 },
               ),
+              if (tmuxPrefixKey == TmuxPrefixKey.custom)
+                TextFormField(
+                  controller: tmuxCustomPrefixController,
+                  decoration: InputDecoration(
+                    labelText: context.l10n.hostFormTmuxCustomPrefix,
+                    hintText: 'C-Space',
+                    helperText: context.l10n.hostFormTmuxCustomPrefixHint,
+                    helperMaxLines: 2,
+                    prefixIcon: const Icon(Icons.keyboard_command_key_rounded),
+                  ),
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  validator: (value) => tmuxKeyBytes(value ?? '') == null
+                      ? context.l10n.hostFormTmuxCustomPrefixError
+                      : null,
+                ),
             ],
           ),
           HostFormFields(
