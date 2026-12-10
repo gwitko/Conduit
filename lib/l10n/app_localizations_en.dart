@@ -2460,4 +2460,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportButton => 'Support Conduit';
+
+  @override
+  String get hostFormSftpStartDirectory => 'SFTP starting folder';
+
+  @override
+  String get hostFormSftpStartDirectoryHint =>
+      'Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.';
+
+  @override
+  String get hostFormSftpStartDirectoryError =>
+      'Enter an absolute server path starting with /.';
 }

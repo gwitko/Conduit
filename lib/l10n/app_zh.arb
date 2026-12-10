@@ -1031,5 +1031,8 @@
   "securityKeyMalformedSignature": "DER ECDSA 签名格式错误。",
   "securityKeyNotHoldLabel": "出示的安全密钥中没有「{label}」。",
   "securityKeyNfcRetrying": "NFC 读取被中断。请保持密钥贴近手机不动，正在重试…",
-  "supportButton": "支持 Conduit"
+  "supportButton": "支持 Conduit",
+  "hostFormSftpStartDirectory": "SFTP 起始文件夹",
+  "hostFormSftpStartDirectoryHint": "留空以使用服务器的主文件夹。设置绝对服务器路径（例如 /incoming）以跳过主文件夹查找。",
+  "hostFormSftpStartDirectoryError": "请输入以 / 开头的服务器绝对路径。"
 }

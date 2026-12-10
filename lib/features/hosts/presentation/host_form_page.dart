@@ -80,6 +80,7 @@ class _HostFormPageState extends State<HostFormPage> {
     text: defaultTmuxSessionName,
   );
   final _tmuxStartDirectoryController = TextEditingController();
+  final _sftpStartDirectoryController = TextEditingController();
   final _uploadDirectoryController = TextEditingController();
   final FocusNode _tagFocusNode = FocusNode();
   SshAuthMethod _authMethod = SshAuthMethod.password;
@@ -167,6 +168,7 @@ class _HostFormPageState extends State<HostFormPage> {
       _timeoutController.text = host.connectionTimeoutSeconds.toString();
       _authMethod = host.authMethod;
       _sftpOnly = host.sftpOnly;
+      _sftpStartDirectoryController.text = host.sftpStartDirectory;
       _useMosh = host.useMosh;
       _moshLocaleController.text = host.moshLocale;
       _moshPortsController.text = host.moshPorts;
@@ -283,6 +285,7 @@ class _HostFormPageState extends State<HostFormPage> {
     _tmuxSessionNameController.dispose();
     _tmuxStartDirectoryController.dispose();
     _uploadDirectoryController.dispose();
+    _sftpStartDirectoryController.dispose();
     super.dispose();
   }
 
@@ -419,6 +422,7 @@ class _HostFormPageState extends State<HostFormPage> {
               tmuxStartDirectoryController: _tmuxStartDirectoryController,
               uploadDirectoryController: _uploadDirectoryController,
               sftpOnly: _sftpOnly,
+              sftpStartDirectoryController: _sftpStartDirectoryController,
               useMosh: _useMosh,
               predictiveEchoEnabled: _predictiveEchoEnabled,
               startTmuxOnConnect: _startTmuxOnConnect,
@@ -950,6 +954,7 @@ class _HostFormPageState extends State<HostFormPage> {
           : '',
       lastConnectedAt: currentHost?.lastConnectedAt,
       sftpOnly: _sftpOnly,
+      sftpStartDirectory: _sftpStartDirectoryController.text.trim(),
       bastion: bastion,
       bastionHostId: bastionHostId,
     );

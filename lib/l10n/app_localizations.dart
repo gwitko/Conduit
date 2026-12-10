@@ -4195,6 +4195,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Support Conduit'**
   String get supportButton;
+
+  /// No description provided for @hostFormSftpStartDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'SFTP starting folder'**
+  String get hostFormSftpStartDirectory;
+
+  /// No description provided for @hostFormSftpStartDirectoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.'**
+  String get hostFormSftpStartDirectoryHint;
+
+  /// No description provided for @hostFormSftpStartDirectoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an absolute server path starting with /.'**
+  String get hostFormSftpStartDirectoryError;
 }
 
 class _AppLocalizationsDelegate

@@ -1364,5 +1364,8 @@
     }
   },
   "securityKeyNfcRetrying": "NFC read was interrupted. Keep the key still near the phone; retrying...",
-  "supportButton": "Support Conduit"
+  "supportButton": "Support Conduit",
+  "hostFormSftpStartDirectory": "SFTP starting folder",
+  "hostFormSftpStartDirectoryHint": "Leave blank to use the server’s home folder. Set an absolute server path (for example /incoming) to skip home-folder discovery.",
+  "hostFormSftpStartDirectoryError": "Enter an absolute server path starting with /."
 }
