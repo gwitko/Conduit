@@ -1,0 +1,2 @@
+Logins that ask for a password and then a 2FA code (Google Authenticator, RADIUS, Duo) now ask for the code instead of failing.
+The keyboard comes back to the terminal after switching apps.

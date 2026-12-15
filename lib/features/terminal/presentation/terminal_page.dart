@@ -25,6 +25,7 @@ import 'package:conduit/features/terminal/presentation/terminal_upload_controlle
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
 import 'package:conduit/features/terminal/presentation/widgets/empty_terminal_state.dart';
 import 'package:conduit/features/terminal/presentation/widgets/inline_image_viewer.dart';
+import 'package:conduit/features/terminal/presentation/widgets/keyboard_resume_restorer.dart';
 import 'package:conduit/features/terminal/presentation/widgets/session_tabs.dart';
 import 'package:conduit/features/terminal/presentation/widgets/terminal_header.dart';
 import 'package:conduit/features/terminal/presentation/widgets/terminal_surface.dart';
@@ -77,6 +78,7 @@ class _TerminalPageState extends State<TerminalPage> {
   final List<String> _composeHistory = <String>[];
   String _composeDraft = '';
   final _composeBarKey = GlobalKey<_ComposeInputBarState>();
+  late final KeyboardResumeRestorer _keyboardRestorer;
 
   /// The key-row voice key: dictates into compose, opening it with the
   /// text as a draft when it is closed, so nothing is sent unreviewed.
@@ -106,6 +108,7 @@ class _TerminalPageState extends State<TerminalPage> {
   @override
   void initState() {
     super.initState();
+    _keyboardRestorer = KeyboardResumeRestorer(view: () => View.of(context));
     unawaited(WakelockPlus.enable());
     SecurityKeyInteraction.instance.registerPinPrompt(_promptSecurityKeyPin);
     SshPasswordInteraction.instance.registerPrompt(_promptSshPassword);
@@ -122,6 +125,7 @@ class _TerminalPageState extends State<TerminalPage> {
 
   @override
   void dispose() {
+    _keyboardRestorer.dispose();
     unawaited(WakelockPlus.disable());
     _setSystemUiFullscreen(false);
     SecurityKeyInteraction.instance.unregisterPinPrompt(_promptSecurityKeyPin);
@@ -547,30 +551,14 @@ class _ComposeInputBar extends StatefulWidget {
   State<_ComposeInputBar> createState() => _ComposeInputBarState();
 }
 
-class _ComposeInputBarState extends State<_ComposeInputBar>
-    with WidgetsBindingObserver {
+class _ComposeInputBarState extends State<_ComposeInputBar> {
   final _controller = TextEditingController();
   final _focusNode = FocusNode();
   bool _voiceAvailable = false;
-  late final AppLifecycleListener _lifecycle;
-
-  /// Whether the on-screen keyboard was up when Conduit last lost the
-  /// foreground. Android hides it on the way out and does not bring it back
-  /// for the compose field, so the bar does that itself on return.
-  bool _keyboardUpWhenLeft = false;
-
-  /// Set when the bar asks for the keyboard on return, cleared once the
-  /// keyboard has risen. Leaving again before then still counts as up.
-  bool _keyboardRequested = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    _lifecycle = AppLifecycleListener(
-      onInactive: _noteKeyboardOnLeave,
-      onResume: _restoreKeyboardOnReturn,
-    );
     if (widget.initialText.isNotEmpty) {
       _controller.value = TextEditingValue(
         text: widget.initialText,
@@ -611,34 +599,8 @@ class _ComposeInputBarState extends State<_ComposeInputBar>
     _focusNode.requestFocus();
   }
 
-  // Read from the window: the Scaffold strips the keyboard inset from its
-  // body's MediaQuery.
-  bool get _keyboardShowing => View.of(context).viewInsets.bottom > 0;
-
-  @override
-  void didChangeMetrics() {
-    if (_keyboardRequested && _keyboardShowing) _keyboardRequested = false;
-  }
-
-  void _noteKeyboardOnLeave() {
-    _keyboardUpWhenLeft = _keyboardRequested || _keyboardShowing;
-  }
-
-  void _restoreKeyboardOnReturn() {
-    if (!_keyboardUpWhenLeft) return;
-    _keyboardUpWhenLeft = false;
-    _keyboardRequested = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      _focusNode.requestFocus();
-      unawaited(SystemChannels.textInput.invokeMethod<void>('TextInput.show'));
-    });
-  }
-
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _lifecycle.dispose();
     _controller.dispose();
     _focusNode.dispose();
     super.dispose();
