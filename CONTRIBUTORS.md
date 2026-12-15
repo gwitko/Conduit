@@ -61,3 +61,6 @@ Thanks to the people who have contributed fixes, testing, and improvements to Co
 
 - [unmanbearpig](https://github.com/unmanbearpig)
   - Fixed Alt and Ctrl+Alt losing their modifiers on Up and Down in `conduit_vt`.
+
+- [ddagunts](https://github.com/ddagunts)
+  - Fixed logins that ask for a password and then a 2FA code over keyboard-interactive.
