@@ -3,9 +3,10 @@ import 'dart:async';
 typedef SshPasswordPrompt =
     Future<String?> Function(SshPasswordPromptRequest request);
 
-/// A server-requested secret during SSH user authentication, typically the
-/// account password demanded after a key was accepted with partial success
-/// (OpenSSH `AuthenticationMethods publickey,password`).
+/// A server-requested secret during SSH user authentication: the account
+/// password demanded after a key was accepted with partial success (OpenSSH
+/// `AuthenticationMethods publickey,password`), or a keyboard-interactive
+/// prompt such as a 2FA code.
 class SshPasswordPromptRequest {
   const SshPasswordPromptRequest({
     required this.username,
@@ -13,6 +14,7 @@ class SshPasswordPromptRequest {
     this.prompt = 'Password',
     this.instruction = '',
     this.echo = false,
+    this.afterKey = false,
   });
 
   final String username;
@@ -27,6 +29,10 @@ class SshPasswordPromptRequest {
 
   /// Whether the answer may be shown while typing.
   final bool echo;
+
+  /// Whether the host authenticates with a key, so the server asks for this
+  /// after accepting it.
+  final bool afterKey;
 }
 
 class SshPasswordInteraction {

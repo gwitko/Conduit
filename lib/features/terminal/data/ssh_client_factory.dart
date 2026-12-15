@@ -456,29 +456,40 @@ class SshClientFactory {
         SshPasswordPromptRequest(
           username: host.username.trim(),
           host: host.host.trim(),
+          afterKey: true,
         ),
       );
     };
   }
 
+  /// Keyboard-interactive answers. A saved password answers one hidden prompt
+  /// per connection, the first that does not ask for a one-time code; every
+  /// other prompt goes to the user, as OpenSSH does. That covers a 2FA code
+  /// in the same or a later round (pam_google_authenticator, RADIUS, Duo),
+  /// visible prompts, and further password prompts such as a change after
+  /// expiry, which the saved password could not answer.
   SSHUserInfoRequestHandler? _userInfoRequestFor(
     SavedHost host, [
     _PasswordPromptState? state,
   ]) {
-    if (host.authMethod == SshAuthMethod.password ||
-        (_mayAskForPassword(host) && host.password.isNotEmpty)) {
-      return (request) => _answerWithPassword(
-        request.prompts.map((prompt) => prompt.echo),
-        host.password,
-      );
-    }
-    if (!_mayAskForPassword(host)) {
+    if (host.authMethod != SshAuthMethod.password &&
+        !_mayAskForPassword(host)) {
       return null;
     }
     final promptState = state ?? _PasswordPromptState();
+    final savedPassword = host.password;
+    final afterKey = _mayAskForPassword(host);
     return (request) async {
       final answers = <String>[];
       for (final prompt in request.prompts) {
+        if (!promptState.savedPasswordUsed &&
+            savedPassword.isNotEmpty &&
+            !prompt.echo &&
+            !_asksForOneTimeCode(prompt.promptText, host)) {
+          promptState.savedPasswordUsed = true;
+          answers.add(savedPassword);
+          continue;
+        }
         final answer = await _prompt(
           promptState,
           SshPasswordPromptRequest(
@@ -487,6 +498,7 @@ class SshClientFactory {
             prompt: prompt.promptText,
             instruction: request.instruction,
             echo: prompt.echo,
+            afterKey: afterKey,
           ),
         );
         if (answer == null) {
@@ -496,6 +508,33 @@ class SshClientFactory {
       }
       return answers;
     };
+  }
+
+  static final _oneTimeCodePrompt = RegExp(
+    r'\b(?:code|otp|totp|token|passcode|pin|2fa|mfa|duo|yubikey)\b'
+    r'|one[- ]?time|two[- ]?factor|authenticator|verification',
+    caseSensitive: false,
+  );
+
+  static final _accountAtHost = RegExp(r'\S+@\S+');
+
+  /// Whether a server prompt asks for a second factor rather than the
+  /// account password, e.g. `Verification code:` from
+  /// pam_google_authenticator. Account and host names in the prompt, as in
+  /// `Password for pin@code.example:`, are left out of the match.
+  static bool _asksForOneTimeCode(String prompt, SavedHost host) {
+    var text = prompt.replaceAll(_accountAtHost, ' ');
+    for (final name in [host.username.trim(), host.host.trim()]) {
+      if (name.isEmpty) continue;
+      text = text.replaceAll(
+        RegExp(
+          '(?<!\\w)${RegExp.escape(name)}(?!\\w)',
+          caseSensitive: false,
+        ),
+        ' ',
+      );
+    }
+    return _oneTimeCodePrompt.hasMatch(text);
   }
 
   /// Once the user cancels a prompt, later methods of the same connection
@@ -513,23 +552,6 @@ class SshClientFactory {
       state.cancelled = true;
     }
     return answer;
-  }
-
-  static List<String> _answerWithPassword(
-    Iterable<bool> echoes,
-    String password,
-  ) {
-    var answered = false;
-    return [
-      for (final echo in echoes)
-        if (!echo && !answered)
-          (() {
-            answered = true;
-            return password;
-          })()
-        else
-          '',
-    ];
   }
 
   SSHKeyPair _generateExternalAuthIdentity() {
@@ -553,4 +575,8 @@ class SshClientFactory {
 
 class _PasswordPromptState {
   bool cancelled = false;
+
+  /// Whether the saved password already answered a keyboard-interactive
+  /// prompt on this connection.
+  bool savedPasswordUsed = false;
 }

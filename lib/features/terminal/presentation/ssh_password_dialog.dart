@@ -62,7 +62,9 @@ class _SshPasswordDialogState extends State<_SshPasswordDialog> {
             keyboardType: TextInputType.visiblePassword,
             decoration: InputDecoration(
               labelText: label.isEmpty ? context.l10n.labelPassword : label,
-              helperText: context.l10n.sshPasswordAfterKeyHelper,
+              helperText: request.afterKey
+                  ? context.l10n.sshPasswordAfterKeyHelper
+                  : null,
               helperMaxLines: 2,
               suffixIcon: request.echo
                   ? null
