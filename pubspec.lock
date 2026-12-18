@@ -174,8 +174,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "13ccd1d4bc9995f9aa45a711dfe73bde3500e10d"
-      resolved-ref: "13ccd1d4bc9995f9aa45a711dfe73bde3500e10d"
+      ref: b7f257ba8d51fe3528620f08ca7baed559c538e9
+      resolved-ref: b7f257ba8d51fe3528620f08ca7baed559c538e9
       url: "https://github.com/gwitko/dartssh2_conduit.git"
     source: git
     version: "2.18.0"

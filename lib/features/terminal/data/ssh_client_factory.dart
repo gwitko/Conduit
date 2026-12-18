@@ -23,6 +23,15 @@ import 'package:pinenacl/ed25519.dart' as ed25519;
 typedef SshKeyPairParser =
     List<SSHKeyPair> Function(String pemText, String? passphrase);
 
+/// The default ciphers, then AES-GCM for servers hardened to AEAD ciphers
+/// only (#203). Last, so servers that take CTR keep using it.
+@visibleForTesting
+final sshCiphers = [
+  ...const SSHAlgorithms().cipher,
+  SSHCipherType.aes256gcm,
+  SSHCipherType.aes128gcm,
+];
+
 /// Looks up a saved machine by id so it can be used as a bastion.
 typedef BastionHostResolver = SavedHost? Function(String id);
 
@@ -85,14 +94,15 @@ class SshClientFactory {
         onUserInfoRequest: _userInfoRequestFor(host, promptState),
         // Ask for a host certificate only when a CA could vouch for it, as
         // ssh does; otherwise the host's plain key is trusted on first use.
-        algorithms: authorities.isEmpty
-            ? const SSHAlgorithms()
-            : SSHAlgorithms(
-                hostkey: [
+        algorithms: SSHAlgorithms(
+          cipher: sshCiphers,
+          hostkey: authorities.isEmpty
+              ? const SSHAlgorithms().hostkey
+              : [
                   ...SSHHostkeyType.certificates,
                   ...const SSHAlgorithms().hostkey,
                 ],
-              ),
+        ),
         onVerifyHostKeyBlob: (type, hostKey) =>
             verifyHostKey(host, type, hostKey, authorities),
         onUserauthBanner: onBanner,
@@ -527,10 +537,7 @@ class SshClientFactory {
     for (final name in [host.username.trim(), host.host.trim()]) {
       if (name.isEmpty) continue;
       text = text.replaceAll(
-        RegExp(
-          '(?<!\\w)${RegExp.escape(name)}(?!\\w)',
-          caseSensitive: false,
-        ),
+        RegExp('(?<!\\w)${RegExp.escape(name)}(?!\\w)', caseSensitive: false),
         ' ',
       );
     }
