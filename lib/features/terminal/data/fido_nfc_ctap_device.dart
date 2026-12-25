@@ -1,8 +1,8 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:conduit/core/l10n/l10n.dart';
 import 'package:fido2/fido2_client.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_nfc_kit/flutter_nfc_kit.dart';
 
 class FidoNfcCtapDevice extends CtapDevice {
@@ -25,19 +25,54 @@ class FidoNfcCtapDevice extends CtapDevice {
   ];
 
   static Future<FidoNfcCtapDevice> pollAndSelect() async {
-    await FlutterNfcKit.poll(
-      timeout: const Duration(seconds: 30),
-      androidCheckNDEF: false,
-      iosAlertMessage: AppLocalizationsHolder.current.securityKeyHoldNearPhone,
-      readIso15693: false,
-    );
+    try {
+      await FlutterNfcKit.poll(
+        timeout: const Duration(seconds: 30),
+        androidCheckNDEF: false,
+        iosAlertMessage:
+            AppLocalizationsHolder.current.securityKeyHoldNearPhone,
+        readIso15693: false,
+      );
+    } on PlatformException catch (error) {
+      // 406 means another scan already owns the reader, so leave it alone.
+      if (error.code != '406') {
+        await _releaseAfterFailedOpen(error);
+      }
+      rethrow;
+    }
 
-    final response = await FlutterNfcKit.transceive<Uint8List>(
-      Uint8List.fromList(_selectFidoApplet),
-      timeout: const Duration(seconds: 10),
-    );
-    _throwIfBadStatus(response, AppLocalizationsHolder.current.securityKeyAppletSelectFailed);
+    try {
+      final response = await FlutterNfcKit.transceive<Uint8List>(
+        Uint8List.fromList(_selectFidoApplet),
+        timeout: const Duration(seconds: 10),
+      );
+      _throwIfBadStatus(
+        response,
+        AppLocalizationsHolder.current.securityKeyAppletSelectFailed,
+      );
+    } catch (error) {
+      await _releaseAfterFailedOpen(error);
+      rethrow;
+    }
     return FidoNfcCtapDevice._();
+  }
+
+  /// Ends the iOS reader session when opening fails. The caller never gets a
+  /// device to close, and flutter_nfc_kit rejects every later poll with 406
+  /// while it still holds a session.
+  static Future<void> _releaseAfterFailedOpen(Object error) async {
+    // Android keeps looking for a USB key after NFC fails, and
+    // FidoHardwareKeyCtapDevice cancels the poll there.
+    if (Platform.isAndroid) return;
+    try {
+      await FlutterNfcKit.finish(
+        iosErrorMessage: error is FormatException
+            ? error.message
+            : AppLocalizationsHolder.current.securityKeyNfcInterrupted,
+      );
+    } on PlatformException {
+      // Report the error that made opening fail, not this one.
+    }
   }
 
   static Future<void> cancelPoll() {
