@@ -492,6 +492,7 @@ class _SavedKeyEditorPageState extends State<SavedKeyEditorPage> {
   late final _passphrase = TextEditingController(
     text: widget.initial?.passphrase ?? '',
   );
+  late bool _requireApproval = widget.initial?.requireApproval ?? false;
   bool _showPassphrase = false;
   bool _saving = false;
   String? _keyError;
@@ -573,6 +574,7 @@ class _SavedKeyEditorPageState extends State<SavedKeyEditorPage> {
       return;
     }
     final details = inspection.details;
+    final hardware = inspection.status == SshKeyStatus.securityKeyStub;
     final name = _name.text.trim().isNotEmpty
         ? _name.text.trim()
         : (details?.comment.trim().isNotEmpty ?? false)
@@ -582,11 +584,10 @@ class _SavedKeyEditorPageState extends State<SavedKeyEditorPage> {
       SavedKey(
         id: widget.initial?.id ?? KeychainController.newId(),
         name: name,
-        kind: inspection.status == SshKeyStatus.securityKeyStub
-            ? SavedKeyKind.hardwareKey
-            : SavedKeyKind.privateKey,
+        kind: hardware ? SavedKeyKind.hardwareKey : SavedKeyKind.privateKey,
         privateKey: _key.text.trim(),
         passphrase: _passphrase.text,
+        requireApproval: _requireApproval && !hardware,
       ),
     );
   }
@@ -670,6 +671,16 @@ class _SavedKeyEditorPageState extends State<SavedKeyEditorPage> {
                 ),
               ),
             ),
+            if (widget.initial?.kind != SavedKeyKind.hardwareKey) ...[
+              const SizedBox(height: 14),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.keysRequireApproval),
+                subtitle: Text(l10n.keysRequireApprovalHint),
+                value: _requireApproval,
+                onChanged: (value) => setState(() => _requireApproval = value),
+              ),
+            ],
           ],
         ),
       ),

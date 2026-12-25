@@ -37,9 +37,11 @@ import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
 import 'package:conduit/features/terminal/data/authorized_keys_installer.dart';
 import 'package:conduit/features/terminal/domain/host_key_prompt.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
+import 'package:conduit/features/terminal/domain/key_use_approval.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_repository.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_dialog.dart';
+import 'package:conduit/features/terminal/presentation/key_use_dialog.dart';
 import 'package:conduit/features/terminal/presentation/terminal_home_widget.dart';
 import 'package:conduit/features/terminal/presentation/terminal_page.dart';
 import 'package:conduit/features/terminal/presentation/terminal_workspace_controller.dart';
@@ -131,6 +133,7 @@ class _HostsPageState extends State<HostsPage> {
       _handlePromptChanged();
     });
     widget.promptCoordinator.addListener(_handlePromptChanged);
+    KeyUseApproval.instance.register(_approveKeyUse);
   }
 
   @override
@@ -139,6 +142,7 @@ class _HostsPageState extends State<HostsPage> {
     widget.terminalHomeWidget?.removeListener(_handleHomeWidgetChanged);
     widget.promptCoordinator.removeListener(_handlePromptChanged);
     widget.promptCoordinator.rejectAll();
+    KeyUseApproval.instance.unregister(_approveKeyUse);
     _searchController.dispose();
     super.dispose();
   }
@@ -265,6 +269,18 @@ class _HostsPageState extends State<HostsPage> {
         _showingHostKeyPrompt = false;
       }
     });
+  }
+
+  Future<bool> _approveKeyUse(KeyUseRequest request) async {
+    if (!mounted) return false;
+    if (request.forwarded && !await showKeyUseDialog(context, request)) {
+      return false;
+    }
+    if (!mounted) return false;
+    return widget.lockController.confirm(
+      context.l10n,
+      reason: context.l10n.keyUseAuthReason(request.keyName),
+    );
   }
 
   Future<HostKeyDecision> _requestHostKeyDecision(

@@ -63,6 +63,9 @@ Dart implementation of the protocol, and the terminal is
 - Optional per-host SSH agent forwarding for private-key and hardware-key auth,
   so a remote host can use your key to reach further hosts; forwarded hardware
   keys still require a touch for every onward signature.
+- Optional approval for a saved private key: Face ID, a fingerprint, or the device
+  passcode before every signature, with an Approve/Deny prompt first when the
+  request is forwarded from another machine.
 - Trusted host key management with explicit fingerprint review.
 - Import and export backups for app settings, saved machines, ordering, and
   trusted host keys, with options to omit secrets or encrypt credentials with a

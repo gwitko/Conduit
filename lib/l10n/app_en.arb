@@ -454,6 +454,46 @@
   "keysName": "Name",
   "keysNameHint": "e.g. Laptop key",
   "keysRotateHint": "Replacing the key changes it on every machine that uses it.",
+  "keysRequireApproval": "Ask before every use",
+  "keysRequireApprovalHint": "Face ID, a fingerprint or the device passcode for each sign-in with this key, including ones forwarded from a machine.",
+  "keyUseTitle": "Use the key \"{keyName}\"?",
+  "@keyUseTitle": {
+    "placeholders": {
+      "keyName": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseLoginBody": "A program on {machine} wants to log in to another machine as \"{user}\".",
+  "@keyUseLoginBody": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseSignBody": "A program on {machine} wants to sign something that isn't an SSH login.",
+  "@keyUseSignBody": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      }
+    }
+  },
+  "keyUseWarning": "Approve only if you're expecting this.",
+  "keyUseApprove": "Approve",
+  "keyUseDeny": "Deny",
+  "keyUseAuthReason": "Use the SSH key \"{keyName}\".",
+  "@keyUseAuthReason": {
+    "placeholders": {
+      "keyName": {
+        "type": "String"
+      }
+    }
+  },
   "hostFormSavedKeys": "Saved keys",
   "hostFormSavedKeysHint": "Keys from Keys, used in addition to any key below.",
   "hostFormSavedKeysNone": "No saved keys of this kind. Add them in Keys.",
@@ -1236,6 +1276,7 @@
     }
   },
   "sshErrorPrivateKeyUnreadable": "Private key could not be loaded.",
+  "sshErrorKeyUseDenied": "This key asks before every use, and this use wasn't approved.",
   "sshErrorNoHardwareKeys": "Add at least one hardware key to this host.",
   "hardwareKeyFallbackName": "hardware key {index}",
   "@hardwareKeyFallbackName": {

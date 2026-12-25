@@ -12,6 +12,7 @@ import 'package:conduit/features/sftp/domain/sftp_entry.dart';
 import 'package:conduit/features/sftp/domain/sftp_repository.dart';
 import 'package:conduit/features/sftp/domain/sftp_session.dart';
 import 'package:conduit/features/sftp/presentation/sftp_browser_page.dart';
+import 'package:conduit/features/terminal/domain/key_use_approval.dart';
 import 'package:conduit/features/terminal/domain/ssh_terminal_session.dart';
 import 'package:conduit/features/terminal/presentation/host_key_prompt_coordinator.dart';
 import 'package:conduit/features/terminal/presentation/terminal_page.dart';
@@ -95,6 +96,10 @@ void main() {
     'tapping a normal host opens the terminal workspace instead of files': (
       sftpOnly: false,
       action: 'primary',
+    ),
+    'a key that needs approval is asked about on screen': (
+      sftpOnly: false,
+      action: 'key use',
     ),
     'ordinary hosts retain the separate Files action': (
       sftpOnly: false,
@@ -205,6 +210,30 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(workspace.sessions, isEmpty);
+      if (action == 'key use') {
+        Future<bool> ask({required bool forwarded}) =>
+            KeyUseApproval.instance.request(
+              KeyUseRequest(
+                keyName: 'Phone key',
+                machine: host.name,
+                forwarded: forwarded,
+              ),
+            );
+        // The user just tapped Connect: straight to Face ID.
+        expect(await ask(forwarded: false), isTrue);
+        // Something else asks: the user reads it first. The authenticator
+        // here always succeeds, so only Deny can produce the refusal.
+        for (final (button, expected) in [('Approve', true), ('Deny', false)]) {
+          final answer = ask(forwarded: true);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(button));
+          await tester.pumpAndSettle();
+          expect(await answer, expected);
+        }
+        await tester.pumpWidget(const SizedBox.shrink());
+        expect(await ask(forwarded: false), isFalse);
+        return;
+      }
       if (action == 'styling') {
         workspace.open(host);
         await tester.pumpAndSettle();

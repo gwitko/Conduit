@@ -29,6 +29,25 @@ void main() {
       expect(controller.isUnlocked, isTrue);
     });
 
+    test('confirm needs a real yes and leaves the lock alone', () async {
+      final answers = {
+        AlwaysAuthenticates(): true,
+        ScriptedAuthenticator(AppAuthenticationResult.cancelled): false,
+        UnavailableAuthenticator(): false,
+        const ThrowingAuthenticator(): false,
+      };
+      for (final MapEntry(key: authenticator, value: expected)
+          in answers.entries) {
+        final controller = AppLockController(authenticator);
+        final answer = await controller.confirm(
+          AppLocalizationsHolder.current,
+          reason: 'why',
+        );
+        expect(answer, expected);
+        expect(controller.status, AppLockStatus.locked);
+      }
+    });
+
     test('auth errors return to the locked state', () async {
       final controller = AppLockController(const ThrowingAuthenticator());
       await controller.unlock(AppLocalizationsHolder.current);

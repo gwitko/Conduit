@@ -1084,6 +1084,42 @@ class AppLocalizationsEn extends AppLocalizations {
       'Replacing the key changes it on every machine that uses it.';
 
   @override
+  String get keysRequireApproval => 'Ask before every use';
+
+  @override
+  String get keysRequireApprovalHint =>
+      'Face ID, a fingerprint or the device passcode for each sign-in with this key, including ones forwarded from a machine.';
+
+  @override
+  String keyUseTitle(String keyName) {
+    return 'Use the key \"$keyName\"?';
+  }
+
+  @override
+  String keyUseLoginBody(String machine, String user) {
+    return 'A program on $machine wants to log in to another machine as \"$user\".';
+  }
+
+  @override
+  String keyUseSignBody(String machine) {
+    return 'A program on $machine wants to sign something that isn\'t an SSH login.';
+  }
+
+  @override
+  String get keyUseWarning => 'Approve only if you\'re expecting this.';
+
+  @override
+  String get keyUseApprove => 'Approve';
+
+  @override
+  String get keyUseDeny => 'Deny';
+
+  @override
+  String keyUseAuthReason(String keyName) {
+    return 'Use the SSH key \"$keyName\".';
+  }
+
+  @override
   String get hostFormSavedKeys => 'Saved keys';
 
   @override
@@ -2313,6 +2349,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sshErrorPrivateKeyUnreadable => 'Private key could not be loaded.';
+
+  @override
+  String get sshErrorKeyUseDenied =>
+      'This key asks before every use, and this use wasn\'t approved.';
 
   @override
   String get sshErrorNoHardwareKeys =>

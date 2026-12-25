@@ -1970,6 +1970,60 @@ abstract class AppLocalizations {
   /// **'Replacing the key changes it on every machine that uses it.'**
   String get keysRotateHint;
 
+  /// No description provided for @keysRequireApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before every use'**
+  String get keysRequireApproval;
+
+  /// No description provided for @keysRequireApprovalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Face ID, a fingerprint or the device passcode for each sign-in with this key, including ones forwarded from a machine.'**
+  String get keysRequireApprovalHint;
+
+  /// No description provided for @keyUseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the key \"{keyName}\"?'**
+  String keyUseTitle(String keyName);
+
+  /// No description provided for @keyUseLoginBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A program on {machine} wants to log in to another machine as \"{user}\".'**
+  String keyUseLoginBody(String machine, String user);
+
+  /// No description provided for @keyUseSignBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A program on {machine} wants to sign something that isn\'t an SSH login.'**
+  String keyUseSignBody(String machine);
+
+  /// No description provided for @keyUseWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve only if you\'re expecting this.'**
+  String get keyUseWarning;
+
+  /// No description provided for @keyUseApprove.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve'**
+  String get keyUseApprove;
+
+  /// No description provided for @keyUseDeny.
+  ///
+  /// In en, this message translates to:
+  /// **'Deny'**
+  String get keyUseDeny;
+
+  /// No description provided for @keyUseAuthReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the SSH key \"{keyName}\".'**
+  String keyUseAuthReason(String keyName);
+
   /// No description provided for @hostFormSavedKeys.
   ///
   /// In en, this message translates to:
@@ -3979,6 +4033,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Private key could not be loaded.'**
   String get sshErrorPrivateKeyUnreadable;
+
+  /// No description provided for @sshErrorKeyUseDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'This key asks before every use, and this use wasn\'t approved.'**
+  String get sshErrorKeyUseDenied;
 
   /// No description provided for @sshErrorNoHardwareKeys.
   ///

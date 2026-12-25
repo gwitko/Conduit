@@ -1026,6 +1026,42 @@ class AppLocalizationsZh extends AppLocalizations {
   String get keysRotateHint => '替换密钥会在所有使用它的机器上生效。';
 
   @override
+  String get keysRequireApproval => '每次使用前询问';
+
+  @override
+  String get keysRequireApprovalHint =>
+      '每次使用此密钥登录时都需要面容 ID、指纹或设备密码，包括从设备转发来的请求。';
+
+  @override
+  String keyUseTitle(String keyName) {
+    return '使用密钥“$keyName”？';
+  }
+
+  @override
+  String keyUseLoginBody(String machine, String user) {
+    return '$machine 上的程序想以“$user”身份登录另一台设备。';
+  }
+
+  @override
+  String keyUseSignBody(String machine) {
+    return '$machine 上的程序想签名的内容不是 SSH 登录。';
+  }
+
+  @override
+  String get keyUseWarning => '仅在您预期会收到此请求时才批准。';
+
+  @override
+  String get keyUseApprove => '批准';
+
+  @override
+  String get keyUseDeny => '拒绝';
+
+  @override
+  String keyUseAuthReason(String keyName) {
+    return '使用 SSH 密钥“$keyName”。';
+  }
+
+  @override
   String get hostFormSavedKeys => '已保存的密钥';
 
   @override
@@ -2180,6 +2216,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get sshErrorPrivateKeyUnreadable => '无法加载私钥。';
+
+  @override
+  String get sshErrorKeyUseDenied => '此密钥每次使用前都需要批准，而本次使用未获批准。';
 
   @override
   String get sshErrorNoHardwareKeys => '请为此设备至少添加一个硬件密钥。';
