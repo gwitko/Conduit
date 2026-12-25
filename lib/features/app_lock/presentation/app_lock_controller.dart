@@ -60,11 +60,14 @@ class AppLockController extends ChangeNotifier {
     }
   }
 
-  Future<AppAuthenticationResult> _authenticate(AppLocalizations l10n) async {
+  Future<AppAuthenticationResult> _authenticate(
+    AppLocalizations l10n, {
+    String? reason,
+  }) async {
     try {
       return await _authenticator.authenticate(
         AppAuthenticationPrompt(
-          reason: l10n.lockAuthReason,
+          reason: reason ?? l10n.lockAuthReason,
           title: l10n.lockAuthTitle,
           hint: l10n.lockAuthHint,
           cancel: l10n.actionCancel,
@@ -74,6 +77,13 @@ class AppLockController extends ChangeNotifier {
       return AppAuthenticationResult.cancelled;
     }
   }
+
+  /// Asks for Face ID, a fingerprint or the device passcode without touching
+  /// the lock itself. False when the device has none of them set up.
+  Future<bool> confirm(AppLocalizations l10n, {required String reason}) async =>
+      await _canAuthenticate() &&
+      await _authenticate(l10n, reason: reason) ==
+          AppAuthenticationResult.success;
 
   void continueWithoutAuth() {
     if (_status != AppLockStatus.unavailable) {

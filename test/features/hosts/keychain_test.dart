@@ -434,6 +434,63 @@ void _pageTests() {
     expect(find.textContaining('Used by 2 machines'), findsOneWidget);
     expect(find.text("Move my machines' keys here"), findsNothing);
   });
+
+  testWidgets(
+    'asking before every use is off until switched on, and is saved',
+    (tester) async {
+      SavedKey? saved;
+      await tester.pumpWidget(
+        MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async => saved = await Navigator.of(context).push(
+                MaterialPageRoute<SavedKey>(
+                  builder: (_) => SavedKeyEditorPage(
+                    keyService: _keyService,
+                    initial: SavedKey(
+                      id: 'k',
+                      name: 'Phone key',
+                      kind: SavedKeyKind.privateKey,
+                      privateKey: _pemA,
+                    ),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      final toggle = find.byType(SwitchListTile);
+      await tester.scrollUntilVisible(
+        toggle,
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      // Checking the key runs in an isolate, outside the fake clock.
+      await tester.runAsync(() async {
+        await tester.tap(find.text('Save'));
+        await Future<void>.delayed(const Duration(seconds: 1));
+      });
+      await tester.pumpAndSettle();
+
+      expect(saved!.requireApproval, isTrue);
+      expect(SavedKey.fromJson(saved!.toJson())!.requireApproval, isTrue);
+      expect(
+        SavedKey.fromJson(
+          saved!.toJson()..remove('requireApproval'),
+        )!.requireApproval,
+        isFalse,
+      );
+    },
+  );
 }
 
 extension on Map<String, SavedKey> {

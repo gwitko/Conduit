@@ -6,6 +6,7 @@ import 'package:conduit/core/l10n/l10n.dart';
 import 'package:conduit/features/hosts/domain/saved_host.dart';
 import 'package:conduit/features/hosts/domain/saved_key.dart';
 import 'package:conduit/features/hosts/domain/wake_on_lan.dart';
+import 'package:conduit/features/terminal/data/approved_key_pair.dart';
 import 'package:conduit/features/terminal/data/bastion_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/fido_hardware_key_ctap_device.dart';
 import 'package:conduit/features/terminal/data/openssh_security_key_signer.dart';
@@ -13,6 +14,7 @@ import 'package:conduit/features/terminal/data/tcp_ssh_socket.dart';
 import 'package:conduit/features/terminal/data/wake_on_lan_sender.dart';
 import 'package:conduit/features/terminal/domain/cert_authority.dart';
 import 'package:conduit/features/terminal/domain/host_key_verifier.dart';
+import 'package:conduit/features/terminal/domain/key_use_approval.dart';
 import 'package:conduit/features/terminal/domain/security_key_interaction.dart';
 import 'package:conduit/features/terminal/domain/ssh_password_interaction.dart';
 import 'package:crypto/crypto.dart' as crypto;
@@ -43,11 +45,13 @@ class SshClientFactory {
     OpenSshSecurityKeySigner? securityKeySigner,
     SshKeyPairParser? keyPairParser,
     SshPasswordPrompt? passwordPrompt,
+    KeyUseApprover? approveKeyUse,
     WakeOnLanSender? wakeOnLanSender,
     this.wakeTimeout = const Duration(seconds: 90),
   }) : _wakeOnLan = wakeOnLanSender ?? sendWakeOnLan,
        _passwordPrompt =
            passwordPrompt ?? SshPasswordInteraction.instance.requestPassword,
+       _approveKeyUse = approveKeyUse ?? KeyUseApproval.instance.request,
        _securityKeySigner =
            securityKeySigner ??
            OpenSshSecurityKeySigner(
@@ -67,6 +71,7 @@ class SshClientFactory {
   final OpenSshSecurityKeySigner _securityKeySigner;
   final SshKeyPairParser _keyPairParser;
   final SshPasswordPrompt _passwordPrompt;
+  final KeyUseApprover _approveKeyUse;
   final WakeOnLanSender _wakeOnLan;
 
   /// How long to keep trying to reach a machine after waking it.
@@ -305,9 +310,13 @@ class SshClientFactory {
     }
     final sources = [
       if (host.privateKey.trim().isNotEmpty)
-        (pem: host.privateKey, passphrase: host.passphrase),
+        (pem: host.privateKey, passphrase: host.passphrase, guard: null),
       for (final key in _savedKeysFor(host, SavedKeyKind.privateKey))
-        (pem: key.privateKey, passphrase: key.passphrase),
+        (
+          pem: key.privateKey,
+          passphrase: key.passphrase,
+          guard: key.requireApproval ? key : null,
+        ),
     ];
     if (sources.isEmpty) {
       throw AppFailure(AppLocalizationsHolder.current.sshErrorSavedKeyMissing);
@@ -315,10 +324,20 @@ class SshClientFactory {
     try {
       final keyPairs = [
         for (final source in sources)
-          ..._keyPairParser(
+          for (final keyPair in _keyPairParser(
             source.pem,
             source.passphrase.isEmpty ? null : source.passphrase,
-          ),
+          ))
+            if (source.guard case final key?
+                when keyPair is! OpenSSHSecurityKeyPair)
+              ApprovedKeyPair(
+                keyPair,
+                keyName: key.name,
+                machine: host.name,
+                approve: _approveKeyUse,
+              )
+            else
+              keyPair,
       ];
       if (keyPairs.any((keyPair) => keyPair is OpenSSHSecurityKeyPair)) {
         throw AppFailure(
@@ -406,7 +425,9 @@ class SshClientFactory {
         identities.isEmpty) {
       return null;
     }
-    return SSHKeyPairAgent(identities);
+    return identities.any((identity) => identity is ApprovedKeyPair)
+        ? ApprovingKeyPairAgent(identities)
+        : SSHKeyPairAgent(identities);
   }
 
   @visibleForTesting

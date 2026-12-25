@@ -14,6 +14,7 @@ class SavedKey {
     required this.kind,
     required this.privateKey,
     this.passphrase = '',
+    this.requireApproval = false,
   });
 
   final String id;
@@ -24,6 +25,11 @@ class SavedKey {
   /// OpenSSH PEM text.
   final String privateKey;
   final String passphrase;
+
+  /// Whether every signature with this key waits for Face ID, a fingerprint
+  /// or the device passcode. Only for [SavedKeyKind.privateKey]: a hardware key
+  /// already asks for a touch.
+  final bool requireApproval;
 
   bool get isValid => id.isNotEmpty && privateKey.trim().isNotEmpty;
 
@@ -45,6 +51,7 @@ class SavedKey {
     SavedKeyKind? kind,
     String? privateKey,
     String? passphrase,
+    bool? requireApproval,
   }) {
     return SavedKey(
       id: id,
@@ -52,6 +59,7 @@ class SavedKey {
       kind: kind ?? this.kind,
       privateKey: privateKey ?? this.privateKey,
       passphrase: passphrase ?? this.passphrase,
+      requireApproval: requireApproval ?? this.requireApproval,
     );
   }
 
@@ -61,6 +69,7 @@ class SavedKey {
     'kind': kind.name,
     'privateKey': privateKey,
     'passphrase': passphrase,
+    'requireApproval': requireApproval,
   };
 
   /// Returns null for an entry that can't be used.
@@ -78,6 +87,7 @@ class SavedKey {
       ),
       privateKey: privateKey,
       passphrase: json['passphrase'] as String? ?? '',
+      requireApproval: json['requireApproval'] == true,
     );
     return key.isValid ? key : null;
   }
